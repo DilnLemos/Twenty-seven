@@ -1,0 +1,21 @@
+---
+/** Separador de papel rasgado (solo en separadores y banners). */
+import { tornPath } from '../lib/seeded';
+interface Props {
+  color?: string;
+  flip?: boolean;
+  seed?: number;
+  class?: string;
+}
+const { color = '#f2f2ec', flip = false, seed = 7, class: cls = '' } = Astro.props;
+const d = tornPath({ width: 1440, height: 60, y: 22, amp: 12, step: 22, seed });
+---
+<svg
+  class:list={['block w-full h-[38px] md:h-[56px]', cls]}
+  viewBox="0 0 1440 60"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  style={flip ? 'transform: scaleY(-1)' : undefined}
+>
+  <path d={d} fill={color}></path>
+</svg>

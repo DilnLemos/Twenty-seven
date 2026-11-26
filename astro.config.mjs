@@ -6,6 +6,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://twentyseven.example',
+  devToolbar: { enabled: false },
   integrations: [react()],
 
   vite: {

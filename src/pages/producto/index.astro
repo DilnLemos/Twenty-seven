@@ -1,0 +1,8 @@
+---
+/* Ficha para productos subidos desde el admin de demostración (?id=...). */
+import Base from '../../layouts/Base.astro';
+import ProductDetail from '../../components/ProductDetail';
+---
+<Base title="Producto" hideFloatingWa>
+  <ProductDetail client:only="react" />
+</Base>

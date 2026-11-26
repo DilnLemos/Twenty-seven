@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import ProductArt from '../components/ProductArt';
+import { products } from '../data/products';
+const kinds = [...new Map(products.map((p) => [p.kind, p])).values()];
+---
+<Base title="Arte">
+  <div class="grid grid-cols-2 gap-3 p-4 md:grid-cols-5">
+    {kinds.map((p) => (
+      <div>
+        <ProductArt product={p} className="w-full rounded-xl" />
+        <ProductArt product={p} variant="poster" className="mt-2 w-full rounded-xl" />
+        <p class="text-xs">{p.kind}</p>
+      </div>
+    ))}
+  </div>
+</Base>

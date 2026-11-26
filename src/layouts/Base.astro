@@ -1,0 +1,122 @@
+---
+import '../styles/global.css';
+import { site } from '../config/site';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon';
+import { waLink, generalMessage } from '../lib/whatsapp';
+
+interface Props {
+  title: string;
+  description?: string;
+  /** Imagen para redes (ruta absoluta dentro del sitio) */
+  image?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Oculta el botón flotante de WhatsApp (ej. en el admin) */
+  hideFloatingWa?: boolean;
+}
+
+const { title, description = site.description, image = '/og.png', jsonLd, hideFloatingWa = false } = Astro.props;
+const fullTitle = title === site.name ? `${site.name} · ${site.tagline}` : `${title} · ${site.name}`;
+const canonical = new URL(Astro.url.pathname, site.url).toString();
+const ogImage = new URL(image, site.url).toString();
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'ShoeStore',
+  name: site.name,
+  description: site.description,
+  url: site.url,
+  telephone: `+${site.whatsapp}`,
+  image: ogImage,
+  priceRange: '$$',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address.street,
+    addressLocality: site.address.city,
+    addressRegion: site.address.region,
+    addressCountry: site.address.country,
+  },
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '09:00', closes: '20:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '10:00', closes: '14:00' },
+  ],
+  sameAs: [site.social.instagram.url, site.social.tiktok.url],
+};
+const ld = [business, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+---
+<!doctype html>
+<html lang="es-CO" class="js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {site.isPrototype && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#0a0a0a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,400..900&family=Kaushan+Script&display=swap"
+    />
+
+    <script is:inline>
+      // Sin JS el contenido queda visible. Con JS, motion.ts revela; si algo falla, se muestra igual.
+      setTimeout(function () { document.documentElement.classList.add('motion-ready'); }, 2500);
+    </script>
+    {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-lime focus:px-4 focus:py-3 focus:font-bold focus:text-ink">
+      Saltar al contenido
+    </a>
+    {site.isPrototype && (
+      <a
+        href="/acerca-del-prototipo/"
+        class="flex h-[var(--banner-h)] items-center justify-center gap-2 bg-graphite-2 text-[11px] font-bold uppercase tracking-[0.18em] text-mute hover:text-lime"
+      >
+        <span class="inline-block h-1.5 w-1.5 rounded-full bg-lime"></span>
+        Prototipo · datos de prueba
+        <span class="hidden sm:inline">· ¿qué es esto?</span>
+      </a>
+    )}
+    <Header />
+    <main id="contenido" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+
+    {!hideFloatingWa && (
+      <a
+        href={waLink(generalMessage())}
+        target="_blank"
+        rel="noopener"
+        class="btn btn-lime pulse fixed bottom-[calc(16px+env(safe-area-inset-bottom))] right-4 z-30 h-14 w-14 p-0 shadow-[0_8px_30px_rgb(0_0_0/0.5)]"
+        aria-label="Escríbenos por WhatsApp"
+        data-floating-wa
+      >
+        <Icon name="chat" size={26} />
+      </a>
+    )}
+    <div class="cursor-dot" aria-hidden="true"></div>
+    <script>
+      import '../scripts/motion';
+      import '../scripts/cursor';
+    </script>
+  </body>
+</html>

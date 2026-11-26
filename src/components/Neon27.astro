@@ -1,0 +1,23 @@
+---
+/** Aviso de neón "27" (ícono de marca). Parpadeo lento y suave. */
+interface Props {
+  class?: string;
+  size?: number;
+  flicker?: boolean;
+}
+const { class: cls = '', size = 160, flicker = true } = Astro.props;
+---
+<svg
+  class:list={[cls, 'neon-glow-pulse', flicker && 'neon-flicker']}
+  width={size}
+  height={Math.round(size * 0.8)}
+  viewBox="0 0 200 160"
+  role="img"
+  aria-label="Aviso de neón 27"
+>
+  <g font-size="150" text-anchor="middle" style="font-family: var(--font-display)" stroke-linejoin="round">
+    <text x="100" y="140" fill="none" stroke="#f0fa32" stroke-width="9" opacity="0.35">27</text>
+    <text x="100" y="140" fill="none" stroke="#f0fa32" stroke-width="5">27</text>
+    <text x="100" y="140" fill="none" stroke="#fbffd6" stroke-width="1.6">27</text>
+  </g>
+</svg>

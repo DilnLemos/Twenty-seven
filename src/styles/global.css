@@ -1,1 +1,586 @@
 @import "tailwindcss";
+
+/* =========================================================
+   TOKENS DE DISEÑO — TwentySeven
+   Cambia aquí colores, tipografías y curvas de animación.
+   ========================================================= */
+@theme {
+  /* Colores (muestreados del material de marca: amarillo lima ≈ #F0FA32) */
+  --color-ink: #0a0a0a;        /* negro base */
+  --color-graphite: #151515;   /* superficies */
+  --color-graphite-2: #1f1f1f; /* superficies elevadas */
+  --color-line: #2c2c2c;       /* bordes */
+  --color-lime: #f0fa32;       /* acento neón: SOLO sobre fondos oscuros */
+  --color-lime-dim: #c9d42a;
+  --color-bone: #f2f2ec;       /* blanco roto */
+  --color-mute: #8a8a8a;       /* texto secundario (5.7:1 sobre ink) */
+  --color-danger: #ff6b5a;
+
+  /* Tipografías */
+  --font-display: "Anton", "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  --font-script: "Kaushan Script", "Brush Script MT", cursive;
+  --font-sans: "Archivo", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Curvas (Emil Kowalski) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Duraciones */
+  --duration-press: 140ms;
+  --duration-ui: 220ms;
+  --duration-drawer: 420ms;
+
+  --radius-card: 14px;
+}
+
+:root {
+  color-scheme: dark;
+  --banner-h: 28px;
+  --header-h: 64px;
+}
+
+html {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scroll-padding-top: calc(var(--banner-h) + var(--header-h) + 12px);
+}
+
+body {
+  background: var(--color-ink);
+  min-height: 100dvh;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+/* Foco visible y consistente */
+:focus-visible {
+  outline: 3px solid var(--color-lime);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---------- Utilidades de marca ---------- */
+@utility font-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  line-height: 0.92;
+}
+
+@utility font-script {
+  font-family: var(--font-script);
+}
+
+@utility text-vertical {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+@utility dot-grid {
+  background-image: radial-gradient(currentColor 1.6px, transparent 1.8px);
+  background-size: 12px 12px;
+}
+
+@utility tap {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+@layer components {
+/* ---------- Botones ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  transition:
+    transform var(--duration-press) var(--ease-out),
+    background-color var(--duration-ui) ease,
+    color var(--duration-ui) ease,
+    box-shadow var(--duration-ui) ease;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-lime {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--color-bone);
+  box-shadow: inset 0 0 0 1.5px var(--color-line);
+}
+.btn-dark {
+  background: var(--color-graphite-2);
+  color: var(--color-bone);
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn-lime:hover {
+    box-shadow: 0 0 0 4px rgb(240 250 50 / 0.18), 0 0 28px rgb(240 250 50 / 0.35);
+  }
+  .btn-ghost:hover {
+    box-shadow: inset 0 0 0 1.5px var(--color-lime);
+    color: var(--color-lime);
+  }
+  .btn-dark:hover {
+    background: #2a2a2a;
+  }
+}
+
+/* Botón de WhatsApp con pulso (anillo, no el botón: no mueve el layout) */
+.pulse {
+  position: relative;
+  isolation: isolate;
+}
+.pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 0 rgb(240 250 50 / 0.55);
+  animation: pulse-ring 2.4s var(--ease-out) infinite;
+  z-index: -1;
+  pointer-events: none;
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgb(240 250 50 / 0.5); }
+  70%, 100% { box-shadow: 0 0 0 16px rgb(240 250 50 / 0); }
+}
+
+/* ---------- Chips y etiquetas ---------- */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  background: var(--color-graphite-2);
+  color: var(--color-bone);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  transition:
+    background-color var(--duration-ui) ease,
+    color var(--duration-ui) ease,
+    box-shadow var(--duration-ui) ease,
+    transform var(--duration-press) var(--ease-out);
+}
+.chip:active { transform: scale(0.97); }
+.chip[aria-pressed="true"],
+.chip[aria-checked="true"],
+.chip.is-on {
+  background: var(--color-lime);
+  color: var(--color-ink);
+  box-shadow: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .chip:not([aria-pressed="true"]):not([aria-checked="true"]):not(.is-on):hover {
+    box-shadow: inset 0 0 0 1px var(--color-lime);
+  }
+}
+
+.tag-ready {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+.tag-order {
+  background: #2a2a2a;
+  color: var(--color-bone);
+  box-shadow: inset 0 0 0 1px #444;
+}
+
+/* ---------- Campos de formulario ---------- */
+.field {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.9rem;
+  border-radius: 10px;
+  background: var(--color-graphite);
+  color: var(--color-bone);
+  border: 1.5px solid var(--color-line);
+  font-size: 1rem; /* 16px evita zoom en iOS */
+  transition: border-color var(--duration-ui) ease;
+}
+.field::placeholder { color: #6f6f6f; }
+.field:focus-visible {
+  outline: none;
+  border-color: var(--color-lime);
+  box-shadow: 0 0 0 3px rgb(240 250 50 / 0.25);
+}
+.field[aria-invalid="true"] { border-color: var(--color-danger); }
+.label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+.hint { font-size: 0.8rem; color: var(--color-mute); margin-top: 0.35rem; }
+.error { font-size: 0.82rem; color: var(--color-danger); margin-top: 0.35rem; font-weight: 600; }
+
+}
+
+/* ---------- Neón ---------- */
+.neon {
+  color: var(--color-lime);
+  text-shadow:
+    0 0 6px rgb(240 250 50 / 0.7),
+    0 0 18px rgb(240 250 50 / 0.45),
+    0 0 42px rgb(240 250 50 / 0.25);
+}
+/* Parpadeo suave y lento (seguro para fotosensibilidad: < 1 destello / 3 s) */
+.neon-flicker {
+  animation: neon-flicker 7s linear infinite;
+}
+@keyframes neon-flicker {
+  0%, 18%, 22%, 62%, 64%, 100% { opacity: 1; }
+  20% { opacity: 0.72; }
+  63% { opacity: 0.82; }
+}
+.neon-glow-pulse {
+  animation: glow-pulse 3.6s ease-in-out infinite;
+}
+@keyframes glow-pulse {
+  0%, 100% { filter: drop-shadow(0 0 6px rgb(240 250 50 / 0.55)) drop-shadow(0 0 18px rgb(240 250 50 / 0.3)); }
+  50% { filter: drop-shadow(0 0 10px rgb(240 250 50 / 0.8)) drop-shadow(0 0 30px rgb(240 250 50 / 0.45)); }
+}
+
+@layer components {
+/* ---------- Marquee ---------- */
+.marquee {
+  --marquee-speed: 38s;
+  display: flex;
+  overflow: hidden;
+  user-select: none;
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.marquee__track {
+  display: flex;
+  flex-shrink: 0;
+  min-width: 100%;
+  gap: 0;
+  animation: marquee var(--marquee-speed) linear infinite;
+}
+.marquee--reverse .marquee__track { animation-direction: reverse; }
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-100%); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .marquee:hover .marquee__track { animation-play-state: paused; }
+}
+
+}
+
+/* ---------- Glitch / RGB split (solo hover con puntero fino) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .glitch:hover {
+    animation: rgb-split 420ms steps(2, end) 1;
+  }
+}
+@keyframes rgb-split {
+  0% { text-shadow: 3px 0 #ff2bd6, -3px 0 #22e4ff; transform: translateX(1px); }
+  40% { text-shadow: -2px 0 #ff2bd6, 2px 0 #22e4ff; transform: translateX(-1px); }
+  100% { text-shadow: none; transform: none; }
+}
+
+/* ---------- Revelado con JS (motion.ts). Sin JS todo es visible. ---------- */
+.js:not(.motion-ready) [data-reveal],
+.js:not(.motion-ready) [data-kinetic],
+.js:not(.motion-ready) [data-stagger] > * {
+  opacity: 0;
+}
+
+/* ---------- Transición entre páginas: corte seco con destello lima ---------- */
+@view-transition {
+  navigation: auto;
+}
+::view-transition {
+  background: var(--color-lime);
+}
+::view-transition-old(root) {
+  animation: vt-out 90ms linear both;
+}
+::view-transition-new(root) {
+  animation: vt-in 260ms var(--ease-out) 40ms both;
+}
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+/* ---------- Cursor personalizado ---------- */
+.cursor-dot {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 999px;
+  background: var(--color-lime);
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: difference;
+  scale: 0.28;
+  opacity: 0;
+  transition: scale 200ms var(--ease-out), opacity 200ms ease;
+}
+.cursor-dot.is-visible { opacity: 1; }
+.cursor-dot.is-hover { scale: 1; }
+@media (hover: hover) and (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor a,
+  html.has-cursor button,
+  html.has-cursor label,
+  html.has-cursor summary,
+  html.has-cursor [role="button"] {
+    cursor: none;
+  }
+  html.has-cursor input,
+  html.has-cursor textarea,
+  html.has-cursor select {
+    cursor: auto;
+  }
+}
+
+/* ---------- Acordeón nativo (<details>) ---------- */
+details.faq {
+  interpolate-size: allow-keywords;
+}
+details.faq::details-content {
+  height: 0;
+  overflow: clip;
+  transition: height 260ms var(--ease-out), content-visibility 260ms allow-discrete;
+}
+details.faq[open]::details-content {
+  height: auto;
+}
+details.faq summary { list-style: none; cursor: pointer; }
+details.faq summary::-webkit-details-marker { display: none; }
+details.faq .faq-icon { transition: transform 220ms var(--ease-out); }
+details.faq[open] .faq-icon { transform: rotate(45deg); }
+
+@layer components {
+/* ---------- Scroll horizontal con snap ---------- */
+.snap-row {
+  display: grid;
+  grid-auto-flow: column;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 16px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.snap-row::-webkit-scrollbar { display: none; }
+.snap-row > * { scroll-snap-align: start; }
+
+}
+
+/* ---------- Movimiento reducido ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  .marquee__track { animation: none !important; }
+  .pulse::after { display: none; }
+  .neon-flicker, .neon-glow-pulse { animation: none !important; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: vt-fade 160ms ease both !important;
+    animation-duration: 160ms !important;
+  }
+  ::view-transition { background: var(--color-ink); }
+  @keyframes vt-fade { from { opacity: 0; } }
+  /* Transiciones (fundidos) se mantienen; se quita movimiento */
+  .btn:active, .chip:active { transform: none; }
+}
+
+/* ---------- Paneles (drawer lateral y bottom sheet) con <dialog> nativo ---------- */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog.sheet {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: 100vw;
+  max-height: 100dvh;
+  background: var(--color-graphite);
+  color: var(--color-bone);
+  transition:
+    transform var(--duration-drawer) var(--ease-drawer),
+    overlay var(--duration-drawer) allow-discrete,
+    display var(--duration-drawer) allow-discrete;
+}
+dialog.sheet::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background-color var(--duration-drawer) ease,
+    overlay var(--duration-drawer) allow-discrete,
+    display var(--duration-drawer) allow-discrete;
+}
+dialog.sheet[open]::backdrop {
+  background: rgb(0 0 0 / 0.62);
+}
+@starting-style {
+  dialog.sheet[open]::backdrop {
+    background: rgb(0 0 0 / 0);
+  }
+}
+dialog.sheet--right {
+  inset: 0 0 0 auto;
+  height: 100dvh;
+  width: min(440px, 100vw);
+  transform: translateX(100%);
+  box-shadow: -1px 0 0 var(--color-line);
+}
+dialog.sheet--right[open] {
+  transform: translateX(0);
+}
+@starting-style {
+  dialog.sheet--right[open] {
+    transform: translateX(100%);
+  }
+}
+dialog.sheet--bottom {
+  inset: auto 0 0 0;
+  width: 100vw;
+  max-height: 88dvh;
+  border-radius: 22px 22px 0 0;
+  transform: translateY(100%);
+}
+dialog.sheet--bottom[open] {
+  transform: translateY(0);
+}
+@starting-style {
+  dialog.sheet--bottom[open] {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.sheet {
+    transition:
+      opacity 180ms ease,
+      overlay 180ms allow-discrete,
+      display 180ms allow-discrete;
+    transform: none !important;
+    opacity: 0;
+  }
+  dialog.sheet[open] {
+    opacity: 1;
+  }
+  @starting-style {
+    dialog.sheet[open] {
+      opacity: 0;
+    }
+  }
+}
+
+/* Rebote del contador de la lista */
+@keyframes bump {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+.bump { animation: bump 380ms var(--ease-out); }
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  z-index: 80;
+  transform: translate(-50%, 0);
+  transition: transform 260ms var(--ease-out), opacity 200ms ease;
+}
+.toast[data-hidden="true"] {
+  transform: translate(-50%, 140%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------- Tarjeta de producto ---------- */
+.product-card .card-media {
+  transition: transform 280ms var(--ease-out), box-shadow 280ms ease;
+}
+.product-card .card-alt {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 380ms var(--ease-in-out);
+}
+.product-card .card-tag,
+.product-card .card-cta {
+  transition: transform 260ms var(--ease-out), opacity 200ms ease;
+}
+.product-card .card-cta {
+  transform: translateY(140%);
+  opacity: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover .card-media {
+    transform: translateY(-6px) rotate(-0.8deg);
+    box-shadow: 0 18px 40px rgb(0 0 0 / 0.55), 0 0 0 2px var(--color-lime);
+  }
+  .product-card:hover .card-alt {
+    clip-path: inset(0 0 0 0);
+  }
+  .product-card:hover .card-tag {
+    transform: translateX(6px) rotate(-3deg);
+  }
+  .product-card:hover .card-cta {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+.product-card a:focus-visible .card-media {
+  box-shadow: 0 0 0 3px var(--color-lime);
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-card .card-media,
+  .product-card .card-tag { transition: box-shadow 200ms ease; }
+  .product-card:hover .card-media { transform: none !important; }
+  .product-card:hover .card-tag { transform: none !important; }
+  .product-card .card-alt { clip-path: none; opacity: 0; transition: opacity 200ms ease; }
+  .product-card:hover .card-alt { opacity: 1; }
+}
+
+/* Glitch RGB sutil en imágenes (solo hover con puntero fino) */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .img-glitch:hover > * {
+    animation: img-rgb 420ms steps(3, end) 1;
+  }
+}
+@keyframes img-rgb {
+  0% { filter: drop-shadow(5px 0 0 rgb(255 43 214 / 0.55)) drop-shadow(-5px 0 0 rgb(34 228 255 / 0.55)); transform: translateX(2px); }
+  50% { filter: drop-shadow(-3px 0 0 rgb(255 43 214 / 0.5)) drop-shadow(3px 0 0 rgb(34 228 255 / 0.5)); transform: translateX(-2px); }
+  100% { filter: none; transform: none; }
+}

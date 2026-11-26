@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductDetail from '../../components/ProductDetail';
+import { products } from '../../data/products';
+import type { Product } from '../../data/types';
+import { priceLabel } from '../../lib/format';
+import { site } from '../../config/site';
+
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { product: p } }));
+}
+
+const { product } = Astro.props as { product: Product };
+const description = `${product.name} de ${product.brand}: ${priceLabel(product)}. ${
+  product.mode === 'disponible' ? 'Entrega inmediata' : 'Bajo pedido (~3 días hábiles)'
+}. ${product.description}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: product.name,
+  brand: { '@type': 'Brand', name: product.brand },
+  description: product.description,
+  category: product.category,
+  url: new URL(`/producto/${product.slug}/`, site.url).toString(),
+  ...(product.price != null && {
+    offers: {
+      '@type': 'Offer',
+      priceCurrency: 'COP',
+      price: product.price,
+      availability: product.mode === 'disponible' ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
+      seller: { '@type': 'Organization', name: site.name },
+    },
+  }),
+};
+---
+<Base title={product.name} description={description} jsonLd={jsonLd} hideFloatingWa>
+  <ProductDetail client:load initial={product} />
+</Base>

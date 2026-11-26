@@ -1,0 +1,90 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon';
+import OrderList from './OrderList';
+
+const nav = [
+  { href: '/catalogo/', label: 'Catálogo' },
+  { href: '/encargos/', label: 'Encargos' },
+  { href: '/gift-cards/', label: 'Gift Cards' },
+  { href: '/como-comprar/', label: 'Cómo comprar' },
+  { href: '/contacto/', label: 'Contacto' },
+];
+const path = Astro.url.pathname;
+const isActive = (href: string) => path.startsWith(href);
+---
+<header class="sticky top-0 z-40 border-b border-line/70 bg-ink/85 backdrop-blur-md">
+  <div class="mx-auto flex h-[var(--header-h)] max-w-7xl items-center gap-3 px-4 md:px-6">
+    <a href="/" class="mr-auto -ml-1 rounded-lg p-1" aria-label="TwentySeven, ir al inicio">
+      <Logo height={38} />
+    </a>
+    <nav aria-label="Principal" class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {nav.map((n) => (
+          <li>
+            <a
+              href={n.href}
+              class:list={[
+                'glitch inline-flex h-11 items-center rounded-full px-4 text-sm font-bold uppercase tracking-wide transition-colors duration-200',
+                isActive(n.href) ? 'bg-lime text-ink' : 'text-bone hover:text-lime',
+              ]}
+              aria-current={isActive(n.href) ? 'page' : undefined}
+            >
+              {n.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <OrderList client:load />
+    <button
+      type="button"
+      class="tap grid place-items-center rounded-full bg-graphite-2 lg:hidden"
+      aria-label="Abrir menú"
+      aria-controls="menu-movil"
+      data-menu-open
+    >
+      <Icon name="menu" size={22} />
+    </button>
+  </div>
+
+  <dialog id="menu-movil" class="sheet sheet--right" aria-label="Menú">
+    <div class="flex h-full flex-col p-5">
+      <div class="flex items-center justify-between">
+        <Logo height={34} />
+        <button type="button" class="tap grid place-items-center rounded-full bg-graphite-2" aria-label="Cerrar menú" data-menu-close>
+          <Icon name="x" />
+        </button>
+      </div>
+      <nav aria-label="Menú móvil" class="mt-8">
+        <ul class="space-y-1">
+          <li><a href="/" class="font-display block py-2 text-5xl" aria-current={path === '/' ? 'page' : undefined}>Inicio</a></li>
+          {nav.map((n) => (
+            <li>
+              <a
+                href={n.href}
+                class:list={['font-display block py-2 text-5xl', isActive(n.href) && 'text-lime']}
+                aria-current={isActive(n.href) ? 'page' : undefined}
+              >
+                {n.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div class="mt-auto space-y-2 text-sm text-mute">
+        <a href="/admin/" class="block underline">Admin de demostración</a>
+        <a href="/acerca-del-prototipo/" class="block underline">Acerca del prototipo</a>
+      </div>
+    </div>
+  </dialog>
+</header>
+
+<script>
+  const menu = document.getElementById('menu-movil') as HTMLDialogElement | null;
+  document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu?.showModal());
+  document.querySelector('[data-menu-close]')?.addEventListener('click', () => menu?.close());
+  menu?.addEventListener('click', (e) => {
+    if (e.target === menu) menu.close();
+  });
+</script>
