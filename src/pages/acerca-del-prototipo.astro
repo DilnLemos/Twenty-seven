@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon';
+const demo = [
+  'Productos, marcas, precios, testimonios, dirección, horario y teléfono son ficticios.',
+  'Las imágenes son ilustraciones propias (no fotos reales ni de terceros).',
+  'El admin guarda solo en este navegador (localStorage); no hay servidor ni base de datos.',
+  'Las cifras de clics a WhatsApp del admin son de prueba (más los clics que hagas tú aquí).',
+  'Los reels son maquetas animadas: en la V1 se incrustan los reels reales.',
+];
+const v1 = [
+  'Catálogo real con fotos limpias de producto y el póster de campaña como imagen secundaria.',
+  'Panel de administración con acceso seguro para subir productos desde el celular en menos de un minuto.',
+  'Medición real de clics a WhatsApp por producto y reporte mensual.',
+  'Un solo número oficial de WhatsApp y usuarios unificados en redes.',
+  'SEO local + Perfil de Empresa en Google para aparecer en "tienda de zapatos Roldanillo".',
+  'Gift Cards con código único y registro (V1.5). Pagos en línea solo si los datos lo justifican (V2).',
+];
+---
+<Base title="Acerca del prototipo" description="Qué es demostración y qué sería la versión 1 del sitio de TwentySeven.">
+  <section class="mx-auto max-w-3xl px-4 pt-10 md:px-6 md:pt-16">
+    <p class="text-xs font-black uppercase tracking-[0.2em] text-lime">Prototipo</p>
+    <h1 class="font-display mt-4 text-6xl md:text-7xl" data-kinetic data-now>Esto es una <span class="text-lime" data-punch>demo</span></h1>
+    <p class="mt-5 text-lg text-bone/85">
+      Un prototipo navegable para mostrar cómo TwentySeven puede convertir en pedidos el alcance que ya tiene en redes. No reemplaza el
+      WhatsApp: le envía solicitudes ordenadas, con precio, talla y producto.
+    </p>
+    <h2 class="font-display mt-12 text-4xl">Qué es de prueba</h2>
+    <ul class="mt-4 space-y-3">
+      {demo.map((d) => <li class="flex gap-3 rounded-2xl bg-graphite p-4 text-sm"><Icon name="info" className="shrink-0 text-mute" /> {d}</li>)}
+    </ul>
+    <h2 class="font-display mt-12 text-4xl">Qué sería la <span class="text-lime">V1</span></h2>
+    <ul class="mt-4 space-y-3">
+      {v1.map((d) => <li class="flex gap-3 rounded-2xl bg-graphite p-4 text-sm"><Icon name="check" className="shrink-0 text-lime" /> {d}</li>)}
+    </ul>
+    <p class="mt-10 text-sm text-mute">Sin pagos en línea, cuentas de usuario, inventario por talla, blog ni chatbot en esta etapa: a propósito.</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="/catalogo/" class="btn btn-lime">Ver el catálogo <Icon name="arrow" size={18} /></a>
+      <a href="/admin/" class="btn btn-ghost">Probar el admin</a>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon';
+import { howToBuy, faq } from '../data/help';
+import { waLink, generalMessage } from '../lib/whatsapp';
+
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+const steps = [
+  { t: 'Elige', d: 'Busca en el catálogo con filtros de talla, marca y precio.' },
+  { t: 'Arma tu lista', d: 'Agrega uno o varios productos con talla y color.' },
+  { t: 'Envía por WhatsApp', d: 'Se abre el chat con el pedido ya escrito. Te confirmamos.' },
+];
+---
+<Base
+  title="Cómo comprar"
+  description="Pagos, Sistecrédito, contra entrega, envíos a todo el país, apartado y verificación de talla. Así compras en TwentySeven."
+  jsonLd={faqLd}
+>
+  <section class="mx-auto max-w-7xl px-4 pt-8 md:px-6 md:pt-14">
+    <p class="text-xs font-black uppercase tracking-[0.2em] text-lime">Cómo comprar</p>
+    <h1 class="font-display mt-4 text-6xl md:text-8xl" data-kinetic data-now>
+      Comprar es <span class="text-lime" data-punch>fácil</span>, parce
+    </h1>
+    <ol class="mt-10 grid gap-4 md:grid-cols-3" data-stagger>
+      {steps.map((s, i) => (
+        <li class="relative overflow-hidden rounded-3xl bg-graphite p-6">
+          <span class="font-display absolute -right-2 -top-6 text-[8rem] leading-none text-graphite-2" aria-hidden="true">{i + 1}</span>
+          <p class="font-display relative text-4xl">{s.t}</p>
+          <p class="relative mt-2 text-mute">{s.d}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="mx-auto mt-20 max-w-7xl px-4 md:px-6" aria-labelledby="opc-title" data-cut>
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <h2 id="opc-title" class="font-display text-5xl md:text-6xl">Pagos y entregas</h2>
+      <span class="rounded-full bg-graphite-2 px-3 py-1 text-xs font-bold uppercase tracking-wider text-lime">Contenido de ejemplo · por confirmar con el dueño</span>
+    </div>
+    <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-stagger>
+      {howToBuy.map((b) => (
+        <li class="rounded-3xl bg-graphite p-6 shadow-[inset_0_0_0_1px_var(--color-line)]">
+          <span class="grid h-12 w-12 place-items-center rounded-2xl bg-lime text-ink">
+            <Icon name={b.icon} size={24} />
+          </span>
+          <h3 class="mt-4 text-xl font-bold">{b.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-mute">{b.text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="mx-auto mt-20 max-w-3xl px-4 md:px-6" aria-labelledby="faq-title">
+    <h2 id="faq-title" class="font-display text-5xl md:text-6xl">Preguntas frecuentes</h2>
+    <div class="mt-6 space-y-3">
+      {faq.map((f) => (
+        <details class="faq rounded-2xl bg-graphite px-5">
+          <summary class="flex min-h-14 items-center justify-between gap-4 py-3 font-bold">
+            {f.q}
+            <Icon name="plus" className="faq-icon shrink-0 text-lime" />
+          </summary>
+          <p class="pb-5 text-mute">{f.a}</p>
+        </details>
+      ))}
+    </div>
+    <div class="mt-10 rounded-3xl bg-graphite-2 p-6 text-center">
+      <p class="font-display text-3xl">¿Otra duda?</p>
+      <a href={waLink(generalMessage())} target="_blank" rel="noopener" class="btn btn-lime mt-4"><Icon name="chat" /> Pregúntanos por WhatsApp</a>
+    </div>
+  </section>
+</Base>

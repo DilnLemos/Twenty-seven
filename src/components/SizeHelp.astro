@@ -1,0 +1,72 @@
+---
+/** Ayuda de talla guiada: cómo fotografiar la etiqueta de un zapato que ya te quede bien. */
+import Icon from './Icon';
+const steps = [
+  { t: 'Toma un zapato que te quede bien', d: 'De tenis o zapato deportivo, ojalá de los que más usas.' },
+  { t: 'Busca la etiqueta', d: 'Suele estar en la lengüeta o en la pared interna del zapato.' },
+  { t: 'Foto nítida y con luz', d: 'Que se lean los números US, UK, EUR y CM. Sin flash para que no brille.' },
+  { t: 'Envíala por WhatsApp', d: 'La comparamos con la horma del modelo que quieres y te confirmamos la talla.' },
+];
+const table = [
+  ['38', '24'], ['39', '24,5'], ['40', '25'], ['41', '26'], ['42', '26,5'], ['43', '27,5'], ['44', '28'],
+];
+---
+<section id="ayuda-talla" class="scroll-mt-28" aria-labelledby="talla-title">
+  <div class="grid gap-8 rounded-3xl bg-graphite p-5 md:grid-cols-[1fr_1.1fr] md:p-10">
+    <div class="relative" data-reveal>
+      <svg viewBox="0 0 400 360" class="w-full" role="img" aria-label="Ejemplo: etiqueta interna de un zapato con las tallas US, UK, EUR y CM resaltadas">
+        <rect width="400" height="360" rx="24" fill="#111"></rect>
+        <!-- Zapato visto desde arriba con la lengüeta abierta -->
+        <path d="M110 330 C70 250 80 120 140 70 C180 38 240 40 270 80 C320 150 320 260 290 330 Z" fill="#2a2a2a" stroke="#0a0a0a" stroke-width="4"></path>
+        <path d="M140 300 C120 240 126 150 160 110 C186 82 226 84 246 112 C272 160 272 240 258 300 Z" fill="#1a1a1a"></path>
+        <!-- Etiqueta -->
+        <g transform="rotate(-6 200 190)">
+          <rect x="132" y="118" width="140" height="150" rx="8" fill="#f2f2ec" stroke="#0a0a0a" stroke-width="3"></rect>
+          <g font-size="15" fill="#0a0a0a" style="font-family: var(--font-sans); font-weight: 800">
+            <text x="146" y="146">US 9</text>
+            <text x="212" y="146">UK 8</text>
+            <text x="146" y="182">EUR 42</text>
+            <text x="146" y="218">CM 27</text>
+          </g>
+          <g fill="#0a0a0a">
+            {Array.from({ length: 18 }, (_, i) => <rect x={146 + i * 6.6} y="234" width={i % 3 ? 2 : 4} height="22"></rect>)}
+          </g>
+          <rect x="138" y="164" width="128" height="62" rx="8" fill="none" stroke="#f0fa32" stroke-width="5"></rect>
+        </g>
+        <path d="M300 120 L340 90" stroke="#f0fa32" stroke-width="2"></path>
+        <circle cx="300" cy="120" r="5" fill="#f0fa32"></circle>
+        <text x="386" y="78" text-anchor="end" fill="#f0fa32" font-size="18" style="font-family: var(--font-display)">ESTO NECESITAMOS</text>
+      </svg>
+      <p class="mt-2 text-center text-xs text-mute">Ilustración de ejemplo. Lo importante: que se lean EUR y CM.</p>
+    </div>
+    <div>
+      <p class="text-xs font-black uppercase tracking-[0.2em] text-lime">Verificación de talla</p>
+      <h2 id="talla-title" class="font-display mt-2 text-5xl md:text-6xl">¿No sabes tu talla?</h2>
+      <p class="mt-3 text-mute">Las hormas cambian entre marcas. Con una foto de la etiqueta acertamos a la primera.</p>
+      <ol class="mt-6 space-y-4" data-stagger>
+        {steps.map((s, i) => (
+          <li class="flex gap-4">
+            <span class="font-display grid h-11 w-11 shrink-0 place-items-center rounded-full bg-lime text-2xl text-ink">{i + 1}</span>
+            <div>
+              <p class="font-bold">{s.t}</p>
+              <p class="text-sm text-mute">{s.d}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <details class="faq mt-6 rounded-2xl bg-graphite-2 px-4">
+        <summary class="flex min-h-12 items-center justify-between font-bold">
+          Tabla orientativa EUR ↔ CM <Icon name="plus" className="faq-icon text-lime" />
+        </summary>
+        <table class="mb-4 w-full text-sm">
+          <caption class="sr-only">Equivalencias aproximadas entre talla EUR y largo del pie en centímetros</caption>
+          <thead><tr class="text-left text-mute"><th class="py-1 font-semibold">EUR</th><th class="py-1 font-semibold">CM (aprox.)</th></tr></thead>
+          <tbody>
+            {table.map(([eur, cm]) => <tr class="border-t border-line"><td class="py-1.5">{eur}</td><td class="py-1.5">{cm}</td></tr>)}
+          </tbody>
+        </table>
+        <p class="pb-4 text-xs text-mute">Varía según la marca. Úsala solo como guía.</p>
+      </details>
+    </div>
+  </div>
+</section>

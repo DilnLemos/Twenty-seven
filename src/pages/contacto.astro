@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon';
+import IllustratedMap from '../components/IllustratedMap.astro';
+import Neon27 from '../components/Neon27.astro';
+import { site } from '../config/site';
+import { waLink, generalMessage } from '../lib/whatsapp';
+---
+<Base title="Contacto y ubicación" description={`Visítanos en ${site.address.city}, ${site.address.region}. Horario, dirección y WhatsApp de TwentySeven.`}>
+  <section class="mx-auto max-w-7xl px-4 pt-8 md:px-6 md:pt-14">
+    <div class="flex items-start justify-between gap-6">
+      <div>
+        <p class="text-xs font-black uppercase tracking-[0.2em] text-lime">Contacto y ubicación</p>
+        <h1 class="font-display mt-4 text-6xl md:text-8xl" data-kinetic data-now>
+          Caiga a la <span class="text-lime" data-punch>tienda</span>
+        </h1>
+      </div>
+      <Neon27 size={150} class="hidden shrink-0 md:block" />
+    </div>
+    <div class="mt-10 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
+      <IllustratedMap class="aspect-[10/7]" />
+      <div class="space-y-4" data-stagger>
+        <div class="rounded-3xl bg-graphite p-6">
+          <h2 class="flex items-center gap-2 text-lg font-bold"><Icon name="pin" className="text-lime" /> Dirección</h2>
+          <address class="mt-2 not-italic text-bone/90">{site.address.street}<br />{site.address.area}, {site.address.city}, {site.address.region}</address>
+          <p class="mt-1 text-xs text-mute">{site.address.note}</p>
+        </div>
+        <div class="rounded-3xl bg-graphite p-6">
+          <h2 class="flex items-center gap-2 text-lg font-bold"><Icon name="clock" className="text-lime" /> Horario</h2>
+          <dl class="mt-2 space-y-1">
+            {site.hours.map((h) => <div class="flex justify-between gap-4"><dt class="text-mute">{h.days}</dt><dd class="font-semibold">{h.time}</dd></div>)}
+          </dl>
+          <p class="mt-1 text-xs text-mute">{site.hoursNote}</p>
+        </div>
+        <div class="rounded-3xl bg-graphite p-6">
+          <h2 class="flex items-center gap-2 text-lg font-bold"><Icon name="chat" className="text-lime" /> WhatsApp oficial</h2>
+          <p class="mt-2 font-display text-3xl">{site.whatsappDisplay}</p>
+          <p class="text-xs text-mute">Número ficticio del prototipo. En la V1: un solo número oficial en todos los canales.</p>
+          <a href={waLink(generalMessage())} target="_blank" rel="noopener" class="btn btn-lime pulse mt-4 w-full"><Icon name="chat" /> Escribir por WhatsApp</a>
+        </div>
+        <div class="flex gap-3">
+          <a href={site.social.instagram.url} target="_blank" rel="noopener" class="btn btn-ghost flex-1"><Icon name="camera" /> {site.social.instagram.handle}</a>
+          <a href={site.social.tiktok.url} target="_blank" rel="noopener" class="btn btn-ghost flex-1"><Icon name="music" /> TikTok</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

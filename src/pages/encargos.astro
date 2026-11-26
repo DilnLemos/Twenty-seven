@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import EncargoForm from '../components/EncargoForm';
+import SizeHelp from '../components/SizeHelp.astro';
+import Icon from '../components/Icon';
+import Marquee from '../components/Marquee.astro';
+---
+<Base
+  title="Originales bajo pedido"
+  description="¿No encuentras la referencia que buscas? Te conseguimos originales bajo pedido. Entrega aproximada en 3 días hábiles. Envíos a todo el país."
+>
+  <section class="mx-auto max-w-7xl px-4 pb-10 pt-8 md:px-6 md:pt-14">
+    <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
+      <div>
+        <p class="text-xs font-black uppercase tracking-[0.2em] text-lime">Encargos · originales bajo pedido</p>
+        <h1 class="font-display mt-4 text-6xl md:text-8xl" data-kinetic data-now>
+          ¿No la encuentras? Nosotros te la <span class="text-lime" data-punch>conseguimos</span>
+        </h1>
+        <p class="mt-5 max-w-md text-lg text-bone/85" data-reveal>
+          Dinos qué buscas y en qué talla. Confirmamos disponibilidad y precio con el proveedor y te avisamos por WhatsApp.
+        </p>
+        <ol class="mt-8 grid gap-3" data-stagger>
+          <li class="flex items-center gap-4 rounded-2xl bg-graphite p-4"><Icon name="box" className="text-lime" size={26} /> <span><strong>1.</strong> Llenas el formulario (1 minuto)</span></li>
+          <li class="flex items-center gap-4 rounded-2xl bg-graphite p-4"><Icon name="chat" className="text-lime" size={26} /> <span><strong>2.</strong> Te confirmamos precio y disponibilidad</span></li>
+          <li class="flex items-center gap-4 rounded-2xl bg-graphite p-4"><Icon name="truck" className="text-lime" size={26} /> <span><strong>3.</strong> Llega en ~3 días hábiles a tu ciudad</span></li>
+        </ol>
+      </div>
+      <div data-reveal>
+        <EncargoForm client:load />
+      </div>
+    </div>
+  </section>
+  <Marquee items={['Originales', 'Cualquier talla', 'Te lo conseguimos', '~3 días hábiles']} variant="dark" speed={40} />
+  <div class="mx-auto max-w-7xl px-4 pt-16 md:px-6">
+    <SizeHelp />
+  </div>
+</Base>
