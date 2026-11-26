@@ -62,7 +62,7 @@ export default function EncargoForm() {
     if (errors[k]) setErrors((prev) => ({ ...prev, [k]: undefined }));
   };
 
-  const submit = (e: React.FormEvent) => {
+  const submit = (e: { preventDefault(): void }) => {
     e.preventDefault();
     const found = validate(v);
     setErrors(found);

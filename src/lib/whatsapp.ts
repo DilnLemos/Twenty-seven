@@ -41,7 +41,7 @@ export function orderTotal(lines: OrderLine[]): { total: number; hasUnpriced: bo
   return { total, hasUnpriced };
 }
 
-export function orderMessage(lines: OrderLine[], contact: OrderContact = {}, origin = site.url): string {
+export function orderMessage(lines: OrderLine[], contact: OrderContact = {}, origin: string = site.url): string {
   const out: string[] = ['¡Hola TwentySeven! 👋 Quiero hacer este pedido:', ''];
   lines.forEach((l, i) => {
     out.push(`${i + 1}. *${l.name}* — ${l.brand}`);
@@ -69,7 +69,7 @@ export function orderMessage(lines: OrderLine[], contact: OrderContact = {}, ori
   return out.join('\n');
 }
 
-export function productMessage(p: Product, size: string, color: string, origin = site.url): string {
+export function productMessage(p: Product, size: string, color: string, origin: string = site.url): string {
   const encargo = p.mode === 'pedido';
   return [
     encargo ? '¡Hola TwentySeven! Quiero *solicitar este encargo*:' : '¡Hola TwentySeven! Quiero *pedir este producto*:',

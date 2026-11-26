@@ -98,7 +98,7 @@ export default function OrderList() {
 
           {lines.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
-              <p className="font-display text-4xl text-lime">Nada por aquí, parce</p>
+              <p className="font-display text-4xl text-lime">Lista vacía, parce</p>
               <p className="text-mute">Tu lista está más vacía que la nevera un 29. Agrega productos desde el catálogo.</p>
               <a href="/catalogo/" className="btn btn-lime">
                 Ver catálogo <Icon name="arrow" size={18} />

@@ -22,7 +22,7 @@ const line = items.join('  •  ') + '  •  ';
   role="marquee"
   aria-label={items.join(', ')}
 >
-  {[0, 1].map((i) => (
+  {[0, 1].map(() => (
     <div class="marquee__track" aria-hidden="true">
       <span class="font-display whitespace-pre pr-0 text-2xl md:text-4xl">{line}{line}</span>
     </div>

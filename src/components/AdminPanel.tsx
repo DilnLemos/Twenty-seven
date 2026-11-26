@@ -134,7 +134,7 @@ export default function AdminPanel() {
 
   const setCategory = (c: Category) => upd({ category: c, kind: KINDS[c][0].id, sizes: familySizes(c) });
 
-  const save = (e: React.FormEvent) => {
+  const save = (e: { preventDefault(): void }) => {
     e.preventDefault();
     const er: Record<string, string> = {};
     if (f.name.trim().length < 3) er.name = 'Ponle un nombre (mín. 3 letras).';
