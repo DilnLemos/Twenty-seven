@@ -1,16 +1,320 @@
 ---
----
+import Base from '../layouts/Base.astro';
+import Neon27 from '../components/Neon27.astro';
+import Marquee from '../components/Marquee.astro';
+import TornEdge from '../components/TornEdge.astro';
+import Splash from '../components/Splash.astro';
+import ReelPhone from '../components/ReelPhone.astro';
+import IllustratedMap from '../components/IllustratedMap.astro';
+import ProductCard from '../components/ProductCard';
+import ProductArt from '../components/ProductArt';
+import Icon from '../components/Icon';
+import { products } from '../data/products';
+import { reels } from '../data/reels';
+import { testimonials } from '../data/testimonials';
+import { site } from '../config/site';
+import { waLink, generalMessage } from '../lib/whatsapp';
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+const featured = products.filter((p) => p.featured);
+const hero = products.find((p) => p.slug === 'tenis-cauca-retro')!;
+const heroCap = products.find((p) => p.slug === 'gorra-27-neon')!;
+
+const pieces = [
+  {
+    n: '01',
+    title: 'Vitrina',
+    text: 'Precio y talla a la vista. Filtra, comparte el enlace y arma tu lista.',
+    href: '/catalogo/',
+    cta: 'Ver catálogo',
+    icon: 'eye',
+  },
+  {
+    n: '02',
+    title: 'Encargos',
+    text: '¿Buscas una referencia original? Nosotros te la conseguimos en ~3 días hábiles.',
+    href: '/encargos/',
+    cta: 'Hacer un encargo',
+    icon: 'box',
+  },
+  {
+    n: '03',
+    title: 'Regalos',
+    text: '¿No sabes su talla? Regala una Gift Card desde $60.000 y que escoja.',
+    href: '/gift-cards/',
+    cta: 'Ver Gift Cards',
+    icon: 'gift',
+  },
+] as const;
+---
+<Base title={site.name}>
+  <!-- HERO -->
+  <section class="relative overflow-hidden">
+    <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+      <div class="absolute -right-40 -top-40 h-[620px] w-[620px] rounded-full bg-lime/10 blur-[120px]"></div>
+      <div class="absolute left-8 top-10 hidden h-24 w-14 dot-grid text-lime/50 md:block"></div>
+    </div>
+
+    <div class="relative mx-auto grid max-w-7xl gap-6 px-4 pb-14 pt-8 md:grid-cols-[1.15fr_1fr] md:items-center md:px-6 md:pb-24 md:pt-16">
+      <div class="relative z-10">
+        <p class="inline-flex items-center gap-2 rounded-full bg-graphite-2 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-mute" data-reveal>
+          <Icon name="pin" size={14} className="text-lime" /> Roldanillo · Norte del Valle
+        </p>
+        <h1 class="font-display mt-5 text-[3.6rem] leading-[0.9] sm:text-7xl lg:text-[6.6rem]" data-kinetic data-now>
+          La tienda urbana más <span class="neon" data-punch>chimba</span> del Norte del Valle
+        </h1>
+        <p class="mt-5 max-w-md text-lg text-bone/85" data-reveal>
+          Calzado, gorras, ropa y accesorios con <strong class="text-bone">precio y talla a la vista</strong>. Pides por WhatsApp y te lo
+          mandamos a cualquier ciudad.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3" data-reveal>
+          <a href="/catalogo/" class="btn btn-lime">Ver catálogo <Icon name="arrow" size={18} /></a>
+          <a href={waLink(generalMessage())} target="_blank" rel="noopener" class="btn btn-ghost">
+            <Icon name="chat" /> Pedir por WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div class="relative mx-auto w-full max-w-[460px]" aria-hidden="true">
+        <div data-parallax="0.12" class="absolute -left-6 -top-6 z-0 w-40 opacity-80 md:-left-10 md:w-56">
+          <Splash seed={11} class="w-full" />
+        </div>
+        <div class="relative z-10 flex justify-center">
+          <Neon27 size={300} class="w-[78%] max-w-[340px]" />
+        </div>
+        <div class="relative z-20 -mt-16 grid grid-cols-2 gap-3 md:-mt-20">
+          <div class="overflow-hidden rounded-2xl shadow-2xl" data-sticker="-5">
+            <ProductArt product={hero} variant="poster" className="block w-full" alt="" />
+          </div>
+          <div class="mt-10 overflow-hidden rounded-2xl shadow-2xl" data-sticker="6" data-delay="0.15">
+            <ProductArt product={heroCap} className="block w-full" alt="" />
+          </div>
+        </div>
+        <span
+          class="font-display absolute -right-2 top-[44%] z-30 rounded-md bg-bone px-3 py-1.5 text-xl text-ink shadow-[4px_5px_0_#000] md:text-2xl"
+          data-sticker="8"
+          data-delay="0.35">Originales bajo pedido</span
+        >
+        <span
+          class="font-display text-vertical absolute -left-3 bottom-4 z-30 text-sm tracking-[0.3em] text-mute md:-left-8"
+          >ROLDANILLO · VALLE DEL CAUCA</span
+        >
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEES -->
+  <div class="relative z-10 -my-2 overflow-hidden py-6">
+    <Marquee items={['Envíos a todo el país', 'Contra entrega', 'Gift Cards', 'Originales bajo pedido', 'Sistecrédito']} tilt={-2} />
+    <Marquee
+      items={['Calidad', 'Diseño exclusivo', 'Comodidad', 'Apoyemos lo nuestro']}
+      reverse
+      variant="dark"
+      tilt={1.5}
+      speed={44}
+      class="-mt-1"
+    />
+  </div>
+
+  <!-- TRES PIEZAS -->
+  <section class="mx-auto max-w-7xl px-4 pt-16 md:px-6" aria-labelledby="piezas-title" data-cut>
+    <h2 id="piezas-title" class="font-display text-5xl md:text-7xl" data-kinetic>
+      Todo en <span class="text-lime" data-punch>tres</span> toques
+    </h2>
+    <p class="mt-3 max-w-lg text-mute" data-reveal>El sitio no reemplaza el WhatsApp: le manda pedidos ordenados.</p>
+    <ul class="mt-10 grid gap-4 md:grid-cols-3" data-stagger>
+      {
+        pieces.map((p) => (
+          <li>
+            <a
+              href={p.href}
+              class="group relative flex h-full min-h-[260px] flex-col overflow-hidden rounded-3xl bg-graphite p-6 shadow-[inset_0_0_0_1px_var(--color-line)] transition-[box-shadow,transform] duration-300 hover:shadow-[inset_0_0_0_2px_var(--color-lime)] md:min-h-[340px] md:p-8"
+            >
+              <span class="font-display text-[7rem] leading-none text-graphite-2 transition-colors duration-300 group-hover:text-lime/20" aria-hidden="true">
+                {p.n}
+              </span>
+              <span class="font-display glitch -mt-10 text-6xl md:text-7xl">{p.title}</span>
+              <p class="mt-3 max-w-xs text-bone/80">{p.text}</p>
+              <span class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-black uppercase tracking-wide text-lime">
+                {p.cta}
+                <Icon name="arrow" size={18} className="transition-transform duration-200 group-hover:translate-x-1" />
+              </span>
+              <Icon name={p.icon} size={44} strokeWidth={1.4} className="absolute right-6 top-6 text-lime" />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- DESTACADOS (scroll horizontal) -->
+  <section class="mt-24" aria-labelledby="dest-title">
+    <TornEdge color="#151515" seed={4} />
+    <div class="bg-graphite pb-16 pt-8">
+      <div class="mx-auto flex max-w-7xl items-end justify-between gap-4 px-4 md:px-6">
+        <h2 id="dest-title" class="font-display text-5xl md:text-7xl" data-kinetic>
+          Lo más <span class="text-lime" data-punch>pedido</span>
+        </h2>
+        <a href="/catalogo/" class="hidden shrink-0 text-sm font-bold text-lime underline underline-offset-4 sm:block">Ver todo el catálogo</a>
+      </div>
+      <p class="mx-auto mt-2 max-w-7xl px-4 text-sm text-mute md:px-6">Desliza → · Precios de ejemplo</p>
+      <ul
+        class="snap-row mx-auto mt-6 max-w-7xl auto-cols-[62%] gap-4 px-4 pb-4 sm:auto-cols-[38%] md:px-6 lg:auto-cols-[23.5%]"
+        aria-label="Productos destacados"
+        data-stagger
+      >
+        {
+          featured.map((p) => (
+            <li>
+              <ProductCard product={p} />
+            </li>
+          ))
+        }
+        <li class="self-stretch">
+          <a
+            href="/catalogo/"
+            class="flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] bg-lime p-6 text-center text-ink"
+          >
+            <span class="font-display text-5xl">+{products.length - featured.length}</span>
+            <span class="font-bold">productos más en el catálogo</span>
+            <Icon name="arrow" size={28} />
+          </a>
+        </li>
+      </ul>
+    </div>
+    <TornEdge color="#151515" seed={9} flip />
+  </section>
+
+  <!-- REELS -->
+  <section class="mx-auto max-w-7xl px-4 pt-20 md:px-6" aria-labelledby="reels-title" data-cut>
+    <div class="grid gap-6 md:grid-cols-[1fr_auto] md:items-end">
+      <div>
+        <p class="text-xs font-black uppercase tracking-[0.2em] text-lime">Desde nuestras redes</p>
+        <h2 id="reels-title" class="font-display mt-2 text-5xl md:text-7xl" data-kinetic>
+          El parche de <span class="text-lime" data-punch>Twenty</span>
+        </h2>
+        <p class="mt-3 max-w-lg text-mute" data-reveal>
+          Los reels del jefe y el equipo llegan a miles de personas. Cada reel podrá enlazar directo al producto con su precio y talla.
+        </p>
+      </div>
+      <div class="flex gap-2" data-reveal>
+        <a href={site.social.instagram.url} target="_blank" rel="noopener" class="btn btn-ghost"><Icon name="camera" /> Instagram</a>
+        <a href={site.social.tiktok.url} target="_blank" rel="noopener" class="btn btn-ghost"><Icon name="music" /> TikTok</a>
+      </div>
+    </div>
+    <ul class="snap-row -mx-4 mt-10 auto-cols-[76%] gap-6 px-4 pb-4 sm:auto-cols-[44%] md:mx-0 md:grid-flow-row md:grid-cols-3 md:px-0" data-stagger>
+      {
+        reels.map((r, i) => (
+          <li class="flex justify-center">
+            <ReelPhone scenes={r.scenes} sticker={r.sticker} title={r.title} views={r.views} tone={i} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- CONTADORES -->
+  <section class="mx-auto mt-24 max-w-7xl px-4 md:px-6" aria-label="TwentySeven en números">
+    <ul class="grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-line md:grid-cols-4">
+      <li class="bg-ink p-6 md:p-8">
+        <p class="font-display text-5xl text-lime md:text-7xl" data-count={site.community.followers} data-prefix="+">+{site.community.followers}</p>
+        <p class="mt-2 text-sm text-mute">en la comunidad de Instagram</p>
+      </li>
+      <li class="bg-ink p-6 md:p-8">
+        <p class="font-display text-5xl md:text-7xl" data-count={site.community.topReelViews} data-prefix="+">+{site.community.topReelViews}</p>
+        <p class="mt-2 text-sm text-mute">vistas en un solo reel</p>
+      </li>
+      <li class="bg-ink p-6 md:p-8">
+        <p class="font-display text-5xl md:text-7xl"><span data-count={site.encargo.days}>{site.encargo.days}</span> días</p>
+        <p class="mt-2 text-sm text-mute">aprox. para un original bajo pedido</p>
+      </li>
+      <li class="bg-ink p-6 md:p-8">
+        <p class="font-display text-5xl text-lime md:text-7xl" data-count="32">32</p>
+        <p class="mt-2 text-sm text-mute">departamentos a los que enviamos</p>
+      </li>
+    </ul>
+    <p class="mt-2 text-xs text-mute">Cifras aproximadas de redes (nov. 2026), para ilustrar.</p>
+  </section>
+
+  <!-- CONFIANZA -->
+  <section class="mx-auto mt-24 max-w-7xl px-4 md:px-6" aria-labelledby="conf-title" data-cut>
+    <h2 id="conf-title" class="font-display text-5xl md:text-7xl" data-kinetic>
+      Pide con <span class="text-lime" data-punch>confianza</span>
+    </h2>
+    <div class="mt-10 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+      <IllustratedMap class="aspect-[10/7]" />
+      <div class="grid gap-4 sm:grid-cols-2" data-stagger>
+        <div class="rounded-3xl bg-graphite p-6">
+          <Icon name="pin" size={28} className="text-lime" />
+          <h3 class="mt-3 text-lg font-bold">Tienda física</h3>
+          <p class="mt-1 text-sm text-mute">{site.address.street}<br />{site.address.area}, {site.address.city}</p>
+        </div>
+        <div class="rounded-3xl bg-graphite p-6">
+          <Icon name="clock" size={28} className="text-lime" />
+          <h3 class="mt-3 text-lg font-bold">Horario</h3>
+          <ul class="mt-1 text-sm text-mute">{site.hours.map((h) => <li>{h.days}: {h.time}</li>)}</ul>
+        </div>
+        <div class="rounded-3xl bg-graphite p-6">
+          <Icon name="truck" size={28} className="text-lime" />
+          <h3 class="mt-3 text-lg font-bold">Envíos y contra entrega</h3>
+          <p class="mt-1 text-sm text-mute">A todo el país. Pagas al recibir donde haya cobertura.</p>
+        </div>
+        <div class="rounded-3xl bg-graphite p-6">
+          <Icon name="ruler" size={28} className="text-lime" />
+          <h3 class="mt-3 text-lg font-bold">Talla verificada</h3>
+          <p class="mt-1 text-sm text-mute">Con la foto de la etiqueta de un zapato que te quede bien.</p>
+        </div>
+        <a href="/como-comprar/" class="flex items-center justify-between rounded-3xl bg-lime p-6 font-black uppercase text-ink sm:col-span-2">
+          Cómo comprar paso a paso <Icon name="arrow" />
+        </a>
+      </div>
+    </div>
+    <p class="mt-3 text-xs text-mute">{site.address.note}. {site.hoursNote}.</p>
+  </section>
+
+  <!-- TESTIMONIOS -->
+  <section class="mx-auto mt-24 max-w-7xl px-4 md:px-6" aria-labelledby="test-title">
+    <h2 id="test-title" class="font-display text-5xl md:text-7xl" data-kinetic>
+      Lo que dice el <span class="text-lime" data-punch>parche</span>
+    </h2>
+    <p class="mt-2 text-sm text-mute">Testimonios de ejemplo — se reemplazan por opiniones reales.</p>
+    <ul class="snap-row -mx-4 mt-8 auto-cols-[84%] gap-4 px-4 pb-4 sm:auto-cols-[46%] md:mx-0 md:grid-flow-row md:grid-cols-4 md:px-0">
+      {
+        testimonials.map((t, i) => (
+          <li>
+            <figure
+              class="flex h-full flex-col rounded-3xl bg-bone p-6 text-ink shadow-[6px_8px_0_#000]"
+              data-sticker={[-2, 1.5, -1, 2][i]}
+              data-delay={i * 0.08}
+            >
+              <div class="flex gap-0.5 text-ink" aria-label="5 de 5 estrellas">
+                {[0, 1, 2, 3, 4].map(() => (
+                  <Icon name="star" size={16} className="fill-current" />
+                ))}
+              </div>
+              <blockquote class="mt-3 flex-1 text-[15px] leading-relaxed">“{t.text}”</blockquote>
+              <figcaption class="mt-4 border-t border-ink/15 pt-3 text-sm">
+                <strong>{t.name}</strong>
+                <span class="block text-ink/60">{t.product}</span>
+              </figcaption>
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section class="relative mx-auto mt-24 max-w-7xl overflow-hidden px-4 md:px-6">
+    <div class="relative overflow-hidden rounded-[32px] bg-graphite px-6 py-14 md:px-14 md:py-20">
+      <Splash seed={21} class="pointer-events-none absolute -right-16 -top-16 w-72 opacity-25 md:w-96" />
+      <p class="font-script text-3xl text-lime">¿No la encuentras?</p>
+      <h2 class="font-display mt-2 max-w-3xl text-5xl md:text-8xl" data-kinetic>
+        Nosotros te la <span class="text-lime" data-punch>conseguimos</span>
+      </h2>
+      <p class="mt-4 max-w-md text-bone/80" data-reveal>
+        Originales bajo pedido: nos dices marca, modelo y talla, y confirmamos disponibilidad y precio con el proveedor.
+      </p>
+      <a href="/encargos/" class="btn btn-lime mt-8" data-reveal>Hacer un encargo <Icon name="arrow" size={18} /></a>
+    </div>
+  </section>
+</Base>

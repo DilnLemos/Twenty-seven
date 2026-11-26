@@ -1,0 +1,36 @@
+---
+/** Mapa ilustrado de ejemplo (sin API de mapas). */
+import { site } from '../config/site';
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+---
+<figure class:list={['relative overflow-hidden rounded-3xl bg-graphite', cls]}>
+  <svg viewBox="0 0 600 420" class="block h-full w-full" role="img" aria-label={`Mapa ilustrativo de ejemplo: ${site.name} en el centro de ${site.address.city}`}>
+    <rect width="600" height="420" fill="#141414"></rect>
+    <g stroke="#262626" stroke-width="22" stroke-linecap="square">
+      <path d="M0 90 H600 M0 210 H600 M0 330 H600 M110 0 V420 M250 0 V420 M390 0 V420 M520 0 V420"></path>
+    </g>
+    <g stroke="#1f1f1f" stroke-width="2" stroke-dasharray="10 10">
+      <path d="M0 90 H600 M0 210 H600 M0 330 H600 M110 0 V420 M250 0 V420 M390 0 V420 M520 0 V420"></path>
+    </g>
+    <rect x="270" y="110" width="100" height="80" rx="8" fill="#1d2a1f"></rect>
+    <text x="320" y="155" text-anchor="middle" fill="#6f8f6f" font-size="12" font-weight="700" style="font-family: var(--font-sans)">PARQUE</text>
+    <path d="M-10 400 C120 360 200 400 320 380 S520 330 610 360" fill="none" stroke="#18303a" stroke-width="26"></path>
+    <text x="470" y="385" fill="#4b6f7c" font-size="12" font-weight="700" style="font-family: var(--font-sans)">QUEBRADA (ejemplo)</text>
+    <g font-size="11" fill="#5b5b5b" font-weight="700" style="font-family: var(--font-sans)">
+      <text x="14" y="84">CALLE 9</text>
+      <text x="14" y="204">CALLE 8</text>
+      <text x="14" y="324">CALLE 7</text>
+      <text x="398" y="30" transform="rotate(90 398 30)">CARRERA 5</text>
+    </g>
+    <g transform="translate(390 210)">
+      <circle r="46" fill="#f0fa32" opacity="0.12"></circle>
+      <circle r="28" fill="#f0fa32" opacity="0.18"></circle>
+      <path d="M0 -6 C-18 -6 -26 -22 -26 -32 A26 26 0 1 1 26 -32 C26 -22 18 -6 0 -6 Z" transform="translate(0 6)" fill="#f0fa32" stroke="#0a0a0a" stroke-width="3"></path>
+      <text y="-28" text-anchor="middle" font-size="22" fill="#0a0a0a" style="font-family: var(--font-display)">27</text>
+    </g>
+  </svg>
+  <figcaption class="absolute bottom-3 left-3 rounded-full bg-ink/85 px-3 py-1.5 text-xs font-bold text-mute">
+    Mapa ilustrativo · ubicación de ejemplo
+  </figcaption>
+</figure>

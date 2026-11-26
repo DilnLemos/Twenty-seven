@@ -584,3 +584,78 @@ dialog.sheet--bottom[open] {
   50% { filter: drop-shadow(-3px 0 0 rgb(255 43 214 / 0.5)) drop-shadow(3px 0 0 rgb(34 228 255 / 0.5)); transform: translateX(-2px); }
   100% { filter: none; transform: none; }
 }
+
+/* ---------- Reel simulado ---------- */
+.reel-phone {
+  width: 100%;
+  max-width: 280px;
+}
+.reel-screen {
+  position: relative;
+  aspect-ratio: 9 / 17;
+  overflow: hidden;
+  border-radius: 34px;
+  box-shadow: 0 0 0 8px #1b1b1b, 0 0 0 9px #333, 0 30px 60px rgb(0 0 0 / 0.6);
+}
+.reel-progress {
+  position: absolute;
+  inset: 14px 14px auto;
+  height: 3px;
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.25);
+  overflow: hidden;
+  z-index: 3;
+}
+.reel-progress span {
+  display: block;
+  height: 100%;
+  background: var(--color-bone);
+  transform-origin: left;
+  animation: reel-progress 6s linear infinite;
+}
+@keyframes reel-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.reel-scenes {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 18px;
+}
+.reel-scene {
+  grid-area: 1 / 1;
+  text-align: center;
+  font-size: clamp(2.2rem, 9vw, 3rem);
+  color: var(--color-bone);
+  text-shadow: 0 4px 0 #000;
+  opacity: 0;
+  animation: reel-scene 6s var(--ease-out) infinite;
+}
+.reel-scene:nth-child(odd) { color: var(--color-lime); }
+@keyframes reel-scene {
+  0% { opacity: 0; transform: scale(1.5) rotate(-4deg); }
+  4% { opacity: 1; transform: scale(1) rotate(0deg); }
+  22% { opacity: 1; transform: scale(1.04); }
+  25%, 100% { opacity: 0; transform: scale(1.04); }
+}
+.reel-sticker {
+  position: absolute;
+  top: 18%;
+  left: 10%;
+  padding: 6px 12px;
+  background: var(--color-lime);
+  color: var(--color-ink);
+  font-size: 1.1rem;
+  border-radius: 6px;
+  box-shadow: 3px 4px 0 #000;
+  animation: reel-sticker 6s var(--ease-out) infinite;
+}
+@keyframes reel-sticker {
+  0%, 48% { opacity: 0; transform: scale(1.6) rotate(-20deg); }
+  52%, 92% { opacity: 1; transform: scale(1) rotate(-8deg); }
+  100% { opacity: 0; transform: scale(1) rotate(-8deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel-scene, .reel-sticker, .reel-progress span { animation: none !important; }
+  .reel-scene:first-child { opacity: 1; }
+  .reel-sticker { opacity: 1; transform: rotate(-8deg); }
+}
