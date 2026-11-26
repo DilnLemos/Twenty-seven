@@ -292,6 +292,9 @@ export default function GiftCards() {
             {step === 3 && (
               <div>
                 <p className="font-display text-3xl">Resumen</p>
+                <div className="mt-4 lg:hidden">
+                  <GiftCardVisual value={finalValue} occasion={occasion} to={to.trim()} message={message.trim()} from={from.trim()} tilt={false} />
+                </div>
                 <dl className="mt-4 divide-y divide-line text-sm">
                   {[
                     ['Valor', finalValue ? formatCOP(finalValue) : '—'],

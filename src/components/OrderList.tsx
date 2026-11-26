@@ -161,7 +161,7 @@ export default function OrderList() {
                   <input
                     id="ol-name"
                     className="field"
-                    placeholder="Tu nombre (opcional)"
+                    placeholder="Tu nombre"
                     autoComplete="given-name"
                     value={contact.name}
                     onChange={(e) => setContact({ ...contact, name: e.target.value })}
@@ -172,7 +172,7 @@ export default function OrderList() {
                   <input
                     id="ol-city"
                     className="field"
-                    placeholder="Ciudad (opcional)"
+                    placeholder="Tu ciudad"
                     autoComplete="address-level2"
                     value={contact.city}
                     onChange={(e) => setContact({ ...contact, city: e.target.value })}

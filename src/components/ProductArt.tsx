@@ -282,6 +282,8 @@ export default function ProductArt({ product, variant = 'studio', colorIndex = 0
   const id = rawId.replace(/[^a-zA-Z0-9]/g, '');
   const color = product.colors[colorIndex] ?? product.colors[0] ?? { name: 'Negro', hex: '#1c1c1c' };
   const label = alt ?? `${product.name} — ${color.name} (imagen ilustrativa)`;
+  // alt="" → decorativa: oculta para lectores de pantalla
+  const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true as const };
 
   if (product.image) {
     return (
@@ -348,7 +350,7 @@ export default function ProductArt({ product, variant = 'studio', colorIndex = 0
 
   if (variant === 'poster') {
     return (
-      <svg viewBox="0 0 400 500" role="img" aria-label={label} className={className} preserveAspectRatio="xMidYMid slice">
+      <svg viewBox="0 0 400 500" {...a11y} className={className} preserveAspectRatio="xMidYMid slice">
         {defs}
         <rect width="400" height="500" fill={LIME} />
         <rect x="292" y="30" width="80" height="120" fill={`url(#dt${id})`} opacity="0.9" />
@@ -378,7 +380,7 @@ export default function ProductArt({ product, variant = 'studio', colorIndex = 0
 
   if (variant === 'detail') {
     return (
-      <svg viewBox="0 0 400 500" role="img" aria-label={`${label}, detalle`} className={className} preserveAspectRatio="xMidYMid slice">
+      <svg viewBox="0 0 400 500" {...(label ? { role: 'img', 'aria-label': `${label}, detalle` } : { 'aria-hidden': true as const })} className={className} preserveAspectRatio="xMidYMid slice">
         {defs}
         <rect width="400" height="500" fill="#121212" />
         <rect width="400" height="500" fill={`url(#gl${id})`} />
@@ -401,7 +403,7 @@ export default function ProductArt({ product, variant = 'studio', colorIndex = 0
   }
 
   return (
-    <svg viewBox="0 0 400 500" role="img" aria-label={label} className={className} preserveAspectRatio="xMidYMid slice">
+    <svg viewBox="0 0 400 500" {...a11y} className={className} preserveAspectRatio="xMidYMid slice">
       {defs}
       <rect width="400" height="500" fill="#151515" />
       <rect width="400" height="500" fill={`url(#gl${id})`} />

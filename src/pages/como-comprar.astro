@@ -28,7 +28,7 @@ const steps = [
     <ol class="mt-10 grid gap-4 md:grid-cols-3" data-stagger>
       {steps.map((s, i) => (
         <li class="relative overflow-hidden rounded-3xl bg-graphite p-6">
-          <span class="font-display absolute -right-2 -top-6 text-[8rem] leading-none text-graphite-2" aria-hidden="true">{i + 1}</span>
+          <span class="font-display absolute -right-2 -top-6 text-[8rem] leading-none text-graphite-2 before:content-[attr(data-n)]" data-n={i + 1} aria-hidden="true"></span>
           <p class="font-display relative text-4xl">{s.t}</p>
           <p class="relative mt-2 text-mute">{s.d}</p>
         </li>

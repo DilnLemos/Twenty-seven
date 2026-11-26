@@ -2,6 +2,7 @@
 /**
  * Logo recreado (no es el archivo original): "TwentySeven" en script
  * con relleno blanco, contorno negro y borde exterior lima, como en sus pósters.
+ * Las 3 capas reutilizan un solo <text> para que el texto no se repita.
  */
 interface Props {
   class?: string;
@@ -10,18 +11,13 @@ interface Props {
 }
 const { class: cls = '', height = 40 } = Astro.props;
 const width = Math.round((height * 330) / 92);
+const id = `logo-${Math.random().toString(36).slice(2, 8)}`;
 ---
-<svg
-  class={cls}
-  width={width}
-  height={height}
-  viewBox="0 0 330 92"
-  role="img"
-  aria-label="TwentySeven"
->
-  <g font-size="56" text-anchor="middle" style="font-family: var(--font-script)">
-    <text x="165" y="62" fill="none" stroke="#f0fa32" stroke-width="14" stroke-linejoin="round">TwentySeven</text>
-    <text x="165" y="62" fill="none" stroke="#0a0a0a" stroke-width="8" stroke-linejoin="round">TwentySeven</text>
-    <text x="165" y="62" fill="#f2f2ec">TwentySeven</text>
-  </g>
+<svg class={cls} width={width} height={height} viewBox="0 0 330 92" role="img" aria-label="TwentySeven">
+  <defs>
+    <text id={id} x="165" y="62" font-size="56" text-anchor="middle" style="font-family: var(--font-script)">TwentySeven</text>
+  </defs>
+  <use href={`#${id}`} fill="none" stroke="#f0fa32" stroke-width="14" stroke-linejoin="round"></use>
+  <use href={`#${id}`} fill="none" stroke="#0a0a0a" stroke-width="8" stroke-linejoin="round"></use>
+  <use href={`#${id}`} fill="#f2f2ec"></use>
 </svg>

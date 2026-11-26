@@ -178,12 +178,12 @@ function Detail({ p, all }: { p: Product; all: Product[] }) {
                     type="button"
                     onClick={() => setView(i)}
                     aria-pressed={view === i}
-                    aria-label={v.label}
                     className={`h-20 w-16 overflow-hidden rounded-xl transition-[box-shadow,opacity] duration-200 ${
                       view === i ? 'opacity-100 shadow-[0_0_0_2px_var(--color-lime)]' : 'opacity-60 hover:opacity-100'
                     }`}
                   >
                     <ProductArt product={p} variant={v.id} colorIndex={color} className="h-full w-full" alt="" />
+                    <span className="sr-only">{v.label}</span>
                   </button>
                 ))}
               </div>

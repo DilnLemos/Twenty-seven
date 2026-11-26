@@ -129,9 +129,11 @@ const pieces = [
               href={p.href}
               class="group relative flex h-full min-h-[260px] flex-col overflow-hidden rounded-3xl bg-graphite p-6 shadow-[inset_0_0_0_1px_var(--color-line)] transition-[box-shadow,transform] duration-300 hover:shadow-[inset_0_0_0_2px_var(--color-lime)] md:min-h-[340px] md:p-8"
             >
-              <span class="font-display text-[7rem] leading-none text-graphite-2 transition-colors duration-300 group-hover:text-lime/20" aria-hidden="true">
-                {p.n}
-              </span>
+              <span
+                class="font-display text-[7rem] leading-none text-graphite-2 transition-colors duration-300 group-hover:text-lime/20 before:content-[attr(data-n)]"
+                data-n={p.n}
+                aria-hidden="true"
+              ></span>
               <span class="font-display glitch -mt-10 text-6xl md:text-7xl">{p.title}</span>
               <p class="mt-3 max-w-xs text-bone/80">{p.text}</p>
               <span class="mt-auto inline-flex items-center gap-2 pt-6 text-sm font-black uppercase tracking-wide text-lime">
@@ -201,7 +203,7 @@ const pieces = [
         <a href={site.social.tiktok.url} target="_blank" rel="noopener" class="btn btn-ghost"><Icon name="music" /> TikTok</a>
       </div>
     </div>
-    <ul class="snap-row -mx-4 mt-10 auto-cols-[76%] gap-6 px-4 pb-4 sm:auto-cols-[44%] md:mx-0 md:grid-flow-row md:grid-cols-3 md:px-0" data-stagger>
+    <ul tabindex="0" aria-label="Reels destacados (maquetas)" class="snap-row -mx-4 mt-10 auto-cols-[76%] gap-6 px-4 pb-4 sm:auto-cols-[44%] md:mx-0 md:grid-flow-row md:grid-cols-3 md:px-0" data-stagger>
       {
         reels.map((r, i) => (
           <li class="flex justify-center">
@@ -277,7 +279,7 @@ const pieces = [
       Lo que dice el <span class="text-lime" data-punch>parche</span>
     </h2>
     <p class="mt-2 text-sm text-mute">Testimonios de ejemplo — se reemplazan por opiniones reales.</p>
-    <ul class="snap-row -mx-4 mt-8 auto-cols-[84%] gap-4 px-4 pb-4 sm:auto-cols-[46%] md:mx-0 md:grid-flow-row md:grid-cols-4 md:px-0">
+    <ul tabindex="0" aria-label="Testimonios de ejemplo" class="snap-row -mx-4 mt-8 auto-cols-[84%] gap-4 px-4 pb-4 sm:auto-cols-[46%] md:mx-0 md:grid-flow-row md:grid-cols-4 md:px-0">
       {
         testimonials.map((t, i) => (
           <li>
@@ -286,7 +288,7 @@ const pieces = [
               data-sticker={[-2, 1.5, -1, 2][i]}
               data-delay={i * 0.08}
             >
-              <div class="flex gap-0.5 text-ink" aria-label="5 de 5 estrellas">
+              <div class="flex gap-0.5 text-ink" role="img" aria-label="5 de 5 estrellas">
                 {[0, 1, 2, 3, 4].map(() => (
                   <Icon name="star" size={16} className="fill-current" />
                 ))}
