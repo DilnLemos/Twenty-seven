@@ -57,7 +57,7 @@ const zap = await page.locator('ul.grid > li').count();
 ok('Pestaña de categoría filtra y escribe la URL', zap === 5 && page.url().includes('categoria=zapatos'), `${zap} ${page.url()}`);
 await page.getByRole('button', { name: /Filtros/ }).first().click();
 await page.locator('dialog.sheet--bottom').getByRole('button', { name: '37', exact: true }).click();
-await page.locator('dialog.sheet--bottom').getByRole('button', { name: /^Ver \d+ resultado/ }).click();
+await page.locator('dialog.sheet--bottom').getByRole('button', { name: /^Ver \d+ producto/ }).click();
 await page.waitForTimeout(600);
 const t42 = await page.locator('ul.grid > li').count();
 ok('Filtro de talla según el tipo (zapatos)', t42 >= 1 && t42 < zap && page.url().includes('talla=37'), `${t42}`);
@@ -66,17 +66,18 @@ await page.waitForTimeout(600);
 await page.getByRole('button', { name: /Filtros/ }).first().click();
 const sheet = page.locator('dialog.sheet--bottom');
 await sheet.waitFor({ state: 'visible' });
-await sheet.getByRole('button', { name: /^Disponible$/ }).click();
-await sheet.getByRole('button', { name: 'Hasta $70.000' }).click();
-await sheet.getByRole('button', { name: /^Ver \d+ resultado/ }).click();
+await sheet.getByRole('checkbox', { name: 'Entrega inmediata' }).click();
+await sheet.getByRole('button', { name: /^Ver \d+ producto/ }).click();
 await page.waitForTimeout(700);
 const u = new URL(page.url());
-ok('Bottom sheet aplica modalidad y precio a la URL', u.searchParams.get('modalidad') === 'disponible' && u.searchParams.get('max') === '70000', u.search);
+ok('Bottom sheet aplica la disponibilidad a la URL', u.searchParams.get('modalidad') === 'disponible', u.search);
 const chipCount = await page.getByRole('button', { name: /^Quitar filtro/ }).count();
-ok('Chips de filtros activos', chipCount === 2, `${chipCount}`);
-await page.getByRole('button', { name: /^Quitar filtro Hasta/ }).click();
+ok('Chips de filtros activos', chipCount === 1, `${chipCount}`);
+await page.getByRole('button', { name: /^Quitar filtro Entrega inmediata/ }).click();
 await page.waitForTimeout(500);
-ok('Quitar un chip actualiza la URL', !page.url().includes('max='), page.url());
+ok('Quitar un chip actualiza la URL', !page.url().includes('modalidad='), page.url());
+await page.getByRole('button', { name: /^Gorras/ }).first().click();
+await page.waitForTimeout(500);
 await page.getByRole('button', { name: 'Limpiar filtros' }).first().click();
 await page.waitForTimeout(600);
 ok('Limpiar filtros deja la URL sin parámetros', !new URL(page.url()).search, page.url());
@@ -96,6 +97,42 @@ const prices = await page.locator('ul.grid > li [data-price]').allTextContents()
 const nums = prices.map((t) => Number(t.replace(/\D/g, ''))).filter(Boolean);
 ok('Filtros leídos desde URL + orden ascendente', nums.length > 3 && nums.every((n, i) => i === 0 || n >= nums[i - 1]), nums.slice(0, 5).join(','));
 
+// Sin filtros de precio ni de color; el carrusel de la cabecera; URLs viejas no rompen
+await page.goto(`${BASE}/catalogo/hombre/`, { waitUntil: 'networkidle' });
+await page.getByRole('button', { name: /^Filtros/ }).first().click();
+const sheetTxt = await page.locator('dialog.sheet--bottom').innerText();
+ok('Filtros: no hay controles de precio ni de color', !/Precio|Color|Mínimo|Máximo|Hasta \$/.test(sheetTxt) && (await page.locator('dialog.sheet--bottom input[inputmode="numeric"]').count()) === 0, sheetTxt.replace(/\s+/g, ' ').slice(0, 80));
+await page.locator('dialog.sheet--bottom').getByRole('button', { name: 'Cerrar filtros' }).click();
+const car = page.locator('.shoe-carousel');
+ok('Carrusel: región accesible y sin ul.grid propia', (await car.getAttribute('aria-roledescription')) === 'carrusel' && (await car.locator('ul').count()) === 0);
+const slots = await page.locator('.shoe-slot:not([data-pos="off"])').count();
+ok('Carrusel: 3 slots visibles (1 central + 2 laterales)', slots === 3 && (await page.locator('.shoe-slot[data-pos="center"]').count()) === 1, `${slots}`);
+const side = await page.locator('.shoe-slot[data-pos="side"]').first().evaluate((e) => {
+  const c = getComputedStyle(e);
+  return { filter: c.filter, scale: new DOMMatrix(c.transform).a, op: Number(c.opacity), aria: e.getAttribute('aria-hidden'), tab: e.getAttribute('tabindex') };
+});
+ok('Carrusel: el lateral va difuminado, más chico y translúcido, fuera del tabulador', side.filter !== 'none' && side.filter.includes('blur') && side.scale < 1 && side.op < 1 && side.aria === 'true' && side.tab === '-1', JSON.stringify(side));
+const ctr = await page.locator('.shoe-slot[data-pos="center"]').evaluate((e) => ({ f: getComputedStyle(e).filter, s: new DOMMatrix(getComputedStyle(e).transform).a }));
+ok('Carrusel: el central es nítido y a tamaño completo', ctr.f.includes('blur(0px)') && ctr.s === 1, JSON.stringify(ctr));
+const nameBefore = await car.locator('p a').first().innerText();
+await page.getByRole('button', { name: 'Producto siguiente' }).click();
+await page.waitForTimeout(900);
+const nameAfter = await car.locator('p a').first().innerText();
+ok('Carrusel: la flecha siguiente cambia el producto central y su enlace a la ficha', nameAfter !== nameBefore && (await car.locator('p a').first().getAttribute('href'))?.startsWith('/producto/'), `${nameBefore} → ${nameAfter}`);
+await car.focus();
+await page.keyboard.press('ArrowLeft');
+await page.waitForTimeout(900);
+ok('Carrusel: la flecha ← del teclado vuelve al anterior', (await car.locator('p a').first().innerText()) === nameBefore);
+for (const w of [390, 1024]) {
+  await page.setViewportSize({ width: w, height: 900 });
+  await page.waitForTimeout(300);
+  const sw = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  ok(`Catálogo sin desbordamiento horizontal a ${w}`, sw <= 0, `${sw}`);
+}
+await page.setViewportSize({ width: 390, height: 844 });
+await page.goto(`${BASE}/catalogo/hombre/?precio=10-20&color=rojo&min=100&max=5000`, { waitUntil: 'networkidle' });
+ok('?precio=/?color=/?min=/?max= en la URL se ignoran', (await page.locator('ul.grid > li').count()) === 9 && (await page.getByRole('button', { name: /^Quitar filtro/ }).count()) === 0);
+
 // ---------- 2. Ficha y lista ----------
 await page.goto(`${BASE}/producto/tenis-urbano-blanco/`, { waitUntil: 'networkidle' });
 await page.getByRole('button', { name: 'Agregar a la lista' }).click();
@@ -111,13 +148,19 @@ await page.goto(`${BASE}/producto/gorra-27-negra/`, { waitUntil: 'networkidle' }
 await page.getByRole('button', { name: 'Agregar a la lista' }).click();
 await page.waitForTimeout(500);
 await page.getByRole('button', { name: /Abrir lista de pedido/ }).click();
-const drawer = page.locator('dialog.sheet--right').first();
+const drawer = page.locator('dialog.sheet--cart').first();
 await drawer.waitFor({ state: 'visible' });
+await page.waitForTimeout(450); // fin de la animación de entrada de la hoja
 const items = await drawer.locator('li').count();
 ok('Lista de pedido con 2 productos', items === 2, `${items}`);
+const dBox = await drawer.evaluate((d) => { const r = d.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, h: innerHeight, w: innerWidth, sw: document.documentElement.scrollWidth }; });
+ok('Carrito en móvil 390: hoja inferior anclada abajo, ≤90dvh y ancho completo', Math.abs(dBox.bottom - dBox.h) < 1 && dBox.top >= dBox.h * 0.1 - 1 && dBox.left === 0 && dBox.right === dBox.w, JSON.stringify(dBox));
+ok('Carrito en móvil: sin desbordamiento horizontal con el panel abierto', dBox.sw <= dBox.w);
+const pedirBox = await drawer.getByRole('link', { name: /Pedir por WhatsApp/ }).boundingBox();
+ok('Carrito: el botón de pedir queda visible dentro del panel', pedirBox && pedirBox.y + pedirBox.height <= dBox.h + 1);
 await drawer.locator('#ol-name').fill('Juan Prueba');
 await drawer.locator('#ol-city').fill('Tuluá');
-const waHref = await drawer.getByRole('link', { name: /Enviar pedido por WhatsApp/ }).getAttribute('href');
+const waHref = await drawer.getByRole('link', { name: /Pedir por WhatsApp/ }).getAttribute('href');
 const msg = decodeWa(waHref);
 ok('Mensaje único de WhatsApp al número configurado', waHref.startsWith('https://wa.me/573113799559?text='));
 ok(
@@ -125,7 +168,21 @@ ok(
   msg.includes('Tenis Urbano Blanco') && msg.includes('Gorra 27 negra') && msg.includes('👋') && msg.includes('\n') && msg.includes('$249.800') && msg.includes('Ciudad: Tuluá') && msg.includes('Talla: 42 · Color: Blanco') && msg.includes('Talla: Ajustable'),
 );
 console.log('\n--- Mensaje generado ---\n' + msg + '\n------------------------\n');
+ok('Carrito: el enlace de WhatsApp no menciona anticipo', !/anticipo/i.test(msg));
+const totalTxt = await drawer.locator('dd').last().innerText();
+ok('Carrito: total estimado correcto', totalTxt.replace(/\s/g, '') === '$249.800', totalTxt);
+await drawer.getByRole('button', { name: /^Agregar uno de Gorra 27 negra/ }).click();
+ok('Carrito: + cambia la cantidad y el total', (await drawer.locator('dd').last().innerText()).replace(/\s/g, '') !== '$249.800');
+await drawer.getByRole('button', { name: /^Quitar uno de Gorra 27 negra/ }).click();
+ok('Carrito: − devuelve cantidad y total', (await drawer.locator('dd').last().innerText()).replace(/\s/g, '') === '$249.800');
+await page.keyboard.press('Escape');
+await drawer.waitFor({ state: 'hidden' });
+ok('Carrito: Escape cierra el panel', !(await drawer.isVisible()));
+ok('Carrito: al cerrar el foco vuelve al botón del header', await page.evaluate(() => document.activeElement?.id === 'order-list-btn'));
+await page.locator('#order-list-btn').click();
+await drawer.waitFor({ state: 'visible' });
 await drawer.getByRole('button', { name: 'Cerrar lista' }).click();
+await drawer.waitFor({ state: 'hidden' });
 
 // Producto bajo pedido
 await page.goto(`${BASE}/producto/tenis-original-encargo/`, { waitUntil: 'networkidle' });

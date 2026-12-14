@@ -44,9 +44,14 @@ function init() {
 
   mm.add('(prefers-reduced-motion: no-preference)', () => {
     // Estado inicial antes de quitar la ocultación por CSS (evita parpadeos)
-    gsap.set($$('[data-reveal]'), { opacity: 0, y: 28 });
-    gsap.set($$('[data-stagger] > *'), { opacity: 0, y: 24, scale: 0.97 });
-    gsap.set($$('[data-sticker]'), { opacity: 0, scale: 1.25, rotate: -14 });
+    // Solo si la página tiene esos elementos (sin ellos GSAP avisa «target not found»)
+    const setIf = (sel: string, vars: gsap.TweenVars) => {
+      const els = $$(sel);
+      if (els.length) gsap.set(els, vars);
+    };
+    setIf('[data-reveal]', { opacity: 0, y: 28 });
+    setIf('[data-stagger] > *', { opacity: 0, y: 24, scale: 0.97 });
+    setIf('[data-sticker]', { opacity: 0, scale: 1.25, rotate: -14 });
 
     // Titulares cinéticos: palabra por palabra
     $$('[data-kinetic]').forEach((el) => {

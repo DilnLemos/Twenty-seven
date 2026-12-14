@@ -14,6 +14,17 @@ const label = SECTIONS.find((s) => s.id === seccion)!.label;
 const audience = audienceOf(seccion);
 const products = await getProducts({ section: seccion });
 
+const abs = (path: string) => new URL(path, site.url).toString();
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: abs('/') },
+    { '@type': 'ListItem', position: 2, name: 'Catálogo', item: abs('/catalogo/') },
+    { '@type': 'ListItem', position: 3, name: label, item: abs(`/catalogo/${seccion}/`) },
+  ],
+};
+
 const itemList = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
@@ -30,16 +41,24 @@ const itemList = {
 <Base
   title={`Tenis y calzado para ${audience} en Roldanillo`}
   description={`Tenis, ropa y gorras para ${audience} con precio y talla a la vista. Pídelos por WhatsApp en TwentySeven y recíbelos en todo el país.`}
-  jsonLd={itemList}
+  jsonLd={[itemList, breadcrumbs]}
 >
-  <section class="mx-auto max-w-7xl px-4 pb-6 pt-8 md:px-6 md:pt-12">
-    <p class="text-xs font-black uppercase tracking-[0.2em] text-lime">Vitrina · precio a la vista</p>
-    <h1 class="font-display mt-4 text-6xl md:text-8xl" data-kinetic data-now>
-      <span class="text-lime" data-punch>{label}</span>
+  <!-- Ruta y título (Figma 63:559); el carrusel, las pestañas y el resto viven en la isla React -->
+  <Catalog client:load products={products} section={seccion}>
+    <nav aria-label="Ruta de navegación" class="text-xs text-[#a3a3a3]">
+      <ol class="flex flex-wrap items-center gap-x-2">
+        <li><a href="/" class="font-medium hover:text-lime">Inicio</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/catalogo/" class="font-medium hover:text-lime">Catálogo</a></li>
+        <li aria-hidden="true">/</li>
+        <li><span class="font-bold text-white" aria-current="page">{label}</span></li>
+      </ol>
+    </nav>
+    <h1 class="text-[30px] font-bold min-[360px]:text-[36px] uppercase leading-[1.04] tracking-[-0.025em] sm:text-5xl lg:text-6xl xl:text-[50px] min-[1400px]:text-[56px]" data-kinetic data-now>
+      <span class="block text-white">Descubre todo</span>
+      <span class="block text-white">lo que tenemos</span>
+      <span class="block text-lime" data-punch>para ti</span>
+      <span class="sr-only"> · catálogo {label}</span>
     </h1>
-    <p class="mt-3 max-w-xl text-mute" data-reveal>
-      Filtra por modalidad o precio y arma tu lista. Al final, nos la mandas por WhatsApp en un solo mensaje.
-    </p>
-  </section>
-  <Catalog client:load products={products} section={seccion} />
+  </Catalog>
 </Base>

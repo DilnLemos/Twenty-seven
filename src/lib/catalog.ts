@@ -1,6 +1,7 @@
 /**
  * Lógica del catálogo: filtros <-> URL, filtrado y orden.
- * Pura (sin React). Filtros del Figma: categoría, talla (según el tipo), color, disponibilidad, precio y orden.
+ * Pura (sin React). Filtros del Figma: categoría, talla (según el tipo) y disponibilidad; más búsqueda por nombre y orden.
+ * No hay filtro por precio ni por color; las URLs antiguas con `?min=`, `?max=`, `?precio=` o `?color=` se ignoran.
  */
 import { isCategory, type Category, type Mode, type Product } from '../data/types';
 
@@ -10,41 +11,22 @@ export interface Filters {
   q: string;
   cat: Category | '';
   size: string[];
-  color: string[];
-  mode: Mode | '';
-  min: number | null;
-  max: number | null;
+  /** Disponibilidad: vacío = todas; una o las dos modalidades. */
+  mode: Mode[];
   sort: Sort;
 }
 
-export const EMPTY_FILTERS: Filters = { q: '', cat: '', size: [], color: [], mode: '', min: null, max: null, sort: 'novedades' };
-
-export const PRICE_PRESETS: { label: string; min: number | null; max: number | null }[] = [
-  { label: 'Hasta $70.000', min: null, max: 70000 },
-  { label: '$70.000 – $150.000', min: 70000, max: 150000 },
-  { label: '$150.000 – $220.000', min: 150000, max: 220000 },
-  { label: 'Más de $220.000', min: 220000, max: null },
-];
+export const EMPTY_FILTERS: Filters = { q: '', cat: '', size: [], mode: [], sort: 'novedades' };
 
 const list = (v: string | null) => (v ? v.split(',').map((x) => x.trim()).filter(Boolean) : []);
-const num = (v: string | null) => {
-  if (!v) return null;
-  const n = Number(v.replace(/\D/g, ''));
-  return Number.isFinite(n) && n > 0 ? n : null;
-};
-
 export function parseFilters(params: URLSearchParams): Filters {
   const sort = params.get('orden');
-  const mode = params.get('modalidad');
   const cat = params.get('categoria');
   return {
     q: (params.get('q') ?? '').slice(0, 60),
     cat: isCategory(cat) ? cat : '',
     size: list(params.get('talla')),
-    color: list(params.get('color')),
-    mode: mode === 'disponible' || mode === 'pedido' ? mode : '',
-    min: num(params.get('min')),
-    max: num(params.get('max')),
+    mode: list(params.get('modalidad')).filter((m): m is Mode => m === 'disponible' || m === 'pedido').filter((m, i, a) => a.indexOf(m) === i),
     sort: sort === 'precio-asc' || sort === 'precio-desc' ? sort : 'novedades',
   };
 }
@@ -54,10 +36,7 @@ export function filtersToParams(f: Filters): URLSearchParams {
   if (f.q.trim()) p.set('q', f.q.trim());
   if (f.cat) p.set('categoria', f.cat);
   if (f.size.length) p.set('talla', f.size.join(','));
-  if (f.color.length) p.set('color', f.color.join(','));
-  if (f.mode) p.set('modalidad', f.mode);
-  if (f.min != null) p.set('min', String(f.min));
-  if (f.max != null) p.set('max', String(f.max));
+  if (f.mode.length) p.set('modalidad', f.mode.join(','));
   if (f.sort !== 'novedades') p.set('orden', f.sort);
   return p;
 }
@@ -69,10 +48,7 @@ export function applyFilters(products: Product[], f: Filters): Product[] {
   const out = products.filter((p) => {
     if (f.cat && p.category !== f.cat) return false;
     if (f.size.length && !f.size.some((s) => p.sizes.includes(s))) return false;
-    if (f.color.length && !f.color.some((c) => p.colors.includes(c))) return false;
-    if (f.mode && p.mode !== f.mode) return false;
-    if (f.min != null && p.price < f.min) return false;
-    if (f.max != null && p.price > f.max) return false;
+    if (f.mode.length && !f.mode.includes(p.mode)) return false;
     if (terms.length) {
       const hay = normalize(p.name);
       if (!terms.every((t) => hay.includes(t))) return false;
@@ -87,9 +63,24 @@ export function applyFilters(products: Product[], f: Filters): Product[] {
 }
 
 export function activeFilterCount(f: Filters): number {
-  return (f.q.trim() ? 1 : 0) + (f.cat ? 1 : 0) + f.size.length + f.color.length + (f.mode ? 1 : 0) + (f.min != null || f.max != null ? 1 : 0);
+  return (f.q.trim() ? 1 : 0) + (f.cat ? 1 : 0) + f.size.length + f.mode.length;
 }
 
 export function toggle<T>(arr: T[], v: T): T[] {
   return arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v];
+}
+
+/** Cuántos productos caben en el carrusel de la cabecera. */
+export const CAROUSEL_MAX = 6;
+
+/**
+ * Productos del carrusel: los más nuevos de la categoría activa (zapatos si se ve «Todo»), con foto real
+ * primero (la foto de relleno `placeholder.svg` solo entra si faltan). Si la categoría no tiene, usa toda la sección.
+ */
+export function carouselProducts(all: Product[], cat: Category | ''): Product[] {
+  const pool = all.filter((p) => p.category === (cat || 'zapatos'));
+  const base = pool.length ? pool : all;
+  const real = (p: Product) => !p.image.endsWith('placeholder.svg');
+  const byDate = (a: Product, b: Product) => b.addedAt.localeCompare(a.addedAt);
+  return [...base.filter(real).sort(byDate), ...base.filter((p) => !real(p)).sort(byDate)].slice(0, CAROUSEL_MAX);
 }
