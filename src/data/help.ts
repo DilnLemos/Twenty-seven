@@ -46,7 +46,7 @@ export const faq = [
   },
   {
     q: '¿Tengo que pagar anticipo en los encargos?',
-    a: 'Por confirmar con el dueño. Si aplica, te lo diremos antes de confirmar el encargo, nunca después.',
+    a: 'No. Primero te confirmamos disponibilidad, precio y tiempo de entrega por WhatsApp, y recién ahí decides.',
   },
   {
     q: '¿Puedo cambiar la talla?',

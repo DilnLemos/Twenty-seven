@@ -35,7 +35,7 @@ _Última actualización: 26 de noviembre de 2026._
 ## Pendiente / ideas para después de la reunión ⏳
 
 - [ ] Reemplazar los datos de prueba por productos reales con fotos limpias (y el póster como imagen secundaria).
-- [ ] Confirmar con el dueño: número oficial, dirección, horario, medios de pago, anticipo en encargos y condiciones de Gift Cards.
+- [ ] Confirmar con el dueño: número oficial, dirección, horario, medios de pago y condiciones de Gift Cards.
 - [ ] Incrustar los reels reales (Instagram/TikTok) en lugar de las maquetas.
 - [ ] V1 real: admin con autenticación y almacenamiento en servidor, y medición real de clics.
 - [ ] Quitar `noindex` y `robots.txt` restrictivo, agregar sitemap y Perfil de Empresa en Google.

@@ -259,7 +259,7 @@ export default function EncargoForm() {
         <Icon name="info" className="shrink-0 text-lime" />
         <p>
           <strong>Qué pasa después:</strong> confirmamos disponibilidad y precio con el proveedor. Entrega aproximada:{' '}
-          <strong>{site.encargo[kind].label.replace('~', '')}</strong> ({site.encargo[kind].name.toLowerCase()}). <span className="text-mute">Si se requiere anticipo te lo diremos antes de confirmar (por definir con el dueño).</span>
+          <strong>{site.encargo[kind].label.replace('~', '')}</strong> ({site.encargo[kind].name.toLowerCase()}). <span className="text-mute">No pagas anticipo.</span>
         </p>
       </div>
 

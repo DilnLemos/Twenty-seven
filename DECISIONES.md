@@ -46,7 +46,7 @@ _Prototipo construido el 26 de noviembre de 2026._
 Están marcados en la interfaz como "ejemplo / por confirmar":
 - Medios de pago (transferencia, Nequi/Daviplata, efectivo), Sistecrédito sujeto a aprobación, costo de la contra entrega.
 - Tiempos de envío (1 a 4 días hábiles) y encargos (~3 días hábiles).
-- **Anticipo en encargos:** no se sabe; el sitio dice que se avisará antes de confirmar.
+- **Anticipo en encargos:** no se cobra (confirmado por el usuario, 14 dic. 2026). El sitio lo dice en el formulario y en las preguntas frecuentes.
 - Política de cambios de talla.
 - Gift Cards: vigencia de 6 meses, uso único con saldo a favor, no reembolsable, valor mínimo libre de $50.000 y máximo de $1.000.000.
 - "Enviamos a 32 departamentos" (contador del inicio).
