@@ -92,7 +92,7 @@ const gorras = await page.locator('ul.grid > li').count();
 ok('Búsqueda por nombre', gorras === 2 && page.url().includes('q=gorra'), `${gorras}`);
 
 await page.goto(`${BASE}/catalogo/hombre/?orden=precio-asc`, { waitUntil: 'networkidle' });
-const prices = await page.locator('ul.grid > li .font-display').allTextContents();
+const prices = await page.locator('ul.grid > li [data-price]').allTextContents();
 const nums = prices.map((t) => Number(t.replace(/\D/g, ''))).filter(Boolean);
 ok('Filtros leídos desde URL + orden ascendente', nums.length > 3 && nums.every((n, i) => i === 0 || n >= nums[i - 1]), nums.slice(0, 5).join(','));
 
@@ -198,6 +198,25 @@ const homeDesc = await page.locator('meta[name="description"]').getAttribute('co
 ok('Inicio: meta descripción (≤ 155)', homeDesc.startsWith('Tenis originales y AAA') && homeDesc.length <= 155, `${homeDesc.length}`);
 const h1s = await page.locator('h1').allTextContents();
 ok('Inicio: un solo H1 con la palabra clave', h1s.length === 1 && h1s[0].includes('tenis y calzado urbano en Roldanillo'), h1s.join(' | '));
+await page.locator('#productos-title').scrollIntoViewIfNeeded();
+await page.locator('astro-island[component-url*="ProductShowcase"]:not([ssr])').waitFor({ state: 'attached' });
+ok('Productos: 8 tarjetas con botón «+» en la sección Nuestros productos', (await page.locator('.cards-grid > li').count()) === 8 && (await page.getByRole('button', { name: /Agregar .* a la lista/ }).count()) === 8);
+await page.getByRole('button', { name: 'Mujer', exact: true }).click();
+ok('Productos: la pestaña Mujer cambia el listado y su enlace', (await page.locator('.cards-grid').getAttribute('aria-label')) === 'Productos de Mujer' && (await page.locator('a[href="/catalogo/mujer/"]', { hasText: 'Ver todo el catálogo' }).count()) === 1);
+await page.getByRole('button', { name: 'Hombre', exact: true }).click();
+await page.getByRole('button', { name: 'Bajo pedido', exact: true }).click();
+ok('Productos: el filtro Bajo pedido solo deja productos bajo pedido', (await page.locator('.cards-grid > li').count()) === (await page.locator('.cards-grid > li', { hasText: 'Bajo pedido' }).count()));
+await page.getByRole('button', { name: 'Todo', exact: true }).click();
+const antes = await page.evaluate(() => JSON.parse(localStorage.getItem('t27:lista') || '[]').length);
+await page.getByRole('button', { name: /Agregar .* a la lista/ }).first().click();
+await page.locator('dialog[open] button[role="radio"]').first().waitFor();
+await page.locator('dialog[open]').getByRole('button', { name: 'Agregar a la lista' }).click();
+ok('Productos: el selector rápido exige color y talla', (await page.locator('dialog[open] [role="alert"]').count()) === 1);
+await page.locator('dialog[open] [role="radiogroup"][aria-label="Color"] button').first().click();
+await page.locator('dialog[open] [role="radiogroup"][aria-label="Talla"] button').first().click();
+await page.locator('dialog[open]').getByRole('button', { name: 'Agregar a la lista' }).click();
+await page.locator('dialog[open]').waitFor({ state: 'detached' });
+ok('Productos: el «+» agrega el producto a la lista sin salir de la página', (await page.evaluate(() => JSON.parse(localStorage.getItem('t27:lista') || '[]').length)) === antes + 1 && new URL(page.url()).pathname === '/');
 ok('Portada: tres diapositivas con la foto de cada sección y su alt', (await page.locator('[data-slide]').count()) === 3 && (await page.locator('[data-slide] img[alt$="para mujer – TwentySeven Roldanillo"]').count()) === 1 && (await page.locator('[data-slide] img[alt$="para niños – TwentySeven Roldanillo"]').count()) === 1);
 await page.locator('[data-dot="1"]').click();
 ok('Portada: el punto cambia a la diapositiva de Mujer', await page.locator('[data-slide].is-active').getAttribute('aria-label').then((l) => l === '2 de 3'));

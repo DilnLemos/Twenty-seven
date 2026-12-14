@@ -514,6 +514,50 @@ dialog.sheet--bottom[open] {
     transform: translateY(100%);
   }
 }
+/* Selector rápido: hoja inferior en móvil, ventana centrada desde 640px */
+dialog.sheet--pick {
+  inset: auto 0 0 0;
+  width: 100vw;
+  max-height: 90dvh;
+  overflow-y: auto;
+  border-radius: 22px 22px 0 0;
+  transform: translateY(100%);
+}
+dialog.sheet--pick[open] {
+  transform: translateY(0);
+}
+@starting-style {
+  dialog.sheet--pick[open] {
+    transform: translateY(100%);
+  }
+}
+@media (min-width: 640px) {
+  dialog.sheet--pick {
+    inset: 0;
+    margin: auto;
+    width: min(420px, calc(100vw - 32px));
+    height: fit-content;
+    border-radius: 24px;
+    box-shadow: 0 0 0 1px var(--color-line);
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+    transition:
+      opacity var(--duration-ui) ease,
+      transform var(--duration-drawer) var(--ease-drawer),
+      overlay var(--duration-drawer) allow-discrete,
+      display var(--duration-drawer) allow-discrete;
+  }
+  dialog.sheet--pick[open] {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    dialog.sheet--pick[open] {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   dialog.sheet {
     transition:
@@ -557,47 +601,34 @@ dialog.sheet--bottom[open] {
 }
 
 /* ---------- Tarjeta de producto ---------- */
-.product-card .card-media {
-  transition: transform 280ms var(--ease-out), box-shadow 280ms ease;
+.product-card {
+  transition: transform 240ms var(--ease-out), border-color 240ms ease;
 }
-.product-card .card-alt {
-  clip-path: inset(100% 0 0 0);
-  transition: clip-path 380ms var(--ease-in-out);
+.product-card .card-plus {
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
 }
-.product-card .card-tag,
-.product-card .card-cta {
-  transition: transform 260ms var(--ease-out), opacity 200ms ease;
-}
-.product-card .card-cta {
-  transform: translateY(140%);
-  opacity: 0;
+.product-card .card-plus:active {
+  transform: scale(0.92);
 }
 @media (hover: hover) and (pointer: fine) {
-  .product-card:hover .card-media {
-    transform: translateY(-6px) rotate(-0.8deg);
-    box-shadow: 0 18px 40px rgb(0 0 0 / 0.55), 0 0 0 2px var(--color-lime);
+  .product-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--color-lime);
   }
-  .product-card:hover .card-alt {
-    clip-path: inset(0 0 0 0);
-  }
-  .product-card:hover .card-tag {
-    transform: translateX(6px) rotate(-3deg);
-  }
-  .product-card:hover .card-cta {
-    transform: translateY(0);
-    opacity: 1;
+  .product-card .card-plus:hover {
+    background: #fff;
   }
 }
-.product-card a:focus-visible .card-media {
-  box-shadow: 0 0 0 3px var(--color-lime);
+.product-card:has(a:focus-visible) {
+  border-color: var(--color-lime);
 }
 @media (prefers-reduced-motion: reduce) {
-  .product-card .card-media,
-  .product-card .card-tag { transition: box-shadow 200ms ease; }
-  .product-card:hover .card-media { transform: none !important; }
-  .product-card:hover .card-tag { transform: none !important; }
-  .product-card .card-alt { clip-path: none; opacity: 0; transition: opacity 200ms ease; }
-  .product-card:hover .card-alt { opacity: 1; }
+  .product-card {
+    transition: border-color 200ms ease;
+  }
+  .product-card:hover {
+    transform: none;
+  }
 }
 
 /* Glitch RGB sutil en imágenes (solo hover con puntero fino) */
@@ -697,7 +728,15 @@ dialog.sheet--bottom[open] {
   background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgb(255 255 255 / 0.16), transparent 55%);
 }
 
-/* En táctil no hay hover: no pintar la segunda imagen de las tarjetas */
-@media (hover: none) {
-  .product-card .card-alt { display: none; }
+/* Cuadrícula de la sección «Nuestros productos» (no usa la clase `grid` a propósito) */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 768px) {
+  .cards-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+@media (min-width: 1100px) {
+  .cards-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

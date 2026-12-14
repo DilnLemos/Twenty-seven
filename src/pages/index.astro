@@ -2,11 +2,10 @@
 import Base from '../layouts/Base.astro';
 import Portada from '../components/Portada.astro';
 import Marquee from '../components/Marquee.astro';
-import TornEdge from '../components/TornEdge.astro';
 import Splash from '../components/Splash.astro';
 import ReelPhone from '../components/ReelPhone.astro';
 import StoreMap from '../components/StoreMap.astro';
-import ProductCard from '../components/ProductCard';
+import ProductShowcase from '../components/ProductShowcase';
 import Icon from '../components/Icon';
 import { getProducts } from '../lib/db';
 import { reels } from '../data/reels';
@@ -15,8 +14,7 @@ import { site } from '../config/site';
 
 export const prerender = false;
 
-const nuevos = await getProducts({ limit: 9 });
-const latest = nuevos.slice(0, 8);
+const showcase = (await Promise.all((['hombre', 'mujer', 'ninos'] as const).map((section) => getProducts({ section, limit: 8 })))).flat();
 
 const pieces = [
   {
@@ -52,6 +50,11 @@ const pieces = [
 >
   <h1 class="sr-only">Tienda de tenis y calzado urbano en Roldanillo</h1>
   <Portada />
+
+  <!-- NUESTROS PRODUCTOS -->
+  <section class="bg-ink pb-20 pt-16 lg:pb-24 lg:pt-24" aria-labelledby="productos-title">
+    <ProductShowcase products={showcase} client:visible />
+  </section>
 
   <!-- MARQUEES -->
   <div class="relative z-10 -my-2 overflow-hidden py-6">
@@ -97,44 +100,6 @@ const pieces = [
         ))
       }
     </ul>
-  </section>
-
-  <!-- DESTACADOS (scroll horizontal) -->
-  <section class="mt-24" aria-labelledby="dest-title">
-    <TornEdge color="#151515" seed={4} />
-    <div class="bg-graphite pb-16 pt-8">
-      <div class="mx-auto flex max-w-7xl items-end justify-between gap-4 px-4 md:px-6">
-        <h2 id="dest-title" class="font-display text-5xl md:text-7xl" data-kinetic>
-          Lo <span class="text-lime" data-punch>nuevo</span>
-        </h2>
-        <a href="/catalogo/" class="hidden shrink-0 text-sm font-bold text-lime underline underline-offset-4 sm:block">Ver todo el catálogo</a>
-      </div>
-      <p class="mx-auto mt-2 max-w-7xl px-4 text-sm text-mute md:px-6">Desliza → · Lo último que llegó</p>
-      <ul
-        class="snap-row mx-auto mt-6 max-w-7xl auto-cols-[62%] gap-4 px-4 pb-4 sm:auto-cols-[38%] md:px-6 lg:auto-cols-[23.5%]"
-        aria-label="Productos nuevos"
-        data-stagger
-      >
-        {
-          latest.map((p) => (
-            <li>
-              <ProductCard product={p} />
-            </li>
-          ))
-        }
-        <li class="self-stretch">
-          <a
-            href="/catalogo/"
-            class="flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] bg-lime p-6 text-center text-ink"
-          >
-            <span class="font-display text-5xl">Ver todo</span>
-            <span class="font-bold">el catálogo completo</span>
-            <Icon name="arrow" size={28} />
-          </a>
-        </li>
-      </ul>
-    </div>
-    <TornEdge color="#151515" seed={9} flip />
   </section>
 
   <!-- REELS -->
