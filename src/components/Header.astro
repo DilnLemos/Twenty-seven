@@ -13,11 +13,13 @@ const sections = [
 ];
 const links = [
   { href: '/encargos/', label: 'Encargos' },
-  { href: '/como-comprar/', label: 'Cómo comprar' },
-  { href: '/contacto/', label: 'Contacto' },
+  { href: '/#como-comprar', label: 'Cómo comprar' },
+  { href: '/#tienda', label: 'Contacto' },
 ];
 const path = Astro.url.pathname;
-const isActive = (href: string) => path.startsWith(href);
+// Estado activo solo por ruta: los enlaces a anclas de la home (/#...) nunca se marcan, para no
+// duplicar el estado con «Inicio».
+const isActive = (href: string) => !href.includes('#') && path.startsWith(href);
 const inCatalog = path.startsWith('/catalogo/') || path.startsWith('/producto/');
 const linkBase = 'inline-flex h-11 items-center text-sm font-bold transition-colors duration-200';
 ---

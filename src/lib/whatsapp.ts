@@ -127,50 +127,6 @@ export function encargoMessage(d: EncargoData): string {
   return out.join('\n');
 }
 
-export interface GiftData {
-  value: number;
-  occasion: string;
-  to: string;
-  message: string;
-  from: string;
-  phone: string;
-  delivery: string;
-}
-
-export function giftMessage(d: GiftData): string {
-  return [
-    '¡Hola TwentySeven! 🎁 Quiero una *Gift Card*:',
-    '',
-    `*Valor:* ${formatCOP(d.value)}`,
-    `*Ocasión:* ${d.occasion}`,
-    `*Para:* ${d.to}`,
-    `*Mensaje:* "${d.message}"`,
-    `*De parte de:* ${d.from}`,
-    `*Mi celular:* ${d.phone}`,
-    `*Pago:* ${d.delivery}`,
-    '',
-    'Quedo atento(a) a los datos de pago. Entiendo que la tarjeta me llega por WhatsApp como imagen con código único.',
-    FOOTER,
-  ].join('\n');
-}
-
-export function companyGiftMessage(d: { company: string; contact: string; qty: string; value: string; date?: string }): string {
-  return [
-    '¡Hola TwentySeven! 🏢 Me interesan *Gift Cards para empresa*:',
-    '',
-    `*Empresa:* ${d.company}`,
-    `*Contacto:* ${d.contact}`,
-    `*Cantidad aprox.:* ${d.qty}`,
-    `*Valor por tarjeta:* ${d.value}`,
-    d.date ? `*Fecha de entrega deseada:* ${d.date}` : '',
-    '',
-    '¿Me envían una propuesta?',
-    FOOTER,
-  ]
-    .filter((l) => l !== '')
-    .join('\n');
-}
-
 export function generalMessage(): string {
   return '¡Hola TwentySeven! 👋 Vengo de la página web y tengo una pregunta:';
 }

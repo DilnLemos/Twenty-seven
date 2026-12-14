@@ -1,14 +1,11 @@
 ---
 export const prerender = false;
 import Base from '../layouts/Base.astro';
-import Neon27 from '../components/Neon27.astro';
-import Icon from '../components/Icon';
+import NotFound from '../components/NotFound.astro';
+
+// Código 404 real y fuera de los buscadores (el diseño está en components/NotFound.astro).
+Astro.response.status = 404;
 ---
-<Base title="Página no encontrada">
-  <section class="mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center">
-    <Neon27 size={200} />
-    <h1 class="font-display mt-6 text-6xl">Uy, se nos perdió</h1>
-    <p class="mt-3 text-mute">Esta página no existe (o el jefe la movió). Pero el catálogo sí está.</p>
-    <a href="/catalogo/" class="btn btn-lime mt-8">Ir al catálogo <Icon name="arrow" size={18} /></a>
-  </section>
+<Base title="Página no encontrada" description="La página que buscas no existe o cambió de lugar. Vuelve al inicio o entra al catálogo de TwentySeven." noindex>
+  <NotFound />
 </Base>

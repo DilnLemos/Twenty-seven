@@ -273,33 +273,6 @@ body {
   50% { filter: drop-shadow(0 0 10px rgb(240 250 50 / 0.8)) drop-shadow(0 0 30px rgb(240 250 50 / 0.45)); }
 }
 
-@layer components {
-/* ---------- Marquee ---------- */
-.marquee {
-  --marquee-speed: 38s;
-  display: flex;
-  overflow: hidden;
-  user-select: none;
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-}
-.marquee__track {
-  display: flex;
-  flex-shrink: 0;
-  min-width: 100%;
-  gap: 0;
-  animation: marquee var(--marquee-speed) linear infinite;
-}
-.marquee--reverse .marquee__track { animation-direction: reverse; }
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-100%); }
-}
-@media (hover: hover) and (pointer: fine) {
-  .marquee:hover .marquee__track { animation-play-state: paused; }
-}
-
-}
-
 /* ---------- Glitch / RGB split (solo hover con puntero fino) ---------- */
 @media (hover: hover) and (pointer: fine) {
   .glitch:hover {
@@ -421,7 +394,6 @@ details.faq[open] .faq-icon { transform: rotate(45deg); }
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
   }
-  .marquee__track { animation: none !important; }
   .pulse::after { display: none; }
   .neon-flicker, .neon-glow-pulse { animation: none !important; }
   ::view-transition-old(root),

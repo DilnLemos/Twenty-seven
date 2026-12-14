@@ -20,7 +20,7 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 const consoleErrors = [];
 // Los 404 que la propia prueba provoca a propósito no cuentan como error de consola.
-const expected404 = (m) => /status of 404/.test(m.text()) && /\/(catalogo\/bebes|producto\/no-existe|producto\/producto-e2e[\\w-]*)\//.test(m.location().url);
+const expected404 = (m) => /status of 404/.test(m.text()) && /\/(catalogo\/bebes|producto\/no-existe|no-existe-404|producto\/producto-e2e[\\w-]*)\//.test(m.location().url);
 ctx.on('page', (p) => {
   p.on('console', (m) => m.type() === 'error' && !expected404(m) && consoleErrors.push(`${p.url()}: ${m.text()}`));
   p.on('pageerror', (e) => consoleErrors.push(`${p.url()}: ${e}`));
@@ -75,6 +75,28 @@ ok('Catálogo: sin desbordamiento horizontal a 390 en las tres secciones', ['hom
 }
 const nf = await page.goto(`${BASE}/catalogo/bebes/`);
 ok('Sección inexistente da 404', nf?.status() === 404, `${nf?.status()}`);
+{
+  // Página 404 propia (Figma «404 — No encontrada»): un solo h1, salidas al inicio y al catálogo, sin desbordamiento.
+  const res = [];
+  for (const w of [390, 1440]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    const r = await page.goto(`${BASE}/no-existe-404/`, { waitUntil: 'networkidle' });
+    res.push({
+      w,
+      status: r?.status(),
+      h1: await page.locator('main h1').count(),
+      h1Text: (await page.locator('main h1').first().textContent())?.trim(),
+      inicio: await page.locator('main a[href="/"]').count(),
+      catalogo: await page.locator('main a[href="/catalogo/"]').count(),
+      over: await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+      noindex: await page.locator('meta[name="robots"][content*="noindex"]').count(),
+    });
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  ok('404 propia: estado 404, un solo h1 y noindex', res.every((r) => r.status === 404 && r.h1 === 1 && r.noindex > 0), JSON.stringify(res));
+  ok('404 propia: h1 «Este par se nos perdió» con enlaces al inicio y al catálogo', res.every((r) => /Este par se nos perdi/i.test(r.h1Text ?? '') && r.inicio > 0 && r.catalogo > 0), JSON.stringify(res));
+  ok('404 propia: sin desbordamiento horizontal a 390 y 1440', res.every((r) => r.over <= 0), JSON.stringify(res.map((r) => r.over)));
+}
 
 await page.goto(`${BASE}/catalogo/hombre/`, { waitUntil: 'networkidle' });
 await page.getByRole('button', { name: /^Zapatos/ }).first().click();
@@ -270,33 +292,38 @@ const formW = await page.locator('form[aria-labelledby="encargo-form-title"]').e
 ok('Encargos: formulario ancho en escritorio (≥ 640 px a 1440)', formW >= 640, `${Math.round(formW)}px`);
 await page.setViewportSize({ width: 390, height: 844 });
 
-// ---------- 4. Gift Card ----------
-await page.goto(`${BASE}/gift-cards/`, { waitUntil: 'networkidle' });
-await page.getByRole('button', { name: 'Elegir Gift Card de $100.000' }).click();
-await page.waitForTimeout(400);
-await page.getByRole('button', { name: 'Siguiente' }).click();
-await page.getByRole('radio', { name: /Amor y Amistad/ }).click();
-await page.getByRole('button', { name: 'Siguiente' }).click();
-ok('Gift Card valida destinatario', await page.getByText('¿Para quién es?').last().isVisible());
-await page.fill('#gc-to', 'Valen');
-await page.fill('#gc-msg', 'Para que estrenes, parce');
-const preview = await page.locator('#pedir [role="img"]').first().getAttribute('aria-label');
-ok('Vista previa en vivo cambia con el texto y la ocasión', preview.includes('Valen') && preview.includes('Amor y Amistad') && preview.includes('$100.000'), preview);
-await page.getByRole('button', { name: 'Siguiente' }).click();
-await page.fill('#gc-from', 'Luis');
-await page.fill('#gc-phone', '12345');
-await page.getByRole('button', { name: 'Siguiente' }).click();
-ok('Gift Card valida celular', await page.getByText('celular colombiano').isVisible());
-await page.fill('#gc-phone', '3001234567');
-await page.getByRole('button', { name: 'Siguiente' }).click();
-const gcHref = await page.getByRole('link', { name: 'Generar mensaje de WhatsApp' }).getAttribute('href');
-const gcMsg = decodeWa(gcHref);
-ok('Mensaje de Gift Card', gcMsg.includes('*Valor:* $100.000') && gcMsg.includes('Amor y Amistad') && gcMsg.includes('Para que estrenes, parce') && gcMsg.includes('código único'));
-// Valor libre bajo el mínimo
-await page.goto(`${BASE}/gift-cards/`, { waitUntil: 'networkidle' });
-await page.fill('#gc-custom', '20000');
-await page.getByRole('button', { name: 'Siguiente' }).click();
-ok('Valor libre respeta el mínimo', await page.getByText('El valor mínimo es $50.000').isVisible());
+// ---------- 4. Contacto, Cómo comprar y Gift Cards: secciones de la portada (sin páginas aparte) ----------
+{
+  const anclas = { contacto: ['/contacto', '/contacto/', '/#tienda'], 'cómo comprar': ['/como-comprar', '/como-comprar/', '/#como-comprar'], 'gift cards': ['/gift-cards', '/gift-cards/', '/#gift-card'] };
+  for (const [, [sinBarra, conBarra, ancla]] of Object.entries(anclas)) {
+    for (const ruta of [sinBarra, conBarra]) {
+      const r = await page.request.get(`${BASE}${ruta}`, { maxRedirects: 0 });
+      ok(`Redirección ${ruta} → ${ancla}`, [301, 308].includes(r.status()) && r.headers()['location']?.replace(BASE, '') === ancla, `${r.status()} ${r.headers()['location']}`);
+    }
+  }
+  const smx = await (await page.request.get(`${BASE}/sitemap.xml`)).text();
+  ok('sitemap.xml no incluye /contacto/, /como-comprar/ ni /gift-cards/', !/\/(contacto|como-comprar|gift-cards)\//.test(smx));
+  await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  const hdr = (h) => page.locator(`header a[href="${h}"]`).count();
+  ok('Header y menú móvil enlazan Contacto y Cómo comprar a las anclas', (await hdr('/#tienda')) === 2 && (await hdr('/#como-comprar')) === 2 && (await page.locator('header a[href^="/contacto"], header a[href^="/como-comprar"], header a[href^="/gift-cards"]').count()) === 0);
+  ok('Los enlaces a anclas del header no llevan aria-current', (await page.locator('header a[href^="/#"][aria-current]').count()) === 0);
+  ok('Las tres secciones de la portada tienen su ancla', (await page.locator('section#tienda[aria-labelledby="tienda-title"], section#como-comprar[aria-labelledby="como-comprar-title"], section#gift-card[aria-labelledby="gift-title"]').count()) === 3);
+  const vc = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const vp = await vc.newPage();
+  for (const [ancla, titulo, nombre] of [['tienda', '#tienda-title', 'Contacto'], ['como-comprar', '#como-comprar-title', 'Cómo comprar']]) {
+    await vp.goto(`${BASE}/encargos/`, { waitUntil: 'networkidle' });
+    await vp.locator('header nav[aria-label="Principal"]').getByRole('link', { name: nombre, exact: true }).click();
+    await vp.waitForURL(`${BASE}/#${ancla}`);
+    await vp.waitForTimeout(400);
+    const m = await vp.evaluate((sel) => ({ top: document.querySelector(sel).getBoundingClientRect().top, hdr: document.querySelector('header').getBoundingClientRect().bottom }), titulo);
+    ok(`Navbar «${nombre}» lleva a /#${ancla} con el título bajo el header`, m.top >= m.hdr - 1, `título ${Math.round(m.top)} / header ${Math.round(m.hdr)}`);
+  }
+  await vp.goto(`${BASE}/#gift-card`, { waitUntil: 'networkidle' });
+  await vp.waitForTimeout(400);
+  const mg = await vp.evaluate(() => ({ top: document.querySelector('#gift-title').getBoundingClientRect().top, hdr: document.querySelector('header').getBoundingClientRect().bottom }));
+  ok('/#gift-card deja el título de la sección bajo el header', mg.top >= mg.hdr - 1, `${Math.round(mg.top)} / ${Math.round(mg.hdr)}`);
+  await vc.close();
+}
 
 // ---------- 4b. SEO ----------
 await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
@@ -395,7 +422,7 @@ ok('Catálogo: título con la palabra clave y el público', (await page.title())
   await fp.goto(`${BASE}/`, { waitUntil: 'networkidle' });
   const foot = fp.locator('footer');
   ok('Pie: navegación y sección con nombre', (await foot.count()) === 1 && (await foot.locator('nav[aria-labelledby="pie-tienda"]').count()) === 1 && (await foot.locator('section[aria-labelledby="pie-visitanos"]').count()) === 1);
-  ok('Pie: enlaces de Tienda', (await foot.locator('nav[aria-labelledby="pie-tienda"] a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).join() === '/catalogo/,/encargos/,/gift-cards/,/como-comprar/,/contacto/');
+  ok('Pie: enlaces de Tienda', (await foot.locator('nav[aria-labelledby="pie-tienda"] a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).join() === '/catalogo/,/encargos/,/#gift-card,/#como-comprar,/#tienda');
   ok('Pie: WhatsApp, Instagram y TikTok', (await foot.locator('a[href*="wa.me"]').count()) === 1 && (await foot.locator('a[href*="instagram.com"]').count()) === 1 && (await foot.locator('a[href*="tiktok.com"]').count()) === 1);
   ok('Pie: dirección real y aviso de prototipo', (await foot.locator('address').innerText()).includes('Roldanillo') && (await foot.innerText()).includes('Prototipo con datos de prueba') && (await foot.locator('a[href="/acerca-del-prototipo/"]').count()) === 1);
   await fc.close();

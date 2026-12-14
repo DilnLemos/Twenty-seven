@@ -12,6 +12,15 @@ export default defineConfig({
   devToolbar: { enabled: false },
   integrations: [react()],
 
+  // Contacto, Cómo comprar y Gift Cards ya no son páginas: viven como secciones de la portada.
+  // Las URLs antiguas redirigen (301) a su ancla. Con trailingSlash 'ignore' (por defecto) cubren
+  // también la variante con barra final.
+  redirects: {
+    '/contacto': { status: 301, destination: '/#tienda' },
+    '/como-comprar': { status: 301, destination: '/#como-comprar' },
+    '/gift-cards': { status: 301, destination: '/#gift-card' }
+  },
+
   vite: {
     plugins: [tailwindcss()]
   },

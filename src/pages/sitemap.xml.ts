@@ -5,7 +5,7 @@ import { getSitemapEntries } from '../lib/db';
 
 export const prerender = false;
 
-const STATIC = ['/', '/encargos/', '/gift-cards/', '/como-comprar/', '/contacto/'];
+const STATIC = ['/', '/encargos/'];
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const abs = (path: string) => new URL(path, site.url).toString();

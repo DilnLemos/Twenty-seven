@@ -22,9 +22,6 @@ const shots = [
   ['ficha', '/producto/tenis-cauca-retro/'],
   ['ficha-bajo-pedido', '/producto/running-pulso-x/'],
   ['encargos', '/encargos/'],
-  ['gift-cards', '/gift-cards/'],
-  ['como-comprar', '/como-comprar/'],
-  ['contacto', '/contacto/'],
   ['admin', '/admin/'],
   ['acerca-del-prototipo', '/acerca-del-prototipo/'],
 ];
@@ -52,15 +49,6 @@ for (const [w, tag, mobile] of [[390, 'movil', true], [1440, 'escritorio', false
   await page.getByRole('button', { name: 'Enviar encargo por WhatsApp' }).click();
   await page.waitForTimeout(400);
   await page.locator('form').screenshot({ path: `capturas/${tag}-encargo-validacion.png` });
-  // Gift Card en el paso de mensaje con vista previa
-  await page.goto(`${BASE}/gift-cards/`, { waitUntil: 'networkidle' });
-  await page.getByRole('button', { name: 'Elegir Gift Card de $80.000' }).click();
-  await page.getByRole('button', { name: 'Siguiente' }).click();
-  await page.getByRole('radio', { name: /Navidad/ }).click();
-  await page.fill('#gc-to', 'Mamá');
-  await page.fill('#gc-msg', 'Para que estrene en diciembre');
-  await page.waitForTimeout(500);
-  await page.locator('#pedir').screenshot({ path: `capturas/${tag}-gift-card-flujo.png` });
   if (mobile) {
     await page.goto(`${BASE}/catalogo/?categoria=calzado`, { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: /Filtros/ }).first().click();
