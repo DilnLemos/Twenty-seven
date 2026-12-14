@@ -1,6 +1,6 @@
 /** Ficha de producto: foto, nombre, precio, modalidad y botón de WhatsApp. */
 import { useEffect, useRef, useState } from 'react';
-import { CATEGORIES, colorLabel, COLORS, SECTIONS, type Product } from '../data/types';
+import { CATEGORIES, colorLabel, COLORS, photoAlt, SECTIONS, type Product } from '../data/types';
 import { flyToList } from '../lib/fly';
 import { priceLabel } from '../lib/format';
 import { addToOrder, trackWhatsAppClick } from '../lib/stores';
@@ -114,7 +114,7 @@ export default function ProductDetail({ product: p, related }: { product: Produc
 
         <div className="mt-5 grid gap-8 md:grid-cols-2 lg:gap-14">
           <div ref={media} className="img-glitch relative aspect-[4/5] overflow-hidden rounded-3xl bg-graphite">
-            <img src={p.image} alt={p.name} width={800} height={1000} className="absolute inset-0 h-full w-full object-cover" />
+            <img src={p.image} alt={photoAlt(p)} width={800} height={1000} className="absolute inset-0 h-full w-full object-cover" />
           </div>
 
           <div className="md:sticky md:top-[calc(var(--header-h)+24px)] md:self-start">

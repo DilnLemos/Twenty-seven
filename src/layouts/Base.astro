@@ -14,12 +14,15 @@ interface Props {
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   /** Oculta el botón flotante de WhatsApp (ej. en el admin) */
   hideFloatingWa?: boolean;
+  /** Título completo ya armado (inicio). Si falta, se arma como «título | TwentySeven». */
+  fullTitle?: string;
   /** Páginas privadas (admin): fuera de los buscadores. */
   noindex?: boolean;
 }
 
-const { title, description = site.description, image = '/og.png', jsonLd, hideFloatingWa = false, noindex = false } = Astro.props;
-const fullTitle = title === site.name ? `${site.name} · ${site.tagline}` : `${title} · ${site.name}`;
+const { title, description = site.description, image = '/og.png', jsonLd, hideFloatingWa = false, noindex = false, fullTitle: fullTitleProp } = Astro.props;
+const fullTitle = fullTitleProp ?? (title === site.name ? `${site.name} | ${site.tagline}` : `${title} | ${site.name}`);
+const customImage = image !== '/og.png';
 const canonical = new URL(Astro.url.pathname, site.url).toString();
 const ogImage = new URL(image, site.url).toString();
 
@@ -32,6 +35,7 @@ const business = {
   telephone: `+${site.whatsapp}`,
   image: ogImage,
   priceRange: '$$',
+  areaServed: site.areaServed,
   address: {
     '@type': 'PostalAddress',
     streetAddress: site.address.street,
@@ -66,9 +70,9 @@ const ld = [business, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) :
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
+    {!customImage && <meta property="og:image:width" content="1200" />}
+    {!customImage && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content={customImage ? 'summary' : 'summary_large_image'} />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

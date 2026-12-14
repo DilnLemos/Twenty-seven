@@ -1,4 +1,4 @@
-import type { Product } from '../data/types';
+import { photoAlt, type Product } from '../data/types';
 import { priceLabel } from '../lib/format';
 import { productPath } from '../lib/whatsapp';
 import Icon from './Icon';
@@ -38,7 +38,7 @@ export default function ProductCard({ product: p }: { product: Product }) {
     <article className="product-card group relative">
       <a href={productPath(p)} className="block rounded-[var(--radius-card)] focus-visible:outline-offset-4">
         <div className="card-media relative aspect-[4/5] overflow-hidden rounded-[var(--radius-card)] bg-graphite">
-          <img src={p.image} alt={p.name} width={800} height={1000} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+          <img src={p.image} alt={photoAlt(p)} width={800} height={1000} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
           <div className="card-tag absolute left-2.5 top-2.5">
             <ModeTag mode={p.mode} compact />
           </div>

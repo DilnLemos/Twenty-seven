@@ -13,7 +13,14 @@ export interface ProductInput {
   image: string;
 }
 
-export const PHOTO_PATH = /^\/fotos\/p\/[0-9a-f-]{36}\.(webp|jpg|png)$/;
+/** Ruta pública de una foto: canónica o con nombre descriptivo (/fotos/p/<id>/<nombre>.webp). */
+const PHOTO_PATH = /^\/fotos\/p\/([0-9a-f-]{36})(?:\/[a-z0-9-]{1,80})?\.(webp|jpg|png)$/;
+
+/** Devuelve la ruta canónica guardada en la base, o null si no es una foto nuestra. */
+export function canonicalPhoto(path: string): string | null {
+  const m = PHOTO_PATH.exec(path);
+  return m ? `/fotos/p/${m[1]}.${m[2]}` : null;
+}
 
 export function parseProductInput(raw: unknown): { ok: true; value: ProductInput } | { ok: false; error: string } {
   if (!raw || typeof raw !== 'object') return { ok: false, error: 'Datos inválidos' };
@@ -37,8 +44,8 @@ export function parseProductInput(raw: unknown): { ok: true; value: ProductInput
   const colors = Array.isArray(b.colors) ? [...new Set(b.colors.filter((x): x is string => typeof x === 'string'))] : [];
   if (!colors.length || colors.some((c) => !palette.includes(c))) return { ok: false, error: 'Elige al menos un color' };
 
-  const image = typeof b.image === 'string' ? b.image : '';
-  if (!PHOTO_PATH.test(image)) return { ok: false, error: 'Falta la foto del producto' };
+  const image = typeof b.image === 'string' ? canonicalPhoto(b.image) : null;
+  if (!image) return { ok: false, error: 'Falta la foto del producto' };
 
   return {
     ok: true,

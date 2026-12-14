@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Catalog from '../../components/Catalog';
-import { SECTIONS, isSection } from '../../data/types';
+import { SECTIONS, audienceOf, isSection } from '../../data/types';
 import { getProducts } from '../../lib/db';
 import { site } from '../../config/site';
 
@@ -11,6 +11,7 @@ const { seccion } = Astro.params;
 if (!isSection(seccion)) return Astro.rewrite('/404');
 
 const label = SECTIONS.find((s) => s.id === seccion)!.label;
+const audience = audienceOf(seccion);
 const products = await getProducts({ section: seccion });
 
 const itemList = {
@@ -27,8 +28,8 @@ const itemList = {
 };
 ---
 <Base
-  title={`Catálogo ${label}`}
-  description={`Catálogo ${label} de TwentySeven con precio a la vista. Filtra por modalidad y precio, arma tu lista y pídela por WhatsApp. Envíos a todo el país.`}
+  title={`Tenis y calzado para ${audience} en Roldanillo`}
+  description={`Tenis, ropa y gorras para ${audience} con precio y talla a la vista. Pídelos por WhatsApp en TwentySeven y recíbelos en todo el país.`}
   jsonLd={itemList}
 >
   <section class="mx-auto max-w-7xl px-4 pb-6 pt-8 md:px-6 md:pt-12">

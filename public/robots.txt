@@ -1,4 +1,0 @@
-User-agent: *
-# Prototipo con datos de prueba: no indexar.
-# En la V1 cambiar por "Allow: /" y agregar el sitemap.
-Disallow: /

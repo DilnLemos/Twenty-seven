@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ProductDetail from '../../components/ProductDetail';
 import { getProduct, getProducts } from '../../lib/db';
+import { SECTIONS, audienceOf } from '../../data/types';
 import { priceLabel } from '../../lib/format';
 import { site } from '../../config/site';
 
@@ -13,25 +14,39 @@ if (!product) return Astro.rewrite('/404');
 
 const related = (await getProducts({ section: product.section, limit: 9 })).filter((p) => p.slug !== product.slug).slice(0, 8);
 
-const description = `${product.name}: ${priceLabel(product)}. ${
+const sectionLabel = SECTIONS.find((s) => s.id === product.section)!.label;
+const description = `${product.name} para ${audienceOf(product.section)}: ${priceLabel(product)}. ${
   product.mode === 'disponible' ? 'Entrega inmediata' : 'Bajo pedido (~3 días hábiles)'
-}. Pídelo por WhatsApp en TwentySeven.`;
+}. Pídelo por WhatsApp en TwentySeven, Roldanillo.`;
+const absolute = (path: string) => new URL(path, site.url).toString();
 
-const jsonLd = {
+const productLd = {
   '@context': 'https://schema.org',
   '@type': 'Product',
   name: product.name,
-  image: new URL(product.image, site.url).toString(),
-  url: new URL(`/producto/${product.slug}/`, site.url).toString(),
+  description,
+  image: absolute(product.image),
+  url: absolute(`/producto/${product.slug}/`),
+  ...(product.section !== 'ninos' && { audience: { '@type': 'PeopleAudience', suggestedGender: product.section === 'hombre' ? 'male' : 'female' } }),
   offers: {
     '@type': 'Offer',
+    url: absolute(`/producto/${product.slug}/`),
     priceCurrency: 'COP',
     price: product.price,
     availability: product.mode === 'disponible' ? 'https://schema.org/InStock' : 'https://schema.org/PreOrder',
     seller: { '@type': 'Organization', name: site.name },
   },
 };
+const breadcrumbLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: absolute('/') },
+    { '@type': 'ListItem', position: 2, name: sectionLabel, item: absolute(`/catalogo/${product.section}/`) },
+    { '@type': 'ListItem', position: 3, name: product.name, item: absolute(`/producto/${product.slug}/`) },
+  ],
+};
 ---
-<Base title={product.name} description={description} jsonLd={jsonLd} hideFloatingWa>
+<Base title={`${product.name} para ${audienceOf(product.section)}`} description={description} image={product.image} jsonLd={[productLd, breadcrumbLd]} hideFloatingWa>
   <ProductDetail client:load product={product} related={related} />
 </Base>

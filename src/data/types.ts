@@ -14,6 +14,12 @@ export const CATEGORIES: { id: Category; label: string }[] = [
   { id: 'gorras', label: 'Gorras' },
 ];
 
+/** "para hombre", "para mujer", "para niños": el público al que se dirige la sección (SEO y alt de imágenes). */
+export const audienceOf = (s: Section) => ({ hombre: 'hombre', mujer: 'mujer', ninos: 'niños' })[s];
+
+/** Texto alternativo de la foto: producto + público + tienda y ciudad. */
+export const photoAlt = (p: Pick<Product, 'name' | 'section'>) => `${p.name} para ${audienceOf(p.section)} – TwentySeven Roldanillo`;
+
 export const isSection = (v: string | undefined): v is Section => SECTIONS.some((s) => s.id === v);
 export const isCategory = (v: string | undefined | null): v is Category => CATEGORIES.some((c) => c.id === v);
 

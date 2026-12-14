@@ -184,6 +184,31 @@ await page.fill('#gc-custom', '20000');
 await page.getByRole('button', { name: 'Siguiente' }).click();
 ok('Valor libre respeta el mínimo', await page.getByText('El valor mínimo es $50.000').isVisible());
 
+// ---------- 4b. SEO ----------
+await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+const homeTitle = await page.title();
+ok('Inicio: título de la guía SEO (≤ 60)', homeTitle === 'TwentySeven | Tenis y calzado urbano en Roldanillo' && homeTitle.length <= 60, homeTitle);
+const homeDesc = await page.locator('meta[name="description"]').getAttribute('content');
+ok('Inicio: meta descripción (≤ 155)', homeDesc.startsWith('Tenis originales y AAA') && homeDesc.length <= 155, `${homeDesc.length}`);
+const h1s = await page.locator('h1').allTextContents();
+ok('Inicio: un solo H1 con la palabra clave', h1s.length === 1 && h1s[0].includes('tenis y calzado urbano en Roldanillo'), h1s.join(' | '));
+ok('Prototipo: noindex en las páginas', (await page.locator('meta[name="robots"]').getAttribute('content'))?.includes('noindex'));
+const robots = await (await page.request.get(`${BASE}/robots.txt`)).text();
+ok('robots.txt bloquea todo mientras sea prototipo', /Disallow: \/\s/.test(robots));
+const sm = await page.request.get(`${BASE}/sitemap.xml`);
+const smText = await sm.text();
+ok(
+  'sitemap.xml con secciones, productos y fotos, sin admin',
+  sm.status() === 200 && (sm.headers()['content-type'] ?? '').includes('xml') && smText.includes('/catalogo/hombre/') && smText.includes('/catalogo/ninos/') && smText.includes('/producto/tenis-urbano-blanco/') && smText.includes('<image:loc>') && !smText.includes('/admin') && !smText.includes('acerca-del-prototipo'),
+);
+await page.goto(`${BASE}/producto/tenis-urbano-blanco/`, { waitUntil: 'domcontentloaded' });
+ok('Ficha: título con producto y público', (await page.title()) === 'Tenis Urbano Blanco para hombre | TwentySeven', await page.title());
+const lds = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t)['@type']);
+ok('Ficha: datos estructurados Product, BreadcrumbList y ShoeStore', ['Product', 'BreadcrumbList', 'ShoeStore'].every((t) => lds.includes(t)), lds.join(','));
+ok('Ficha: alt de la foto con producto, público y tienda', (await page.locator('main img').first().getAttribute('alt')) === 'Tenis Urbano Blanco para hombre – TwentySeven Roldanillo');
+await page.goto(`${BASE}/catalogo/mujer/`, { waitUntil: 'domcontentloaded' });
+ok('Catálogo: título con la palabra clave y el público', (await page.title()).startsWith('Tenis y calzado para mujer en Roldanillo'), await page.title());
+
 // ---------- 5. Admin y estadísticas ----------
 const anon = await request.newContext({ baseURL: BASE });
 const r1 = await anon.get('/admin/', { maxRedirects: 0 });
@@ -228,6 +253,7 @@ await page.goto(`${BASE}/catalogo/hombre/?q=e2e`, { waitUntil: 'networkidle' });
 ok('El producto nuevo aparece en el catálogo público', (await page.locator('ul.grid > li').count()) === 1);
 const photo = await page.locator('ul.grid img').first().getAttribute('src');
 const photoRes = await page.request.get(`${BASE}${photo}`);
+ok('La foto lleva el nombre del producto en la URL', /\/fotos\/p\/[0-9a-f-]{36}\/producto-e2e[a-z0-9-]*\.webp$/.test(photo ?? ''), photo ?? '');
 ok('La foto se sirve desde R2', photoRes.status() === 200 && (photoRes.headers()['content-type'] ?? '').startsWith('image/'), `${photo} ${photoRes.status()}`);
 await page.locator('ul.grid a').first().click();
 await page.waitForLoadState('networkidle');

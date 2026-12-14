@@ -31,6 +31,9 @@ export const site = {
     mapsQuery: 'Calle 9A, Roldanillo, Valle del Cauca, Colombia',
   },
 
+  /** Ciudades a las que se envía (señal de cercanía para Google). */
+  areaServed: ['Roldanillo', 'Tuluá', 'Cartago', 'Zarzal', 'Norte del Valle', 'Colombia'],
+
   hours: [
     { days: 'Lunes a sábado', time: '9:00 a. m. – 8:00 p. m.' },
     { days: 'Domingos y festivos', time: '10:00 a. m. – 2:00 p. m.' },

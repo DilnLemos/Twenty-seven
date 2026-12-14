@@ -47,7 +47,12 @@ const pieces = [
   },
 ] as const;
 ---
-<Base title={site.name}>
+<Base
+  title={site.name}
+  fullTitle="TwentySeven | Tenis y calzado urbano en Roldanillo"
+  description="Tenis originales y AAA para hombre, mujer y niños en Roldanillo, Valle. Precio y talla a la vista, pedidos por WhatsApp y envíos a toda Colombia."
+>
+  <h1 class="sr-only">Tienda de tenis y calzado urbano en Roldanillo</h1>
   <!-- HERO -->
   <section class="relative overflow-hidden">
     <div class="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -60,9 +65,9 @@ const pieces = [
         <p class="inline-flex items-center gap-2 rounded-full bg-graphite-2 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-mute" data-reveal>
           <Icon name="pin" size={14} className="text-lime" /> Roldanillo · Norte del Valle
         </p>
-        <h1 class="font-display mt-5 text-[3.6rem] leading-[0.9] sm:text-7xl lg:text-[6.6rem]" data-kinetic data-now>
+        <h2 class="font-display mt-5 text-[3.6rem] leading-[0.9] sm:text-7xl lg:text-[6.6rem]" data-kinetic data-now>
           La tienda urbana más <span class="neon" data-punch>chimba</span> del Norte del Valle
-        </h1>
+        </h2>
         <p class="mt-5 max-w-md text-lg text-bone/85" data-reveal>
           Calzado, gorras, ropa y accesorios con <strong class="text-bone">precio y talla a la vista</strong>. Pides por WhatsApp y te lo
           mandamos a cualquier ciudad.
