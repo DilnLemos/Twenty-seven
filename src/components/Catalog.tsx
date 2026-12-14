@@ -1,17 +1,18 @@
 /**
  * Catálogo de una sección con filtros. Los filtros viven en la URL (compartible):
- * /catalogo/hombres/?modalidad=disponible&min=70000&orden=precio-asc
+ * /catalogo/hombre/?modalidad=disponible&min=70000&orden=precio-asc
  */
 import { gsap } from 'gsap';
 import { Flip } from 'gsap/Flip';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { SECTIONS, type Mode, type Product, type Section } from '../data/types';
+import { CATEGORIES, COLORS, colorLabel, SECTIONS, sizeScale, type Category, type Mode, type Product, type Section } from '../data/types';
 import {
   activeFilterCount,
   applyFilters,
   EMPTY_FILTERS,
   filtersToParams,
   parseFilters,
+  toggle,
   PRICE_PRESETS,
   type Filters,
   type Sort,
@@ -28,6 +29,8 @@ const SORTS: { id: Sort; label: string }[] = [
   { id: 'precio-desc', label: 'Precio: mayor a menor' },
 ];
 
+const PAGE = 9;
+
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function Catalog({ products: all, section }: { products: Product[]; section: Section }) {
@@ -40,6 +43,13 @@ export default function Catalog({ products: all, section }: { products: Product[
   const firstPaint = useRef(true);
 
   const results = useMemo(() => applyFilters(all, filters), [all, filters]);
+  const [visible, setVisible] = useState(PAGE);
+  const shown = results.slice(0, visible);
+  const catCounts = useMemo(() => {
+    const base = { ...filters, cat: '' as const, size: [] };
+    const rest = applyFilters(all, base);
+    return Object.fromEntries(CATEGORIES.map((c) => [c.id, rest.filter((p) => p.category === c.id).length])) as Record<Category, number>;
+  }, [all, filters]);
   const draftCount = useMemo(() => applyFilters(all, draft).length, [all, draft]);
   const active = activeFilterCount(filters);
 
@@ -78,6 +88,7 @@ export default function Catalog({ products: all, section }: { products: Product[
   const update = (next: Filters) => {
     if (grid.current && !reduced()) flipState.current = Flip.getState(grid.current.children);
     setFilters(next);
+    setVisible(PAGE);
     const qs = filtersToParams(next).toString();
     window.history.replaceState(null, '', qs ? `?${qs}` : window.location.pathname);
   };
@@ -102,6 +113,9 @@ export default function Catalog({ products: all, section }: { products: Product[
 
   const chips: { label: string; remove: () => void }[] = [
     ...(filters.q ? [{ label: `“${filters.q}”`, remove: () => (setQuery(''), update({ ...filters, q: '' })) }] : []),
+    ...(filters.cat ? [{ label: CATEGORIES.find((c) => c.id === filters.cat)?.label ?? filters.cat, remove: () => update({ ...filters, cat: '', size: [] }) }] : []),
+    ...filters.size.map((x) => ({ label: `Talla ${x}`, remove: () => update({ ...filters, size: toggle(filters.size, x) }) })),
+    ...filters.color.map((c) => ({ label: colorLabel(c), remove: () => update({ ...filters, color: toggle(filters.color, c) }) })),
     ...(filters.mode ? [{ label: filters.mode === 'disponible' ? 'Disponible' : 'Bajo pedido', remove: () => update({ ...filters, mode: '' }) }] : []),
     ...(filters.min != null || filters.max != null ? [{ label: priceRangeLabel(filters), remove: () => update({ ...filters, min: null, max: null }) }] : []),
   ];
@@ -117,6 +131,23 @@ export default function Catalog({ products: all, section }: { products: Product[
         ))}
       </nav>
 
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Categorías">
+        <button type="button" className="chip whitespace-nowrap" aria-pressed={!filters.cat} onClick={() => update({ ...filters, cat: '', size: [] })}>
+          Todo <span className="text-mute">{Object.values(catCounts).reduce((a, b) => a + b, 0)}</span>
+        </button>
+        {CATEGORIES.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            className="chip whitespace-nowrap"
+            aria-pressed={filters.cat === c.id}
+            onClick={() => update({ ...filters, cat: filters.cat === c.id ? '' : c.id, size: [] })}
+          >
+            {c.label} <span className="text-mute">{catCounts[c.id]}</span>
+          </button>
+        ))}
+      </div>
+
       <div className="mt-6 grid gap-8 lg:grid-cols-[260px_1fr]">
         {/* Filtros escritorio */}
         <aside className="hidden lg:block" aria-label="Filtros">
@@ -129,7 +160,7 @@ export default function Catalog({ products: all, section }: { products: Product[
                 </button>
               )}
             </div>
-            <FilterPanel f={filters} onChange={update} idPrefix="d" />
+            <FilterPanel f={filters} onChange={update} section={section} idPrefix="d" />
           </div>
         </aside>
 
@@ -176,7 +207,7 @@ export default function Catalog({ products: all, section }: { products: Product[
           {/* Chips activos + contador */}
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <p className="mr-1 text-sm text-mute" aria-live="polite" aria-atomic="true">
-              <strong className="text-bone">{results.length}</strong> {results.length === 1 ? 'producto' : 'productos'}
+              <strong className="text-bone">{shown.length}</strong> de {results.length} {results.length === 1 ? 'producto' : 'productos'}
             </p>
             {chips.map((c) => (
               <button key={c.label} type="button" onClick={c.remove} className="chip is-on min-h-9 py-1 text-xs" aria-label={`Quitar filtro ${c.label}`}>
@@ -194,12 +225,19 @@ export default function Catalog({ products: all, section }: { products: Product[
             <EmptyState q={filters.q} onClear={clearAll} />
           ) : (
             <ul ref={grid} className="mt-5 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 xl:grid-cols-4 md:gap-x-5">
-              {results.map((p) => (
+              {shown.map((p) => (
                 <li key={p.slug} data-flip-id={p.slug}>
                   <ProductCard product={p} />
                 </li>
               ))}
             </ul>
+          )}
+          {results.length > visible && (
+            <div className="mt-8 text-center">
+              <button type="button" className="btn btn-ghost" onClick={() => setVisible((v) => v + PAGE)}>
+                Cargar más productos
+              </button>
+            </div>
           )}
 
           <EncargoBanner />
@@ -224,7 +262,7 @@ export default function Catalog({ products: all, section }: { products: Product[
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-5 pb-4">
-            <FilterPanel f={draft} onChange={setDraft} idPrefix="m" />
+            <FilterPanel f={draft} onChange={setDraft} section={section} idPrefix="m" />
           </div>
           <div className="grid grid-cols-[auto_1fr] gap-3 border-t border-line px-5 pb-[calc(14px+env(safe-area-inset-bottom))] pt-3">
             <button type="button" className="btn btn-ghost" onClick={() => setDraft({ ...EMPTY_FILTERS, sort: draft.sort, q: draft.q })}>
@@ -262,7 +300,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function FilterPanel({ f, onChange, idPrefix }: { f: Filters; onChange: (f: Filters) => void; idPrefix: string }) {
+function FilterPanel({ f, onChange, section, idPrefix }: { f: Filters; onChange: (f: Filters) => void; section: Section; idPrefix: string }) {
   const modes: { id: Mode | ''; label: string }[] = [
     { id: '', label: 'Todas' },
     { id: 'disponible', label: 'Disponible' },
@@ -271,7 +309,22 @@ function FilterPanel({ f, onChange, idPrefix }: { f: Filters; onChange: (f: Filt
 
   return (
     <div>
-      <Group title="Modalidad">
+      {f.cat && (
+        <Group title={f.cat === 'gorras' ? 'Talla de gorra' : f.cat === 'ropa' ? 'Talla de ropa' : 'Talla de zapatos'}>
+          {sizeScale(f.cat, section).map((x) => (
+            <button
+              key={x}
+              type="button"
+              className="chip min-h-11 min-w-11 justify-center px-3"
+              aria-pressed={f.size.includes(x)}
+              onClick={() => onChange({ ...f, size: toggle(f.size, x) })}
+            >
+              {x}
+            </button>
+          ))}
+        </Group>
+      )}
+      <Group title="Disponibilidad">
         {modes.map((m) => (
           <button key={m.label} type="button" className="chip" aria-pressed={f.mode === m.id} onClick={() => onChange({ ...f, mode: m.id })}>
             {m.id === 'pedido' && <Icon name="clock" size={14} />}
@@ -323,6 +376,14 @@ function FilterPanel({ f, onChange, idPrefix }: { f: Filters; onChange: (f: Filt
             />
           </div>
         </div>
+      </Group>
+      <Group title="Color">
+        {COLORS.map((c) => (
+          <button key={c.id} type="button" className="chip" aria-pressed={f.color.includes(c.id)} onClick={() => onChange({ ...f, color: toggle(f.color, c.id) })}>
+            <span className="h-3.5 w-3.5 rounded-full border border-white/20" style={{ background: c.hex }} aria-hidden="true" />
+            {c.label}
+          </button>
+        ))}
       </Group>
     </div>
   );

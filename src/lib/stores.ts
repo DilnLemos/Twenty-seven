@@ -21,7 +21,7 @@ export function trackWhatsAppClick(slugs: string[]): void {
 
 export function addToOrder(line: OrderLine): void {
   orderStore.set((prev) => {
-    const i = prev.findIndex((l) => l.slug === line.slug);
+    const i = prev.findIndex((l) => l.slug === line.slug && l.size === line.size && l.color === line.color);
     if (i === -1) return [...prev, line];
     const next = [...prev];
     next[i] = { ...next[i], qty: Math.min(next[i].qty + line.qty, 10) };

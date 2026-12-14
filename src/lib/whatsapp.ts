@@ -16,6 +16,11 @@ export interface OrderLine {
   slug: string;
   name: string;
   image: string;
+  /** "Hombre · Zapatos" */
+  group: string;
+  size: string;
+  /** Etiqueta del color elegido. */
+  color: string;
   qty: number;
   price: number;
   priceFrom?: boolean;
@@ -42,7 +47,8 @@ export function orderTotal(lines: OrderLine[]): { total: number; hasUnpriced: bo
 export function orderMessage(lines: OrderLine[], contact: OrderContact = {}, origin: string = site.url): string {
   const out: string[] = ['¡Hola TwentySeven! 👋 Quiero hacer este pedido:', ''];
   lines.forEach((l, i) => {
-    out.push(`${i + 1}. *${l.name}* · Cant: ${l.qty}`);
+    out.push(`${i + 1}. *${l.name}*`);
+    out.push(`   Talla: ${l.size} · Color: ${l.color} · Cant: ${l.qty}`);
     out.push(
       `   ${priceLabel({ price: l.price, priceFrom: l.priceFrom, mode: l.mode })} · ${
         l.mode === 'disponible' ? 'Entrega inmediata' : 'Bajo pedido'
@@ -61,22 +67,23 @@ export function orderMessage(lines: OrderLine[], contact: OrderContact = {}, ori
     if (contact.notes) out.push(`Notas: ${contact.notes}`);
   }
   out.push('');
-  out.push('¿Me confirman disponibilidad? Te cuento la talla por aquí. 🙌');
+  out.push('¿Me confirman disponibilidad? 🙌');
   out.push(FOOTER);
   return out.join('\n');
 }
 
-export function productMessage(p: Product, origin: string = site.url): string {
+export function productMessage(p: Product, size: string, color: string, origin: string = site.url): string {
   const encargo = p.mode === 'pedido';
   return [
     encargo ? '¡Hola TwentySeven! Quiero *solicitar este encargo*:' : '¡Hola TwentySeven! Quiero *pedir este producto*:',
     '',
     `*${p.name}*`,
+    `Talla: ${size} · Color: ${color}`,
     `Precio: ${priceLabel(p)}`,
     `Modalidad: ${encargo ? 'Bajo pedido (~3 días hábiles)' : 'Entrega inmediata'}`,
     `${origin}${productPath(p)}`,
     '',
-    encargo ? '¿Me confirman disponibilidad y precio final con el proveedor? Te cuento la talla por aquí.' : '¿Está disponible para hoy? Te cuento la talla por aquí.',
+    encargo ? '¿Me confirman disponibilidad y precio final con el proveedor?' : '¿Está disponible para hoy?',
     FOOTER,
   ].join('\n');
 }

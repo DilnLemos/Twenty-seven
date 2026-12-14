@@ -106,12 +106,16 @@ export default function OrderList() {
               <ul className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
                 {lines.map((l, i) => {
                   return (
-                    <li key={l.slug} className="flex gap-3 rounded-2xl bg-graphite-2 p-3">
+                    <li key={`${l.slug}-${l.size}-${l.color}`} className="flex gap-3 rounded-2xl bg-graphite-2 p-3">
                       <div className="h-24 w-20 shrink-0 overflow-hidden rounded-xl">
                         <img src={l.image} alt="" width={160} height={200} className="h-full w-full object-cover" />
                       </div>
                       <div className="min-w-0 flex-1">
+                        <p className="text-xs text-mute">{l.group}</p>
                         <p className="truncate font-bold">{l.name}</p>
+                        <p className="text-xs text-mute">
+                          Talla {l.size} · {l.color}
+                        </p>
                         <p className="mt-1 text-sm font-bold text-lime">
                           {priceLabel({ price: l.price, priceFrom: l.priceFrom, mode: l.mode })}
                           <span className="ml-2 text-xs font-semibold text-mute">

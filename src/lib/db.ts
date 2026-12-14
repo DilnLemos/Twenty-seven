@@ -1,6 +1,6 @@
 /** Acceso a D1: única puerta de entrada al catálogo y a las estadísticas. */
 import { env } from 'cloudflare:workers';
-import type { Mode, Product, Section } from '../data/types';
+import type { Category, Mode, Product, Section } from '../data/types';
 
 interface ProductRow {
   slug: string;
@@ -9,6 +9,9 @@ interface ProductRow {
   price_from: number;
   mode: Mode;
   section: Section;
+  category: Category;
+  sizes: string;
+  colors: string;
   image: string;
   added_at: string;
 }
@@ -20,6 +23,9 @@ const toProduct = (r: ProductRow): Product => ({
   priceFrom: r.price_from === 1 || undefined,
   mode: r.mode,
   section: r.section,
+  category: r.category,
+  sizes: JSON.parse(r.sizes) as string[],
+  colors: JSON.parse(r.colors) as string[],
   image: r.image,
   addedAt: r.added_at,
 });

@@ -1,17 +1,20 @@
--- Catálogo (Plan C, carga básica): foto, nombre, precio, modalidad y sección.
+-- Catálogo según el Figma: foto, nombre, precio, modalidad, sección, categoría, tallas y colores.
 CREATE TABLE products (
   slug       TEXT PRIMARY KEY,                    -- sale del nombre
   name       TEXT NOT NULL,
   price      INTEGER NOT NULL CHECK (price > 0),  -- COP
   price_from INTEGER NOT NULL DEFAULT 0,          -- 1 = "Desde $X" (solo bajo pedido)
   mode       TEXT NOT NULL CHECK (mode IN ('disponible','pedido')),
-  section    TEXT NOT NULL CHECK (section IN ('hombres','women-kids')),
+  section    TEXT NOT NULL CHECK (section IN ('hombre','mujer','ninos')),
+  category   TEXT NOT NULL CHECK (category IN ('zapatos','ropa','gorras')),
+  sizes      TEXT NOT NULL,                       -- JSON string[] (tallas que se pueden pedir)
+  colors     TEXT NOT NULL,                       -- JSON string[] (ids de la paleta)
   image      TEXT NOT NULL,                       -- ruta pública de la foto
   added_at   TEXT NOT NULL,
   active     INTEGER NOT NULL DEFAULT 1,          -- 0 = dado de baja (no se borra)
   updated_at TEXT NOT NULL
 );
-CREATE INDEX products_section_added ON products (active, section, added_at DESC);
+CREATE INDEX products_section_added ON products (active, section, category, added_at DESC);
 
 -- Clics a WhatsApp por producto y día (se acumulan, no crece por clic).
 CREATE TABLE clicks (

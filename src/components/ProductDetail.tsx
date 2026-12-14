@@ -1,6 +1,6 @@
 /** Ficha de producto: foto, nombre, precio, modalidad y botón de WhatsApp. */
 import { useEffect, useRef, useState } from 'react';
-import { SECTIONS, type Product } from '../data/types';
+import { CATEGORIES, colorLabel, COLORS, SECTIONS, type Product } from '../data/types';
 import { flyToList } from '../lib/fly';
 import { priceLabel } from '../lib/format';
 import { addToOrder, trackWhatsAppClick } from '../lib/stores';
@@ -11,11 +11,16 @@ import ProductCard, { ModeTag } from './ProductCard';
 
 export default function ProductDetail({ product: p, related }: { product: Product; related: Product[] }) {
   const [toast, setToast] = useState<string | null>(null);
+  const [size, setSize] = useState<string>(p.sizes.length === 1 ? p.sizes[0] : '');
+  const [color, setColor] = useState<string>(p.colors.length === 1 ? p.colors[0] : '');
+  const [error, setError] = useState<'size' | 'color' | null>(null);
+  const picker = useRef<HTMLDivElement>(null);
   const media = useRef<HTMLDivElement>(null);
   const cta = useRef<HTMLDivElement>(null);
   const [showBar, setShowBar] = useState(false);
   const pedido = p.mode === 'pedido';
   const section = SECTIONS.find((s) => s.id === p.section);
+  const category = CATEGORIES.find((c) => c.id === p.category);
   const origin = useOrigin();
 
   useEffect(() => {
@@ -33,13 +38,39 @@ export default function ProductDetail({ product: p, related }: { product: Produc
     return () => io.disconnect();
   }, []);
 
+  /** La talla y el color son obligatorios antes de agregar o pedir. */
+  const requireChoice = (): boolean => {
+    const missing = !size ? 'size' : !color ? 'color' : null;
+    setError(missing);
+    if (missing) picker.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return !missing;
+  };
+
   const add = () => {
-    addToOrder({ slug: p.slug, name: p.name, image: p.image, qty: 1, price: p.price, priceFrom: p.priceFrom, mode: p.mode });
+    if (!requireChoice()) return;
+    addToOrder({
+      slug: p.slug,
+      name: p.name,
+      image: p.image,
+      group: `${section?.label} · ${category?.label}`,
+      size,
+      color: colorLabel(color),
+      qty: 1,
+      price: p.price,
+      priceFrom: p.priceFrom,
+      mode: p.mode,
+    });
     flyToList(media.current);
     setToast('Agregado a tu lista');
   };
 
-  const order = () => trackWhatsAppClick([p.slug]);
+  const order = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!requireChoice()) {
+      e.preventDefault();
+      return;
+    }
+    trackWhatsAppClick([p.slug]);
+  };
 
   const share = async () => {
     const url = window.location.origin + productPath(p);
@@ -55,7 +86,7 @@ export default function ProductDetail({ product: p, related }: { product: Produc
     }
   };
 
-  const waHref = waLink(productMessage(p, origin));
+  const waHref = waLink(productMessage(p, size || '(por definir)', color ? colorLabel(color) : '(por definir)', origin));
   const mainLabel = pedido ? 'Solicitar encargo' : 'Pedir ahora';
 
   return (
@@ -96,7 +127,72 @@ export default function ProductDetail({ product: p, related }: { product: Produc
                 Confirmamos disponibilidad y precio con el proveedor. Entrega aproximada: 3 días hábiles.
               </p>
             )}
-            <p className="mt-4 text-sm text-mute">La talla la acordamos por WhatsApp al hacer tu pedido.</p>
+            <div ref={picker}>
+              <fieldset className="mt-6">
+                <legend className="label">
+                  Color: <span className="font-semibold text-mute">{color ? colorLabel(color) : ''}</span>
+                </legend>
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Color">
+                  {p.colors.map((id) => {
+                    const c = COLORS.find((x) => x.id === id);
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="radio"
+                        aria-checked={color === id}
+                        aria-label={c?.label ?? id}
+                        onClick={() => {
+                          setColor(id);
+                          setError(null);
+                        }}
+                        className={`tap rounded-full p-1 transition-[box-shadow] duration-200 ${color === id ? 'shadow-[0_0_0_2px_var(--color-lime)]' : 'shadow-[0_0_0_1px_var(--color-line)]'}`}
+                      >
+                        <span className="block h-9 w-9 rounded-full border border-white/15" style={{ background: c?.hex }} />
+                      </button>
+                    );
+                  })}
+                </div>
+                {error === 'color' && (
+                  <p className="error" role="alert">
+                    Elige un color primero.
+                  </p>
+                )}
+              </fieldset>
+
+              <fieldset className="mt-5">
+                <legend className="label flex w-full items-center justify-between">
+                  <span>Talla {size && <span className="font-semibold text-mute">: {size}</span>}</span>
+                  {p.category === 'zapatos' && (
+                    <a href="/encargos/#ayuda-talla" className="text-xs font-bold text-lime underline underline-offset-4">
+                      ¿No sabes tu talla?
+                    </a>
+                  )}
+                </legend>
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Talla">
+                  {p.sizes.map((x) => (
+                    <button
+                      key={x}
+                      type="button"
+                      role="radio"
+                      aria-checked={size === x}
+                      onClick={() => {
+                        setSize(x);
+                        setError(null);
+                      }}
+                      className="chip min-h-12 min-w-12 justify-center px-3"
+                    >
+                      {x}
+                    </button>
+                  ))}
+                </div>
+                {error === 'size' && (
+                  <p className="error" role="alert">
+                    Elige tu talla primero, parce.
+                  </p>
+                )}
+              </fieldset>
+            </div>
 
             <div ref={cta} className="mt-6 grid gap-3 sm:grid-cols-2">
               <a href={waHref} target="_blank" rel="noopener" onClick={order} className="btn btn-lime pulse">
@@ -116,7 +212,7 @@ export default function ProductDetail({ product: p, related }: { product: Produc
                 <Icon name="credit" className="text-lime" /> Paga con Sistecrédito en tienda
               </li>
               <li className="flex items-center gap-3">
-                <Icon name="ruler" className="text-lime" /> Verificamos tu talla antes de enviar
+                <Icon name="ruler" className="text-lime" /> Verificamos tu talla con la foto de la etiqueta
               </li>
             </ul>
 
