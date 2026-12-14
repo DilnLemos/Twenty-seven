@@ -105,7 +105,6 @@ export interface EncargoData {
   sizeHelp?: boolean;
   color: string;
   city: string;
-  budget?: number | null;
 }
 
 export function encargoMessage(d: EncargoData): string {
@@ -119,7 +118,6 @@ export function encargoMessage(d: EncargoData): string {
     `*Color:* ${d.color}`,
     `*Ciudad de entrega:* ${d.city}`,
   ];
-  if (d.budget) out.push(`*Presupuesto aprox.:* ${formatCOP(d.budget)}`);
   if (d.reference) out.push(`*Referencia:* ${d.reference}`);
   if (d.hasPhoto) out.push('*Foto de referencia:* te la envío aquí en el chat 📸');
   out.push(`*Nombre:* ${d.name}`);

@@ -1,38 +1,94 @@
 ---
+/**
+ * /encargos/ — mismo diseño que «Hacer un encargo» del Inicio (EncargoSection) y que el Figma
+ * «Móvil — Encargos» (65:558): sección lima con rasgado, título con resaltado negro, 3 pasos con
+ * iconos y la tarjeta blanca del formulario real; debajo, «¿No sabes tu talla?».
+ * No hay Figma de escritorio de esta página: se derivó de la sección del Inicio (5:208) + el móvil.
+ */
 import Base from '../layouts/Base.astro';
 import EncargoForm from '../components/EncargoForm';
 import SizeHelp from '../components/SizeHelp.astro';
+import TornEdge from '../components/TornEdge.astro';
 import Icon from '../components/Icon';
-import Marquee from '../components/Marquee.astro';
 import { site } from '../config/site';
+
+const aaa = site.encargo.aaa;
+const orig = site.encargo.original;
+/** «~7 días hábiles» → «~7» */
+const dias = (label: string) => label.replace(/\s*días hábiles/, '');
+const steps = [
+  { icon: 'box', t: '1. Llenas el formulario', d: 'Te toma un minuto.' },
+  { icon: 'chat', t: '2. Te confirmamos precio y disponibilidad', d: 'Por WhatsApp, sin compromiso.' },
+  { icon: 'truck', t: '3. Lo recibes en tu ciudad', d: `${aaa.name} en ${aaa.label}, originales en ${dias(orig.label)}.` },
+] as const;
 ---
 <Base
   title="Encargos de tenis originales y AAA"
   description="Dinos qué tenis buscas y te los conseguimos: calzado AAA en ~3 días hábiles y originales en ~7. Confirmamos precio y disponibilidad antes de que pagues."
 >
-  <section class="mx-auto max-w-7xl px-4 pb-10 pt-8 md:px-6 md:pt-14">
-    <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-      <div>
-        <p class="text-xs font-black uppercase tracking-[0.2em] text-lime">Encargos · originales y AAA por pedido</p>
-        <h1 class="font-display mt-4 text-6xl md:text-8xl" data-kinetic data-now>
-          ¿No la encuentras? Nosotros te la <span class="text-lime" data-punch>conseguimos</span>
-        </h1>
-        <p class="mt-5 max-w-md text-lg text-bone/85" data-reveal>
-          Dinos qué tenis buscas y te los conseguimos. Antes de que pagues, te confirmamos disponibilidad, precio y tiempo de entrega.
-        </p>
-        <ol class="mt-8 grid gap-3" data-stagger>
-          <li class="flex items-center gap-4 rounded-2xl bg-graphite p-4"><Icon name="box" className="text-lime" size={26} /> <span><strong>1.</strong> Cuéntanos marca, modelo y talla</span></li>
-          <li class="flex items-center gap-4 rounded-2xl bg-graphite p-4"><Icon name="chat" className="text-lime" size={26} /> <span><strong>2.</strong> Te confirmamos disponibilidad y precio</span></li>
-          <li class="flex items-center gap-4 rounded-2xl bg-graphite p-4"><Icon name="truck" className="text-lime" size={26} /> <span><strong>3.</strong> Recíbelo donde estés. {site.encargo.aaa.name}: {site.encargo.aaa.label}. {site.encargo.original.name}: {site.encargo.original.label}.</span></li>
-        </ol>
-      </div>
-      <div data-reveal>
-        <EncargoForm client:load />
+  <section class="relative z-10 overflow-x-clip bg-gradient-to-b from-lime via-[#eef33c] via-60% to-[#e3ea2e] pb-24 pt-14 lg:pb-[150px] lg:pt-[110px]" aria-labelledby="encargos-title">
+    <!-- Brillos (solo escritorio) -->
+    <div class="pointer-events-none absolute inset-0 hidden overflow-hidden min-[1280px]:block" aria-hidden="true">
+      <div class="absolute left-1/2 top-0 h-full w-[1440px] -translate-x-1/2">
+        <img src="/encargo/brillo-600.svg" alt="" width="600" height="600" class="absolute left-[-300px] top-0 max-w-none" />
+        <img src="/encargo/brillo-720.svg" alt="" width="720" height="720" class="absolute left-[1080px] top-[-90px] max-w-none" />
       </div>
     </div>
+
+    <!-- Rasgado de papel -->
+    <img src="/encargo/rasgado-movil.svg" alt="" aria-hidden="true" width="398" height="37" class="pointer-events-none absolute left-[-1%] top-[-8px] h-[37px] w-[102%] max-w-none lg:hidden" />
+    <img src="/encargo/rasgado.svg" alt="" aria-hidden="true" width="1468" height="138" class="pointer-events-none absolute -top-2 left-[-1%] hidden h-[138px] w-[102%] max-w-none lg:block" />
+
+    <div class="relative mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-8 px-5 md:px-10 min-[1280px]:grid-cols-[minmax(0,1fr)_620px] min-[1280px]:items-center min-[1280px]:gap-x-10 min-[1280px]:px-[120px] min-[1400px]:grid-cols-[minmax(0,1fr)_720px] min-[1400px]:gap-x-12">
+      <div class="flex min-w-0 flex-col items-start gap-7 md:mx-auto md:w-full md:max-w-[720px] min-[1280px]:mx-0 min-[1280px]:max-w-none">
+        <header class="flex flex-col items-start gap-3 lg:gap-6">
+          <p class="rounded-full bg-ink px-3 py-[7px] text-[10px] font-black uppercase leading-none tracking-[0.14em] text-lime lg:px-3.5 lg:py-2 lg:text-xs lg:tracking-[0.16em]">
+            Encargos · originales y AAA
+          </p>
+          <h1 id="encargos-title" class="flex flex-col items-start gap-1.5 text-ink" data-now>
+            <span class="text-lg font-semibold leading-tight lg:text-[28px] lg:font-bold lg:tracking-[-0.01em]">¿No encuentras tu par?</span>
+            <span class="font-display text-[28px] leading-[1.06] tracking-[-0.02em] min-[360px]:text-[32px] sm:text-[40px] lg:text-[48px] lg:leading-[1.08] min-[1280px]:text-[44px] min-[1400px]:text-[60px]">
+              <span class="block">Nosotros te lo</span>
+              <span class="mt-2 block w-fit max-w-full rotate-[1.5deg] bg-ink px-2.5 pb-1 text-lime lg:-rotate-[1.5deg] lg:rounded-md lg:px-4">conseguimos</span>
+            </span>
+          </h1>
+          <p class="max-w-[520px] text-base leading-[1.55] text-[#2a2a2a] lg:max-w-[560px] lg:text-lg lg:font-medium lg:text-[#1e1e1e]">
+            Cuéntanos qué tenis quieres, en qué talla y color. Los buscamos y, antes de que pagues, te confirmamos disponibilidad, precio y entrega por WhatsApp.
+          </p>
+        </header>
+
+        <ol class="flex w-full flex-col gap-2.5 lg:gap-3" data-stagger>
+          {
+            steps.map((s) => (
+              <li class="flex min-w-0 items-center gap-3.5 rounded-2xl border border-ink/10 bg-white/60 p-3.5 lg:gap-[18px] lg:p-4">
+                <span class="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-lime lg:size-11">
+                  <Icon name={s.icon} size={18} />
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[15px] font-bold leading-snug text-ink lg:text-lg">{s.t}</p>
+                  <p class="mt-0.5 text-[13px] leading-[1.45] text-[#3a3a3a] lg:text-sm">{s.d}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <!-- Tarjeta del formulario real -->
+      <div class="relative min-w-0 md:mx-auto md:w-full md:max-w-[720px] min-[1280px]:mx-0 min-[1280px]:max-w-none" data-reveal>
+        <EncargoForm client:load />
+        <!-- Cinta adhesiva y sello (solo decoración, escritorio) -->
+        <span class="pointer-events-none absolute left-1/2 top-[-14px] hidden h-8 w-[120px] -translate-x-1/2 -rotate-3 border border-ink/10 bg-lime/90 lg:block" aria-hidden="true"></span>
+        <span class="pointer-events-none absolute -top-9 right-2 hidden size-[116px] rotate-12 place-content-center rounded-full border-[3px] border-lime bg-ink text-center shadow-[0_12px_24px_rgb(0_0_0/0.3)] min-[1400px]:-right-6 min-[1400px]:size-[132px] min-[1280px]:grid" aria-hidden="true">
+          <span class="text-[30px] font-black leading-[0.9] text-lime min-[1400px]:text-[34px]">3–7</span>
+          <span class="text-xs font-bold text-white min-[1400px]:text-[13px]">días hábiles</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Borde rasgado hacia la sección clara de abajo -->
+    <TornEdge color="#f3f3ee" seed={21} class="pointer-events-none absolute inset-x-0 -bottom-px z-10" />
   </section>
-  <Marquee items={['Originales y AAA', 'Cualquier talla', 'Te lo conseguimos', site.encargo.range]} variant="dark" speed={40} />
-  <div class="mx-auto max-w-7xl px-4 pt-16 md:px-6">
-    <SizeHelp />
-  </div>
+
+  <SizeHelp />
 </Base>

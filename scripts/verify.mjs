@@ -136,12 +136,12 @@ ok('Producto inexistente da 404', nop?.status() === 404, `${nop?.status()}`);
 
 // ---------- 3. Encargo ----------
 await page.goto(`${BASE}/encargos/`, { waitUntil: 'networkidle' });
-ok('Encargo: Originales viene marcado y avisa ~7 días', (await page.getByRole('radio', { name: /Originales/ }).isChecked()) && (await page.getByText('7 días hábiles (originales)').isVisible()));
+ok('Encargo: Originales viene marcado y avisa ~7 días', (await page.getByRole('radio', { name: /^Original/ }).isChecked()) && (await page.getByText('7 días hábiles (originales)').isVisible()));
 await page.getByRole('radio', { name: /Calzado AAA/ }).check();
 ok('Encargo: al elegir AAA el aviso cambia a 3 días', await page.getByText('3 días hábiles (calzado aaa)').isVisible());
-await page.getByRole('radio', { name: /Originales/ }).check();
+await page.getByRole('radio', { name: /^Original/ }).check();
 await page.getByRole('button', { name: 'Enviar encargo por WhatsApp' }).click();
-const errs = await page.locator('.error').count();
+const errs = await page.locator('form [id$="-err"]').count();
 ok('Encargo vacío muestra errores de validación', errs >= 6, `${errs} errores`);
 await page.getByRole('radio', { name: /Calzado AAA/ }).check();
 await page.fill('#enc-brand', 'Nike');
@@ -161,6 +161,31 @@ const encMsg = decodeWa(encHref);
 ok('Mensaje de encargo con tipo AAA, marca, modelo y ~3 días', encMsg.includes('calzado AAA') && encMsg.includes('*Marca:* Nike') && encMsg.includes('*Modelo:* Retro caña alta blanco') && encMsg.includes('3 días hábiles') && encMsg.includes('Cartago'), encMsg);
 ok('Abre WhatsApp en ventana nueva', !!encPopup);
 await encPopup?.close();
+ok('Encargo: el mensaje no incluye presupuesto', !/presupuesto/i.test(encMsg) && !/presupuesto/i.test(decodeURIComponent(encHref)));
+
+// Página de encargos: sin campo «Presupuesto», sin desbordamiento, ayuda de talla fiel al Figma
+await page.goto(`${BASE}/encargos/`, { waitUntil: 'networkidle' });
+ok('Encargos: no existe el campo «Presupuesto»', (await page.locator('#enc-budget').count()) === 0 && (await page.getByText(/presupuesto/i).count()) === 0);
+ok('Encargos: un solo H1', (await page.locator('h1').count()) === 1);
+ok('Encargos: 3 pasos del encargo', (await page.locator('#encargos-title').locator('xpath=ancestor::section[1]').locator('ol > li').count()) === 3);
+ok('Encargos: formulario sin la palabra «anticipo»', (await page.locator('main, body').first().innerText()).toLowerCase().includes('anticipo') === false);
+const talla = page.locator('section#ayuda-talla');
+ok('Ayuda de talla: id y aria-labelledby', (await talla.count()) === 1 && (await talla.getAttribute('aria-labelledby')) === 'talla-title' && (await page.locator('#talla-title').innerText()).replace(/\s+/g, ' ').toLowerCase().includes('¿no sabes tu talla?'));
+ok('Ayuda de talla: 4 pasos', (await talla.locator('ol > li').count()) === 4);
+const tablaDet = talla.locator('details');
+ok('Ayuda de talla: acordeón de la tabla EUR ↔ CM cerrado y con tabla', (await tablaDet.count()) === 1 && !(await tablaDet.evaluate((d) => d.open)) && (await tablaDet.locator('table').count()) === 1);
+await tablaDet.locator('summary').click();
+ok('Ayuda de talla: el acordeón abre', await tablaDet.evaluate((d) => d.open));
+for (const w of [390, 1024]) {
+  await page.setViewportSize({ width: w, height: 844 });
+  await page.waitForTimeout(150);
+  ok(`Encargos: sin desbordamiento horizontal a ${w}px`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${await page.evaluate(() => document.documentElement.scrollWidth)}`);
+}
+await page.setViewportSize({ width: 1440, height: 900 });
+await page.waitForTimeout(150);
+const formW = await page.locator('form[aria-labelledby="encargo-form-title"]').evaluate((f) => f.getBoundingClientRect().width);
+ok('Encargos: formulario ancho en escritorio (≥ 640 px a 1440)', formW >= 640, `${Math.round(formW)}px`);
+await page.setViewportSize({ width: 390, height: 844 });
 
 // ---------- 4. Gift Card ----------
 await page.goto(`${BASE}/gift-cards/`, { waitUntil: 'networkidle' });
