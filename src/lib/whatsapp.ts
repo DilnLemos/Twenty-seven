@@ -92,8 +92,12 @@ export function productPath(p: Pick<Product, 'slug'>): string {
   return `/producto/${p.slug}/`;
 }
 
+export type EncargoKind = 'original' | 'aaa';
+
 export interface EncargoData {
+  kind: EncargoKind;
   name: string;
+  brand: string;
   model: string;
   reference?: string;
   hasPhoto?: boolean;
@@ -106,9 +110,11 @@ export interface EncargoData {
 
 export function encargoMessage(d: EncargoData): string {
   const out = [
-    '¡Hola TwentySeven! 👋 Quiero *encargar un original*:',
+    `¡Hola TwentySeven! 👋 Quiero *encargar ${d.kind === 'aaa' ? 'calzado AAA' : 'un original'}*:`,
     '',
-    `*Marca y modelo:* ${d.model}`,
+    `*Tipo:* ${site.encargo[d.kind].name} (${site.encargo[d.kind].label})`,
+    `*Marca:* ${d.brand}`,
+    `*Modelo:* ${d.model}`,
     `*Talla:* ${d.size}${d.sizeHelp ? ' (te envío foto de la etiqueta para verificarla)' : ''}`,
     `*Color:* ${d.color}`,
     `*Ciudad de entrega:* ${d.city}`,
@@ -118,7 +124,7 @@ export function encargoMessage(d: EncargoData): string {
   if (d.hasPhoto) out.push('*Foto de referencia:* te la envío aquí en el chat 📸');
   out.push(`*Nombre:* ${d.name}`);
   out.push('');
-  out.push('Entiendo que confirman disponibilidad y precio con el proveedor y que la entrega es aprox. en 3 días hábiles.');
+  out.push(`Entiendo que confirman disponibilidad y precio con el proveedor y que la entrega es aprox. en ${site.encargo[d.kind].label.replace('~', '')}.`);
   out.push(FOOTER);
   return out.join('\n');
 }

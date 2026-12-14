@@ -136,10 +136,16 @@ ok('Producto inexistente da 404', nop?.status() === 404, `${nop?.status()}`);
 
 // ---------- 3. Encargo ----------
 await page.goto(`${BASE}/encargos/`, { waitUntil: 'networkidle' });
+ok('Encargo: Originales viene marcado y avisa ~7 días', (await page.getByRole('radio', { name: /Originales/ }).isChecked()) && (await page.getByText('7 días hábiles (originales)').isVisible()));
+await page.getByRole('radio', { name: /Calzado AAA/ }).check();
+ok('Encargo: al elegir AAA el aviso cambia a 3 días', await page.getByText('3 días hábiles (calzado aaa)').isVisible());
+await page.getByRole('radio', { name: /Originales/ }).check();
 await page.getByRole('button', { name: 'Enviar encargo por WhatsApp' }).click();
 const errs = await page.locator('.error').count();
-ok('Encargo vacío muestra errores de validación', errs >= 5, `${errs} errores`);
-await page.fill('#enc-model', 'Tenis retro caña alta blanco');
+ok('Encargo vacío muestra errores de validación', errs >= 6, `${errs} errores`);
+await page.getByRole('radio', { name: /Calzado AAA/ }).check();
+await page.fill('#enc-brand', 'Nike');
+await page.fill('#enc-model', 'Retro caña alta blanco');
 await page.fill('#enc-reference', 'no-es-url');
 await page.selectOption('#enc-size', '42');
 await page.fill('#enc-color', 'Blanco');
@@ -152,7 +158,7 @@ const [encPopup] = await Promise.all([ctx.waitForEvent('page', { timeout: 5000 }
 ok('Encargo válido muestra confirmación', await page.getByText('¡Encargo listo!').isVisible());
 const encHref = await page.getByRole('link', { name: 'Abrir WhatsApp' }).getAttribute('href');
 const encMsg = decodeWa(encHref);
-ok('Mensaje de encargo estructurado', encMsg.includes('*Marca y modelo:* Tenis retro caña alta blanco') && encMsg.includes('3 días hábiles') && encMsg.includes('Cartago'));
+ok('Mensaje de encargo con tipo AAA, marca, modelo y ~3 días', encMsg.includes('calzado AAA') && encMsg.includes('*Marca:* Nike') && encMsg.includes('*Modelo:* Retro caña alta blanco') && encMsg.includes('3 días hábiles') && encMsg.includes('Cartago'), encMsg);
 ok('Abre WhatsApp en ventana nueva', !!encPopup);
 await encPopup?.close();
 

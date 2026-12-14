@@ -419,7 +419,7 @@ function EncargoBanner() {
         <p className="font-display text-4xl md:text-5xl">
           ¿No la encuentras? <span className="text-lime">Nosotros te la conseguimos</span>
         </p>
-        <p className="mt-2 text-mute">Originales bajo pedido · entrega aproximada en 3 días hábiles.</p>
+        <p className="mt-2 text-mute">Originales y AAA por encargo · entrega de 3 a 7 días hábiles.</p>
       </div>
       <span className="btn btn-lime shrink-0">
         Hacer un encargo <Icon name="arrow" size={18} />

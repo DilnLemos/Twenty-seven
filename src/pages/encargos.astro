@@ -4,25 +4,26 @@ import EncargoForm from '../components/EncargoForm';
 import SizeHelp from '../components/SizeHelp.astro';
 import Icon from '../components/Icon';
 import Marquee from '../components/Marquee.astro';
+import { site } from '../config/site';
 ---
 <Base
-  title="Originales bajo pedido"
-  description="¿No encuentras la referencia que buscas? Te conseguimos originales bajo pedido. Entrega aproximada en 3 días hábiles. Envíos a todo el país."
+  title="Encargos de tenis originales y AAA"
+  description="Dinos qué tenis buscas y te los conseguimos: calzado AAA en ~3 días hábiles y originales en ~7. Confirmamos precio y disponibilidad antes de que pagues."
 >
   <section class="mx-auto max-w-7xl px-4 pb-10 pt-8 md:px-6 md:pt-14">
     <div class="grid gap-10 lg:grid-cols-[0.9fr_1.1fr]">
       <div>
-        <p class="text-xs font-black uppercase tracking-[0.2em] text-lime">Encargos · originales bajo pedido</p>
+        <p class="text-xs font-black uppercase tracking-[0.2em] text-lime">Encargos · originales y AAA por pedido</p>
         <h1 class="font-display mt-4 text-6xl md:text-8xl" data-kinetic data-now>
           ¿No la encuentras? Nosotros te la <span class="text-lime" data-punch>conseguimos</span>
         </h1>
         <p class="mt-5 max-w-md text-lg text-bone/85" data-reveal>
-          Dinos qué buscas y en qué talla. Confirmamos disponibilidad y precio con el proveedor y te avisamos por WhatsApp.
+          Dinos qué tenis buscas y te los conseguimos. Antes de que pagues, te confirmamos disponibilidad, precio y tiempo de entrega.
         </p>
         <ol class="mt-8 grid gap-3" data-stagger>
-          <li class="flex items-center gap-4 rounded-2xl bg-graphite p-4"><Icon name="box" className="text-lime" size={26} /> <span><strong>1.</strong> Llenas el formulario (1 minuto)</span></li>
-          <li class="flex items-center gap-4 rounded-2xl bg-graphite p-4"><Icon name="chat" className="text-lime" size={26} /> <span><strong>2.</strong> Te confirmamos precio y disponibilidad</span></li>
-          <li class="flex items-center gap-4 rounded-2xl bg-graphite p-4"><Icon name="truck" className="text-lime" size={26} /> <span><strong>3.</strong> Llega en ~3 días hábiles a tu ciudad</span></li>
+          <li class="flex items-center gap-4 rounded-2xl bg-graphite p-4"><Icon name="box" className="text-lime" size={26} /> <span><strong>1.</strong> Cuéntanos marca, modelo y talla</span></li>
+          <li class="flex items-center gap-4 rounded-2xl bg-graphite p-4"><Icon name="chat" className="text-lime" size={26} /> <span><strong>2.</strong> Te confirmamos disponibilidad y precio</span></li>
+          <li class="flex items-center gap-4 rounded-2xl bg-graphite p-4"><Icon name="truck" className="text-lime" size={26} /> <span><strong>3.</strong> Recíbelo donde estés. {site.encargo.aaa.name}: {site.encargo.aaa.label}. {site.encargo.original.name}: {site.encargo.original.label}.</span></li>
         </ol>
       </div>
       <div data-reveal>
@@ -30,7 +31,7 @@ import Marquee from '../components/Marquee.astro';
       </div>
     </div>
   </section>
-  <Marquee items={['Originales', 'Cualquier talla', 'Te lo conseguimos', '~3 días hábiles']} variant="dark" speed={40} />
+  <Marquee items={['Originales y AAA', 'Cualquier talla', 'Te lo conseguimos', site.encargo.range]} variant="dark" speed={40} />
   <div class="mx-auto max-w-7xl px-4 pt-16 md:px-6">
     <SizeHelp />
   </div>

@@ -48,8 +48,12 @@ export const site = {
   /** Datos públicos aproximados de redes (nov. 2026) usados en contadores. */
   community: { followers: 1400, topReelViews: 7000 },
 
-  /** Encargos de originales */
-  encargo: { days: 3, label: '~3 días hábiles' },
+  /** Encargos: tiempo de entrega según el tipo (guía del Figma). */
+  encargo: {
+    aaa: { name: 'Calzado AAA', label: '~3 días hábiles' },
+    original: { name: 'Originales', label: '~7 días hábiles' },
+    range: '3–7 días hábiles',
+  },
 
   /** Gift Cards (valores en COP) */
   giftCards: {

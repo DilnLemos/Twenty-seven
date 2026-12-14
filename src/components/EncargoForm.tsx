@@ -1,10 +1,11 @@
 /**
- * Formulario de encargo de originales. Valida, arma el mensaje estructurado
+ * Formulario de encargo (originales o calzado AAA). Valida, arma el mensaje estructurado
  * y abre WhatsApp. La foto no viaja por el enlace: se pide enviarla en el chat.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { formatCOP } from '../lib/format';
-import { encargoMessage, waLink } from '../lib/whatsapp';
+import { site } from '../config/site';
+import { encargoMessage, waLink, type EncargoKind } from '../lib/whatsapp';
 import Icon from './Icon';
 
 const SHOE = Array.from({ length: 13 }, (_, i) => String(34 + i));
@@ -13,6 +14,7 @@ const NO_SE = 'No sé mi talla';
 
 interface Values {
   name: string;
+  brand: string;
   model: string;
   reference: string;
   size: string;
@@ -22,12 +24,13 @@ interface Values {
 }
 type Errors = Partial<Record<keyof Values, string>>;
 
-const EMPTY: Values = { name: '', model: '', reference: '', size: '', color: '', city: '', budget: '' };
+const EMPTY: Values = { name: '', brand: '', model: '', reference: '', size: '', color: '', city: '', budget: '' };
 
 function validate(v: Values): Errors {
   const e: Errors = {};
   if (v.name.trim().length < 2) e.name = 'Escribe tu nombre para saber a quién responderle.';
-  if (v.model.trim().length < 3) e.model = 'Cuéntanos la marca y el modelo (ej. "tenis retro alto blanco").';
+  if (v.brand.trim().length < 2) e.brand = '¿De qué marca es?';
+  if (v.model.trim().length < 2) e.model = 'Escribe el nombre del modelo o la referencia.';
   if (v.reference.trim() && !/^https?:\/\/\S+\.\S+/.test(v.reference.trim()))
     e.reference = 'El enlace debe empezar por http:// o https://';
   if (!v.size) e.size = 'Elige una talla o marca "No sé mi talla".';
@@ -40,6 +43,7 @@ function validate(v: Values): Errors {
 
 export default function EncargoForm() {
   const [v, setV] = useState<Values>(EMPTY);
+  const [kind, setKind] = useState<EncargoKind>('original');
   const [errors, setErrors] = useState<Errors>({});
   const [photo, setPhoto] = useState<{ url: string; name: string } | null>(null);
   const [sent, setSent] = useState<string | null>(null);
@@ -72,6 +76,8 @@ export default function EncargoForm() {
       return;
     }
     const msg = encargoMessage({
+      kind,
+      brand: v.brand.trim(),
       name: v.name.trim(),
       model: v.model.trim(),
       reference: v.reference.trim() || undefined,
@@ -107,6 +113,7 @@ export default function EncargoForm() {
             onClick={() => {
               setSent(null);
               setV(EMPTY);
+              setKind('original');
               setPhoto(null);
             }}
           >
@@ -144,8 +151,30 @@ export default function EncargoForm() {
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">
-        <Field id="model" label="Marca y modelo *" error={errors.model} className="md:col-span-2" hint="Entre más detalle, más rápido te respondemos.">
-          {(p) => <input {...p} className="field" value={v.model} onChange={set('model')} placeholder="Ej: tenis retro caña alta, blanco con rojo" autoComplete="off" />}
+        <fieldset className="md:col-span-2">
+          <legend className="label">¿Qué buscas? *</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(['original', 'aaa'] as const).map((k) => (
+              <label
+                key={k}
+                className="flex cursor-pointer items-start gap-3 rounded-2xl border-[1.5px] border-line bg-ink p-4 transition-colors duration-200 hover:border-lime has-[:checked]:border-lime has-[:checked]:bg-lime/10 has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-lime"
+              >
+                <input type="radio" name="enc-kind" value={k} checked={kind === k} onChange={() => setKind(k)} className="mt-1 accent-lime" />
+                <span>
+                  <strong className="block">{site.encargo[k].name}</strong>
+                  <span className="text-sm text-mute">Entrega en {site.encargo[k].label}</span>
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <Field id="brand" label="Marca *" error={errors.brand}>
+          {(p) => <input {...p} className="field" value={v.brand} onChange={set('brand')} placeholder="¿De qué marca es?" autoComplete="off" />}
+        </Field>
+
+        <Field id="model" label="Modelo *" error={errors.model} hint="Nombre del modelo o referencia. Entre más detalle, más rápido te respondemos.">
+          {(p) => <input {...p} className="field" value={v.model} onChange={set('model')} placeholder="Ej: retro caña alta, blanco con rojo" autoComplete="off" />}
         </Field>
 
         <Field id="reference" label="Enlace de referencia (opcional)" error={errors.reference} hint="Pega el link de Instagram, TikTok o la tienda donde lo viste.">
@@ -230,7 +259,7 @@ export default function EncargoForm() {
         <Icon name="info" className="shrink-0 text-lime" />
         <p>
           <strong>Qué pasa después:</strong> confirmamos disponibilidad y precio con el proveedor. Entrega aproximada:{' '}
-          <strong>3 días hábiles</strong>. <span className="text-mute">Si se requiere anticipo te lo diremos antes de confirmar (por definir con el dueño).</span>
+          <strong>{site.encargo[kind].label.replace('~', '')}</strong> ({site.encargo[kind].name.toLowerCase()}). <span className="text-mute">Si se requiere anticipo te lo diremos antes de confirmar (por definir con el dueño).</span>
         </p>
       </div>
 

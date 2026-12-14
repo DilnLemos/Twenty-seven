@@ -41,8 +41,8 @@ export const faq = [
     a: 'En productos "Entrega inmediata" sí, salvo error. En "Bajo pedido" el precio es "desde" y lo confirmamos con el proveedor antes de que pagues.',
   },
   {
-    q: '¿Cuánto se demora un encargo de originales?',
-    a: 'Aproximadamente 3 días hábiles desde que confirmamos disponibilidad y precio. Te avisamos por WhatsApp en cada paso.',
+    q: '¿Cuánto se demora un encargo?',
+    a: 'Calzado AAA, aproximadamente 3 días hábiles; originales, aproximadamente 7. Cuenta desde que confirmamos disponibilidad y precio. Te avisamos por WhatsApp en cada paso.',
   },
   {
     q: '¿Tengo que pagar anticipo en los encargos?',
