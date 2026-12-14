@@ -12,8 +12,8 @@ export const testimonials = [
   },
   {
     name: 'Cliente de ejemplo · Cartago',
-    text: 'Buscaba una referencia original que no encontraba en ningún lado. Me la consiguieron bajo pedido en tres días hábiles.',
-    product: 'Encargo de original',
+    text: 'Buscaba unos originales que no encontraba en ningún lado y me los consiguieron por encargo. Me avisaron en cada paso.',
+    product: 'Encargo de originales',
   },
   {
     name: 'Cliente de ejemplo · Zarzal',

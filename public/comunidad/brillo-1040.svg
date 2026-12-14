@@ -1,0 +1,9 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1040" height="1040" viewBox="0 0 1040 1040" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle id="Brillo" cx="520" cy="520" r="520" fill="url(#paint0_radial_0_146)"/>
+<defs>
+<radialGradient id="paint0_radial_0_146" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(520 520) scale(520)">
+<stop stop-color="#F7FC56" stop-opacity="0.1"/>
+<stop offset="1" stop-color="#F7FC56" stop-opacity="0"/>
+</radialGradient>
+</defs>
+</svg>

@@ -9,6 +9,7 @@ export const reels = [
     views: '7,1 mil',
     scenes: ['CUANDO EL JEFE', 'LLEGA TEMPRANO', '¿Y LA VITRINA?', '😳'],
     sticker: 'JAJAJA',
+    headline: 'CUANDO EL JEFE',
   },
   {
     id: 'seleccion',
@@ -16,6 +17,7 @@ export const reels = [
     views: '5,4 mil',
     scenes: ['HOY JUEGA', 'LA SELE', 'TODOS DE', 'AMARILLO 💛'],
     sticker: 'VAMOS',
+    headline: 'HOY JUEGA',
   },
   {
     id: 'talla',
@@ -23,5 +25,6 @@ export const reels = [
     views: '3,2 mil',
     scenes: ['¿QUÉ TALLA', 'ES USTED?', '—LA NORMAL', '🤦'],
     sticker: 'TALLA ?',
+    headline: '¿QUÉ TALLA?',
   },
 ] as const;
