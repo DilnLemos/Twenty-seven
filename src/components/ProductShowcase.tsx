@@ -26,17 +26,17 @@ export default function ProductShowcase({ products }: { products: Product[] }) {
 
   return (
     <div className="mx-auto w-full max-w-[1440px] px-5 md:px-10 xl:px-[120px]">
-      <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <header className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
         <div>
-          <p className="mb-3 inline-flex rounded-full border border-lime/40 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-lime lg:hidden">Lo nuevo</p>
+          <p className="mb-3 inline-flex rounded-full border border-lime/40 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-lime xl:hidden">Lo nuevo</p>
           <h2 id="productos-title" className="font-display text-[44px] uppercase sm:text-6xl lg:text-[72px]">
             <span className="block text-white">Nuestros</span>
             <span className="block text-lime">productos</span>
           </h2>
-          <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-mute lg:hidden">Lo último que llegó a la tienda. Filtra por sección y por disponibilidad.</p>
+          <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-mute xl:hidden">Lo último que llegó a la tienda. Filtra por sección y por disponibilidad.</p>
         </div>
 
-        <div className="-mx-5 flex flex-col gap-2.5 overflow-x-auto px-5 pb-1 md:-mx-10 md:px-10 lg:mx-0 lg:flex-row lg:items-center lg:overflow-visible lg:px-0 lg:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div className="-mx-5 flex flex-col gap-2.5 overflow-x-auto px-5 pb-1 md:-mx-10 md:px-10 xl:mx-0 xl:flex-row xl:items-center xl:overflow-visible xl:px-0 xl:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <div role="group" aria-label="Sección" className="flex w-max shrink-0 gap-0.5 rounded-full border border-[#262626] bg-[#161616] p-1">
             {TABS.map((t) => (
               <button
@@ -68,7 +68,8 @@ export default function ProductShowcase({ products }: { products: Product[] }) {
         </div>
       </header>
 
-      <div className="mt-10 lg:mt-14" aria-live="polite">
+      <div className="mt-10 lg:mt-14">
+        <p role="status" className="sr-only">{shown.length} {shown.length === 1 ? 'producto' : 'productos'} en {sectionLabel}</p>
         {shown.length > 0 ? (
           <ul className="cards-grid" aria-label={`Productos de ${sectionLabel}`}>
             {shown.map((p) => (

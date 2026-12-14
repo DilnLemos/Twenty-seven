@@ -88,6 +88,7 @@ const ld = [business, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) :
     {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item).replaceAll('<', '\\u003c')} />)}
   </head>
   <body class="flex min-h-dvh flex-col">
+    <div id="t27-status" role="status" aria-live="polite" class="sr-only"></div>
     <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-lime focus:px-4 focus:py-3 focus:font-bold focus:text-ink">
       Saltar al contenido
     </a>

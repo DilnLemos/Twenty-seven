@@ -68,7 +68,7 @@ import { site } from '../config/site';
                 <span class="absolute left-[18px] right-[18px] top-4 hidden h-[3px] rounded-[3px] bg-white/30 lg:block" aria-hidden="true"><span class="block h-full w-2/5 rounded-[3px] bg-white"></span></span>
                 <p class="absolute inset-x-0 top-16 hidden text-center text-xs font-semibold text-white/45 lg:block" aria-hidden="true">Portada del reel</p>
                 <span class="absolute left-3 top-3 rounded-full bg-lime px-2.5 py-1.5 text-[10px] font-black leading-none tracking-[0.08em] text-ink lg:left-[18px] lg:top-24 lg:text-xs">{r.sticker}</span>
-                <p class="font-display absolute inset-x-3 top-1/2 -translate-y-1/2 text-center text-xl font-black leading-[0.98] text-white lg:inset-x-6 lg:text-[30px] lg:text-lime">{r.headline}</p>
+                <p class="font-display absolute inset-x-3 top-1/2 -translate-y-1/2 text-center text-xl font-black leading-[0.98] text-white lg:left-6 lg:right-12 lg:text-[30px] lg:text-lime">{r.headline}</p>
                 <div class="absolute right-3 top-[48%] hidden flex-col gap-4 lg:flex" aria-hidden="true">
                   <img src="/comunidad/reel-corazon.svg" alt="" width="22" height="22" />
                   <img src="/comunidad/reel-comentar.svg" alt="" width="22" height="22" />
@@ -125,11 +125,12 @@ import { site } from '../config/site';
           {
             testimonials.map((_, i) => (
               <button type="button" data-cdot={i} aria-label={`Ver testimonio ${i + 1}`} class="group grid h-11 w-[26px] shrink-0 place-items-center lg:w-8">
-                <span class="block h-2 w-2 rounded-full bg-white/30 transition-[width,background-color] duration-300 group-aria-[current=true]:w-7 group-aria-[current=true]:bg-lime lg:h-2.5 lg:w-2.5 lg:group-aria-[current=true]:w-9" />
+                <span class="block h-2 w-2 rounded-full bg-white/50 transition-[width,background-color] duration-300 group-aria-[current=true]:w-7 group-aria-[current=true]:bg-lime lg:h-2.5 lg:w-2.5 lg:group-aria-[current=true]:w-9" />
               </button>
             ))
           }
         </div>
+        <button type="button" data-cpause class="min-h-11 rounded-full border border-white/30 px-4 text-[13px] font-bold text-white transition-colors duration-150 hover:border-lime hover:text-lime">Pausar</button>
         <button type="button" data-cnext aria-label="Siguiente testimonio" class="grid size-12 place-items-center rounded-full bg-lime shadow-[0_10px_24px_rgb(0_0_0/0.35)] transition-transform duration-150 active:scale-95 xl:absolute xl:-right-20 xl:top-[136px] xl:size-14">
           <img src="/comunidad/flecha.svg" alt="" width="22" height="22" />
         </button>
@@ -166,12 +167,32 @@ import { site } from '../config/site';
         d.setAttribute('aria-current', String(i === c));
       });
     };
-    track.addEventListener('scroll', () => requestAnimationFrame(render), { passive: true });
+    let ticking = false;
+    track.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          render();
+        });
+      },
+      { passive: true },
+    );
     window.addEventListener('resize', render);
     render();
 
     // Solo se pausa por interacción, foco con teclado, pestaña oculta o fuera de pantalla: el cursor encima NO pausa.
     let pausedUntil = 0;
+    let userPaused = false;
+    const pauseBtn = root.querySelector<HTMLButtonElement>('[data-cpause]')!;
+    pauseBtn.addEventListener('click', () => {
+      userPaused = !userPaused;
+      pauseBtn.textContent = userPaused ? 'Reanudar' : 'Pausar';
+      pauseBtn.setAttribute('aria-label', userPaused ? 'Reanudar cambio automático de testimonios' : 'Pausar cambio automático de testimonios');
+    });
+    pauseBtn.setAttribute('aria-label', 'Pausar cambio automático de testimonios');
     let visible = false;
     const touch = (ms = 9000) => {
       pausedUntil = Date.now() + ms;
@@ -192,7 +213,7 @@ import { site } from '../config/site';
     });
     new IntersectionObserver(([e]) => (visible = e.isIntersecting), { threshold: 0.4 }).observe(root);
     setInterval(() => {
-      if (reduce.matches || !visible || document.hidden || Date.now() < pausedUntil) return;
+      if (reduce.matches || userPaused || !visible || document.hidden || Date.now() < pausedUntil) return;
       goTo(current() >= pages() - 1 ? 0 : current() + 1);
     }, 5000);
   }

@@ -68,8 +68,9 @@ body {
 
 /* Foco visible y consistente */
 :focus-visible {
-  outline: 3px solid var(--color-lime);
-  outline-offset: 3px;
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--color-lime);
   border-radius: 6px;
 }
 

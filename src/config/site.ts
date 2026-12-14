@@ -59,6 +59,8 @@ export const site = {
   giftCards: {
     values: [60000, 80000, 100000, 150000, 200000],
     featured: [60000, 80000, 100000],
+    /** Valores de las pastillas de la sección «Gift Card» del Inicio (la tarjeta negra muestra el elegido). */
+    showcase: [50000, 100000, 200000],
     min: 50000,
     max: 1000000,
   },

@@ -4,7 +4,8 @@ import Portada from '../components/Portada.astro';
 import ComoComprar from '../components/ComoComprar.astro';
 import Splash from '../components/Splash.astro';
 import Comunidad from '../components/Comunidad.astro';
-import StoreMap from '../components/StoreMap.astro';
+import GiftCardSection from '../components/GiftCardSection';
+import TiendaFisica from '../components/TiendaFisica.astro';
 import ProductShowcase from '../components/ProductShowcase';
 import Icon from '../components/Icon';
 import { getProducts } from '../lib/db';
@@ -23,7 +24,7 @@ const showcase = (await Promise.all((['hombre', 'mujer', 'ninos'] as const).map(
   <Portada />
 
   <!-- NUESTROS PRODUCTOS -->
-  <section class="bg-ink pb-20 pt-16 lg:pb-24 lg:pt-24" aria-labelledby="productos-title">
+  <section class="overflow-x-clip bg-ink pb-20 pt-16 lg:pb-24 lg:pt-24" aria-labelledby="productos-title">
     <ProductShowcase products={showcase} client:visible />
   </section>
 
@@ -33,41 +34,33 @@ const showcase = (await Promise.all((['hombre', 'mujer', 'ninos'] as const).map(
   <!-- COMUNIDAD + CLIENTES FELICES -->
   <Comunidad />
 
-  <!-- CONFIANZA -->
-  <section class="mx-auto mt-24 max-w-7xl px-4 md:px-6" aria-labelledby="conf-title" data-cut>
-    <h2 id="conf-title" class="font-display text-5xl md:text-7xl" data-kinetic>
-      Pide con <span class="text-lime" data-punch>confianza</span>
-    </h2>
-    <div class="mt-10 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-      <StoreMap class="aspect-[10/7]" />
-      <div class="grid gap-4 sm:grid-cols-2" data-stagger>
-        <div class="rounded-3xl bg-graphite p-6">
-          <Icon name="pin" size={28} className="text-lime" />
-          <h3 class="mt-3 text-lg font-bold">Tienda física</h3>
-          <p class="mt-1 text-sm text-mute">{site.address.street}<br />{site.address.city}, {site.address.region}</p>
-        </div>
-        <div class="rounded-3xl bg-graphite p-6">
-          <Icon name="clock" size={28} className="text-lime" />
-          <h3 class="mt-3 text-lg font-bold">Horario</h3>
-          <ul class="mt-1 text-sm text-mute">{site.hours.map((h) => <li>{h.days}: {h.time}</li>)}</ul>
-        </div>
-        <div class="rounded-3xl bg-graphite p-6">
-          <Icon name="truck" size={28} className="text-lime" />
-          <h3 class="mt-3 text-lg font-bold">Envíos y contra entrega</h3>
-          <p class="mt-1 text-sm text-mute">A todo el país. Pagas al recibir donde haya cobertura.</p>
-        </div>
-        <div class="rounded-3xl bg-graphite p-6">
-          <Icon name="ruler" size={28} className="text-lime" />
-          <h3 class="mt-3 text-lg font-bold">Talla verificada</h3>
-          <p class="mt-1 text-sm text-mute">Con la foto de la etiqueta de un zapato que te quede bien.</p>
-        </div>
-        <a href="/como-comprar/" class="flex items-center justify-between rounded-3xl bg-lime p-6 font-black uppercase text-ink sm:col-span-2">
-          Cómo comprar paso a paso <Icon name="arrow" />
-        </a>
+  <!-- GIFT CARD -->
+  <section
+    class="relative z-10 overflow-x-clip bg-[linear-gradient(to_bottom,#fff,#f6f6f2_55%,#e9e9e4)] pb-16 pt-20 lg:pb-[61px] lg:pt-[170px]"
+    aria-labelledby="gift-title"
+  >
+    <!-- Brillo (solo escritorio) -->
+    <div class="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block" aria-hidden="true">
+      <div class="absolute left-1/2 top-0 h-full w-[1440px] -translate-x-1/2">
+        <img src="/gift-card/brillo-820.svg" alt="" width="820" height="820" class="absolute left-[740px] top-[120px] max-w-none" />
       </div>
     </div>
-    <p class="mt-3 text-xs text-mute">{site.hoursNote}.</p>
+    <!-- Rasgado de papel: marca el cambio de sección -->
+    <img
+      src="/gift-card/rasgado.svg"
+      alt=""
+      aria-hidden="true"
+      width="1468"
+      height="138"
+      class="pointer-events-none absolute -top-2 left-[-1%] h-9 w-[102%] max-w-none lg:-top-8 lg:h-[130px]"
+    />
+    <div class="relative mx-auto w-full max-w-[1440px] px-5 md:px-10 xl:px-[120px]">
+      <GiftCardSection client:visible />
+    </div>
   </section>
+
+  <!-- TIENDA FÍSICA -->
+  <TiendaFisica />
 
   <!-- CTA FINAL -->
   <section class="relative mx-auto mt-24 max-w-7xl overflow-hidden px-4 md:px-6">

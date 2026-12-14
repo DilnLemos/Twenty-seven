@@ -37,6 +37,8 @@ export default function QuickAdd({ product: p, onClose }: { product: Product; on
       mode: p.mode,
     });
     flyToList(thumb.current);
+    const status = document.getElementById('t27-status');
+    if (status) status.textContent = `${p.name}, talla ${size}, agregado a tu lista`;
     dialog.current?.close();
   };
 

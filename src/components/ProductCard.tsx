@@ -52,20 +52,20 @@ export default function ProductCard({ product: p }: { product: Product }) {
       </div>
       <div className="flex flex-1 items-end justify-between gap-2 px-1 pb-1">
         <div className="min-w-0">
-          <h3 className="line-clamp-2 text-[14px] font-bold leading-snug text-white sm:text-[15px]">
+          <h3 className="line-clamp-3 text-[13px] font-bold leading-snug text-white sm:line-clamp-2 sm:text-[15px]">
             {/* Enlace extendido: toda la tarjeta lleva a la ficha; el «+» queda por encima */}
             <a href={productPath(p)} className="after:absolute after:inset-0 after:rounded-3xl focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-lime">
               {p.name}
             </a>
           </h3>
-          <p data-price className="mt-0.5 text-base font-extrabold text-white sm:text-lg">{priceLabel(p)}</p>
+          <p data-price className="mt-0.5 text-[15px] font-extrabold text-white sm:text-lg">{priceLabel(p)}</p>
         </div>
         <button
           type="button"
           onClick={() => setPicking(true)}
           aria-label={`Agregar ${p.name} a la lista: elegir talla y color`}
           aria-haspopup="dialog"
-          className="card-plus relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-lime text-ink sm:h-11 sm:w-11 sm:rounded-[14px]"
+          className="card-plus relative z-10 grid h-8 w-8 shrink-0 before:absolute before:-inset-1.5 before:content-[''] sm:before:hidden place-items-center rounded-[10px] bg-lime text-ink sm:h-11 sm:w-11 sm:rounded-[14px]"
         >
           <Icon name="plus" size={20} strokeWidth={2.6} />
         </button>

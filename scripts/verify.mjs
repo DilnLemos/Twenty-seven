@@ -218,6 +218,17 @@ await page.locator('dialog[open]').getByRole('button', { name: 'Agregar a la lis
 await page.locator('dialog[open]').waitFor({ state: 'detached' });
 ok('Productos: el «+» agrega el producto a la lista sin salir de la página', (await page.evaluate(() => JSON.parse(localStorage.getItem('t27:lista') || '[]').length)) === antes + 1 && new URL(page.url()).pathname === '/');
 ok('Inicio: sin desbordamiento horizontal', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+{
+  const anchos = [];
+  for (const w of [320, 820, 1024, 1280, 1440]) {
+    const c = await browser.newContext({ viewport: { width: w, height: 900 } });
+    const pg = await c.newPage();
+    await pg.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+    if (!(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth))) anchos.push(w);
+    await c.close();
+  }
+  ok(`Inicio: sin desbordamiento horizontal a 320, 820, 1024, 1280 y 1440 px${anchos.length ? ' (falla en ' + anchos.join(', ') + ')' : ''}`, anchos.length === 0);
+}
 ok('Compra en tres pasos: tres pasos y enlace al catálogo', (await page.locator('#como-comprar-title').innerText()).toLowerCase().includes('tres pasos') && (await page.locator('section[aria-labelledby="como-comprar-title"] ol > li h3').count()) === 3 && (await page.locator('section[aria-labelledby="como-comprar-title"] a[href="/catalogo/"]').count()) === 1);
 await page.mouse.move(400, 400);
 await page.locator('#order-list-btn').click();
@@ -232,6 +243,17 @@ await page.locator('[data-carousel] [data-track]').evaluate((t) => t.scrollTo({ 
 await page.locator('[data-carousel] [data-cnext]').click();
 await page.waitForFunction(() => document.querySelector('[data-carousel] [data-track]').scrollLeft > 100);
 ok('Clientes felices: el botón siguiente desplaza el carrusel', true);
+await page.locator('#gift-title').scrollIntoViewIfNeeded();
+await page.locator('astro-island[component-url*="GiftCardSection"]:not([ssr])').waitFor({ state: 'attached' });
+ok('Gift Card: sección con su h2 y enlace de WhatsApp con el valor por defecto', (await page.locator('section[aria-labelledby="gift-title"] h2#gift-title').count()) === 1 && decodeURIComponent((await page.locator('section[aria-labelledby="gift-title"] a[href*="wa.me"]').getAttribute('href')) || '').includes('100.000'));
+await page.locator('section[aria-labelledby="gift-title"]').getByRole('radio', { name: '$200.000' }).click();
+ok('Gift Card: al elegir $200.000 el enlace de WhatsApp cambia de valor', decodeURIComponent((await page.locator('section[aria-labelledby="gift-title"] a[href*="wa.me"]').getAttribute('href')) || '').includes('200.000'));
+{
+  const sec = page.locator('section[aria-labelledby="tienda-title"]');
+  ok('Tienda física: h2 único y dirección real en el texto', (await page.locator('h2#tienda-title').count()) === 1 && /Calle 9A/.test(await sec.innerText()) && /Roldanillo/.test(await sec.innerText()));
+  const href = await sec.locator('a[href*="wa.me"]').first().getAttribute('href');
+  ok('Tienda física: el botón de WhatsApp apunta al número de la tienda', !!href && href.startsWith('https://wa.me/573113799559'));
+}
 ok('Portada: tres diapositivas con la foto de cada sección y su alt', (await page.locator('[data-slide]').count()) === 3 && (await page.locator('[data-slide] img[alt$="para mujer – TwentySeven Roldanillo"]').count()) === 1 && (await page.locator('[data-slide] img[alt$="para niños – TwentySeven Roldanillo"]').count()) === 1);
 await page.locator('[data-dot="1"]').click();
 ok('Portada: el punto cambia a la diapositiva de Mujer', await page.locator('[data-slide].is-active').getAttribute('aria-label').then((l) => l === '2 de 3'));
