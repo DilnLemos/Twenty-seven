@@ -357,13 +357,18 @@ body {
 .cursor-dot.is-visible { opacity: 1; }
 .cursor-dot.is-hover { scale: 1; }
 @media (hover: hover) and (pointer: fine) {
-  html.has-cursor,
-  html.has-cursor a,
-  html.has-cursor button,
-  html.has-cursor label,
-  html.has-cursor summary,
-  html.has-cursor [role="button"] {
+  /* Con un panel modal abierto (carrito, selector rápido, menú) el punto quedaría
+     debajo de él: se devuelve el cursor nativo y se oculta el punto. */
+  html.has-cursor:not(:has(dialog[open])),
+  html.has-cursor:not(:has(dialog[open])) a,
+  html.has-cursor:not(:has(dialog[open])) button,
+  html.has-cursor:not(:has(dialog[open])) label,
+  html.has-cursor:not(:has(dialog[open])) summary,
+  html.has-cursor:not(:has(dialog[open])) [role="button"] {
     cursor: none;
+  }
+  html:has(dialog[open]) .cursor-dot {
+    opacity: 0;
   }
   html.has-cursor input,
   html.has-cursor textarea,

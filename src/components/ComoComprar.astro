@@ -1,0 +1,143 @@
+---
+/** «Compra en tres pasos» del Inicio (Figma: Cómo comprar). Escritorio con mini-ilustraciones, móvil en filas. */
+import Icon from './Icon';
+
+const steps = [
+  { n: 1, title: 'Elige', text: 'Filtra por talla, marca y precio para encontrar tu par.', mobileText: 'Filtra por talla, marca y precio hasta encontrar tu par.', icon: 'search' },
+  { n: 2, title: 'Arma tu lista', text: 'Agrega uno o varios productos con su talla y color.', mobileText: 'Agrega los productos que quieras con su talla y color.', icon: 'list' },
+  {
+    n: 3,
+    title: 'Envía por WhatsApp',
+    text: 'Se abre el chat con tu pedido ya escrito y te confirmamos disponibilidad, pago y envío.',
+    mobileText: 'Tu pedido llega ya escrito y te confirmamos disponibilidad, pago y envío.',
+    icon: 'send',
+  },
+] as const;
+
+const chip = 'rounded-full border border-[#3a3a3a] px-3 py-[7px] text-xs font-semibold text-[#d4d4d4]';
+---
+
+<section
+  class="relative z-10 bg-[linear-gradient(to_bottom,#fff,#f6f6f2_55%,#ecece6)] pb-20 pt-28 lg:pb-24 lg:pt-[170px]"
+  aria-labelledby="como-comprar-title"
+>
+  <!-- Brillos (solo escritorio) -->
+  <div class="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block" aria-hidden="true">
+    <div class="absolute left-1/2 top-0 h-full w-[1440px] -translate-x-1/2">
+      <img src="/como-comprar/brillo-1120.svg" alt="" width="1120" height="1120" class="absolute left-[160px] top-0 max-w-none" />
+      <img src="/como-comprar/brillo-960.svg" alt="" width="960" height="960" class="absolute left-[-480px] top-[220px] max-w-none" />
+      <img src="/como-comprar/brillo-1040.svg" alt="" width="1040" height="1040" class="absolute left-[920px] top-[-300px] max-w-none" />
+    </div>
+  </div>
+
+  <!-- Rasgado de papel: marca el cambio de sección -->
+  <img
+    src="/como-comprar/rasgado.svg"
+    alt=""
+    aria-hidden="true"
+    width="1468"
+    height="138"
+    class="pointer-events-none absolute -top-2 left-[-1%] h-9 w-[102%] max-w-none lg:-top-8 lg:h-[130px]"
+  />
+
+  <div class="relative mx-auto w-full max-w-[1440px] px-5 md:px-10 xl:px-[120px]">
+    <header class="flex flex-col items-center text-center">
+      <p class="mb-4 rounded-full bg-ink px-3 py-1.5 text-[10px] font-black uppercase tracking-[0.14em] text-lime lg:hidden">Así de fácil</p>
+      <h2 id="como-comprar-title" class="font-display isolate text-[34px] uppercase text-ink sm:text-5xl lg:text-[72px]">
+        <span class="block">Compra en</span>
+        <span class="relative inline-block lg:px-2 lg:before:absolute lg:before:inset-x-0 lg:before:bottom-[6%] lg:before:-z-10 lg:before:h-[78%] lg:before:rotate-1 lg:before:rounded-md lg:before:bg-lime">tres pasos</span>
+      </h2>
+      <p class="mt-4 max-w-md text-base font-medium text-[#3a3a3a] lg:mt-[18px] lg:max-w-none lg:text-[19px]">
+        Elige tus productos, arma tu lista y escríbenos por WhatsApp. Así de fácil.
+      </p>
+    </header>
+
+    <ol class="mt-8 flex flex-col gap-3.5 lg:mt-[60px] lg:flex-row lg:items-center lg:gap-6">
+      {
+        steps.map((s, i) => (
+          <>
+            <li class="relative grid grid-cols-[40px_1fr] items-center gap-x-4 rounded-[20px] bg-ink p-5 shadow-[0_28px_35px_rgb(13_13_13/0.14)] lg:flex lg:h-[455px] lg:min-w-0 lg:flex-1 lg:flex-col lg:items-stretch lg:gap-5 lg:rounded-[28px] lg:bg-[linear-gradient(to_bottom,#0b0b0b,#171717)] lg:px-7 lg:pb-[30px] lg:pt-7">
+              <div class="contents lg:flex lg:items-center lg:gap-3">
+                <span class="row-span-2 grid h-10 w-10 place-items-center self-center rounded-full bg-lime text-xl font-black text-ink lg:row-span-1 lg:h-[52px] lg:w-[52px] lg:text-[26px]">{s.n}</span>
+                <span class="col-start-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-lime lg:col-start-auto lg:text-sm lg:font-semibold lg:normal-case lg:tracking-[0.02em]">Paso {s.n}</span>
+              </div>
+
+              {/* Mini-ilustración: solo escritorio, decorativa */}
+              <div class="hidden h-[193px] flex-col gap-3 overflow-hidden rounded-[20px] border border-white/10 bg-[#161616] p-[18px] lg:flex" aria-hidden="true">
+                {s.n === 1 && (
+                  <>
+                    <div class="flex h-[46px] shrink-0 items-center gap-2.5 rounded-full border border-[#2e2e2e] bg-ink px-4 text-sm font-medium text-[#d4d4d4]">
+                      <Icon name="search" size={18} className="text-lime" /> Tenis negro
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      <span class="rounded-full bg-lime px-3 py-[7px] text-xs font-semibold text-ink">Talla 42</span>
+                      <span class={chip}>Hombre</span>
+                      <span class={chip}>Entrega inmediata</span>
+                    </div>
+                    <p class="flex items-center gap-2 text-xs font-medium text-[#8a8a8a]">
+                      <Icon name="check" size={14} strokeWidth={2.6} className="text-lime" /> Resultados con tu talla
+                    </p>
+                  </>
+                )}
+                {s.n === 2 && (
+                  <>
+                    {[['Tenis Urbano Negro', 'Talla 42 · Negro'], ['Tenis Urbano Blanco', 'Talla 40 · Blanco']].map(([name, meta]) => (
+                      <div class="flex items-center gap-3">
+                        <span class="h-[42px] w-[42px] shrink-0 rounded-[10px] bg-[linear-gradient(to_bottom,#3a3a3a,#1e1e1e)]" />
+                        <span class="min-w-0 flex-1">
+                          <span class="block truncate text-[13px] font-semibold text-white">{name}</span>
+                          <span class="block text-xs text-[#8a8a8a]">{meta}</span>
+                        </span>
+                        <span class="text-[13px] font-bold text-lime">x1</span>
+                      </div>
+                    ))}
+                    <div class="flex items-center justify-between border-t border-[#2e2e2e] pt-2.5 text-xs">
+                      <span class="font-medium text-[#a3a3a3]">2 productos</span>
+                      <span class="font-bold text-lime">Ver lista</span>
+                    </div>
+                  </>
+                )}
+                {s.n === 3 && (
+                  <>
+                    <div class="flex justify-end">
+                      <p class="rounded-[16px_16px_4px_16px] bg-lime px-3.5 py-2.5 text-xs font-medium leading-[1.4] text-ink">
+                        Hola, quiero pedir:<br />• Tenis Urbano Negro, T42<br />• Tenis Urbano Blanco, T40
+                      </p>
+                    </div>
+                    <p class="flex w-fit items-center gap-1.5 rounded-[16px_16px_16px_4px] bg-[#2a2a2a] px-3.5 py-2.5 text-xs font-medium text-white">
+                      ¡Listo! Ya te confirmamos.
+                      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#f7fc56" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1.2 7l2.9 2.9L10.5 3.5M4.7 7l2.9 2.9L14 3.5" />
+                      </svg>
+                    </p>
+                  </>
+                )}
+              </div>
+
+              <div class="col-start-2 lg:col-start-auto">
+                <h3 class="text-[23px] font-bold leading-tight tracking-[-0.01em] text-white lg:text-[26px]">{s.title}</h3>
+                <p class="mt-1.5 text-sm leading-[1.5] text-[#bdbdbd] lg:mt-2 lg:text-base">
+                  <span class="lg:hidden">{s.mobileText}</span>
+                  <span class="hidden lg:inline">{s.text}</span>
+                </p>
+              </div>
+              <Icon name={s.icon} size={20} className="absolute right-5 top-5 text-white/35 lg:hidden" />
+            </li>
+            {i < steps.length - 1 && (
+              <li class="hidden size-11 shrink-0 place-items-center rounded-full border-[1.5px] border-ink lg:grid" aria-hidden="true">
+                <img src="/como-comprar/flecha-paso.svg" alt="" width="18" height="18" />
+              </li>
+            )}
+          </>
+        ))
+      }
+    </ol>
+
+    <div class="mt-8 flex justify-center lg:mt-[60px]">
+      <a href="/catalogo/" class="btn w-full bg-ink px-7 font-bold text-lime hover:bg-[#1a1a1a] lg:w-auto">
+        Ver el catálogo
+        <img src="/como-comprar/flecha-catalogo.svg" alt="" width="18" height="18" />
+      </a>
+    </div>
+  </div>
+</section>

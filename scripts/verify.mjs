@@ -217,6 +217,13 @@ await page.locator('dialog[open] [role="radiogroup"][aria-label="Talla"] button'
 await page.locator('dialog[open]').getByRole('button', { name: 'Agregar a la lista' }).click();
 await page.locator('dialog[open]').waitFor({ state: 'detached' });
 ok('Productos: el «+» agrega el producto a la lista sin salir de la página', (await page.evaluate(() => JSON.parse(localStorage.getItem('t27:lista') || '[]').length)) === antes + 1 && new URL(page.url()).pathname === '/');
+ok('Compra en tres pasos: tres pasos y enlace al catálogo', (await page.locator('#como-comprar-title').innerText()).toLowerCase().includes('tres pasos') && (await page.locator('section[aria-labelledby="como-comprar-title"] ol > li h3').count()) === 3 && (await page.locator('section[aria-labelledby="como-comprar-title"] a[href="/catalogo/"]').count()) === 1);
+await page.mouse.move(400, 400);
+await page.locator('#order-list-btn').click();
+await page.locator('dialog[open]').waitFor();
+ok('Cursor: con un panel abierto vuelve el cursor nativo y se oculta el punto', await page.evaluate(() => getComputedStyle(document.documentElement).cursor === 'auto' && getComputedStyle(document.querySelector('.cursor-dot')).opacity === '0'));
+await page.keyboard.press('Escape');
+await page.locator('dialog[open]').waitFor({ state: 'detached' });
 ok('Portada: tres diapositivas con la foto de cada sección y su alt', (await page.locator('[data-slide]').count()) === 3 && (await page.locator('[data-slide] img[alt$="para mujer – TwentySeven Roldanillo"]').count()) === 1 && (await page.locator('[data-slide] img[alt$="para niños – TwentySeven Roldanillo"]').count()) === 1);
 await page.locator('[data-dot="1"]').click();
 ok('Portada: el punto cambia a la diapositiva de Mujer', await page.locator('[data-slide].is-active').getAttribute('aria-label').then((l) => l === '2 de 3'));
