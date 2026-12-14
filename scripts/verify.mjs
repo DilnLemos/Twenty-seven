@@ -61,6 +61,18 @@ ok('Catálogo: Hombre usa el tema oscuro', themeInfo.hombre.theme === 'dark', JS
 ok('Catálogo: Mujer y Niños exponen su tema (distinto del de Hombre)', themeInfo.mujer.theme === 'light' && themeInfo.ninos.theme === 'yellow', `${themeInfo.mujer.theme} ${themeInfo.ninos.theme}`);
 ok('Catálogo: el fondo de la cabecera difiere entre las tres secciones', new Set([themeInfo.hombre.headBg, themeInfo.mujer.headBg, themeInfo.ninos.headBg]).size === 3 && new Set([themeInfo.hombre.page, themeInfo.mujer.page, themeInfo.ninos.page]).size === 3);
 ok('Catálogo: sin desbordamiento horizontal a 390 en las tres secciones', ['hombre', 'mujer', 'ninos'].every((k) => themeInfo[k].over <= 0), JSON.stringify(['hombre', 'mujer', 'ninos'].map((k) => themeInfo[k].over)));
+{
+  const anchos = [];
+  for (const w of [390, 1024, 1440]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    for (const sec of ['hombre', 'mujer', 'ninos']) {
+      await page.goto(`${BASE}/catalogo/${sec}/`, { waitUntil: 'networkidle' });
+      if ((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) > 0) anchos.push(`${sec}@${w}`);
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  ok(`Catálogo: sin desbordamiento horizontal a 390, 1024 y 1440 en las tres secciones${anchos.length ? ' (falla: ' + anchos.join(', ') + ')' : ''}`, anchos.length === 0);
+}
 const nf = await page.goto(`${BASE}/catalogo/bebes/`);
 ok('Sección inexistente da 404', nf?.status() === 404, `${nf?.status()}`);
 

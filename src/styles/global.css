@@ -821,6 +821,9 @@ dialog.sheet--cart .cart-hit::after {
 .catalog {
   --cat-page: #0b0b0b;
   --cat-head: linear-gradient(to bottom, #0b0b0b, #17180a);
+  --cat-glow-sm: none; /* Hombre: su brillo es un SVG dentro de la cabecera */
+  --cat-glow-lg: none;
+  --cat-body-glow: none;
   --cat-fg: #fff;
   --cat-crumb: #a3a3a3;
   --cat-crumb-now: #fff;
@@ -899,6 +902,20 @@ dialog.sheet--cart .cart-hit::after {
 .catalog[data-theme='light'] {
   --cat-page: #f5f5f0;
   --cat-head: linear-gradient(to bottom, #fff, #fbfbe6);
+  /* Destellos del fondo (sin animación): lima, blanco y crema; todos más claros que #fbfbe6 o apenas lima, el texto sigue en AA */
+  --cat-glow-sm:
+    radial-gradient(360px 300px at 92% 14%, rgb(247 252 86 / 0.5), transparent 70%),
+    radial-gradient(320px 280px at 6% 78%, rgb(247 252 86 / 0.34), transparent 70%);
+  --cat-glow-lg:
+    radial-gradient(640px 460px at 82% 18%, rgb(247 252 86 / 0.5), transparent 70%),
+    radial-gradient(520px 380px at 4% 92%, rgb(247 252 86 / 0.38), transparent 70%),
+    radial-gradient(460px 300px at 44% 62%, rgb(240 240 190 / 0.6), transparent 72%),
+    radial-gradient(300px 220px at 60% 6%, rgb(255 255 255 / 0.95), transparent 70%),
+    radial-gradient(380px 260px at 96% 96%, rgb(255 255 255 / 0.9), transparent 70%);
+  --cat-body-glow:
+    radial-gradient(760px 420px at 100% 0, rgb(247 252 86 / 0.2), transparent 70%),
+    radial-gradient(640px 360px at 0 26%, rgb(255 255 255 / 0.85), transparent 70%),
+    radial-gradient(700px 420px at 78% 62%, rgb(247 252 86 / 0.13), transparent 70%);
   --cat-fg: var(--color-ink);
   --cat-crumb: #6b6b6b;
   --cat-crumb-now: var(--color-ink);
@@ -970,6 +987,19 @@ dialog.sheet--cart .cart-hit::after {
 .catalog[data-theme='yellow'] {
   --cat-page: #eef33c;
   --cat-head: linear-gradient(to bottom, #f7fc56, #eef33c);
+  --cat-glow-sm:
+    radial-gradient(340px 300px at 90% 10%, rgb(255 255 255 / 0.55), transparent 70%),
+    radial-gradient(360px 320px at 4% 82%, rgb(196 232 24 / 0.5), transparent 70%);
+  --cat-glow-lg:
+    radial-gradient(620px 440px at 12% 14%, rgb(255 255 255 / 0.5), transparent 70%),
+    radial-gradient(560px 420px at 92% 88%, rgb(190 230 20 / 0.55), transparent 70%),
+    radial-gradient(420px 280px at 52% 70%, rgb(255 252 214 / 0.6), transparent 72%),
+    radial-gradient(360px 260px at 70% 4%, rgb(255 255 255 / 0.55), transparent 70%),
+    radial-gradient(520px 340px at 2% 100%, rgb(205 236 40 / 0.5), transparent 70%);
+  --cat-body-glow:
+    radial-gradient(760px 420px at 0 14%, rgb(255 255 255 / 0.4), transparent 70%),
+    radial-gradient(700px 440px at 100% 34%, rgb(196 232 24 / 0.38), transparent 70%),
+    radial-gradient(640px 400px at 24% 72%, rgb(255 252 214 / 0.45), transparent 70%);
   --cat-fg: var(--color-ink);
   --cat-crumb: #3a3a3a;
   --cat-crumb-now: var(--color-ink);
@@ -1028,7 +1058,16 @@ dialog.sheet--cart .cart-hit::after {
 }
 
 .cat-head {
-  background: var(--cat-head);
+  background: var(--cat-glow-sm), var(--cat-head);
+}
+@media (min-width: 1024px) {
+  .cat-head {
+    background: var(--cat-glow-lg), var(--cat-head);
+  }
+}
+/* Zona de productos: destellos suaves sobre el color de la página (Hombre: ninguno) */
+.cat-body {
+  background: var(--cat-body-glow);
 }
 .cat-crumb {
   color: var(--cat-crumb);

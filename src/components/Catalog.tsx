@@ -36,12 +36,27 @@ const PAGE = 9;
  * Los colores viven en variables CSS `--cat-*` (global.css, bloque «Catálogo»); aquí solo se elige el tema y
  * el rasgado de papel con el color de la zona de productos de cada uno.
  */
-const THEMES: Record<Section, { theme: 'dark' | 'light' | 'yellow'; tornSm: string; tornLg: string }> = {
+type Torn = { src: string; w: number; h: number };
+/** Rasgado «cruzado»: la cinta (WebP con transparencia y sombra) cabalga el límite cabecera → productos; `anchor` es
+ *  el % de su altura donde está el centro de la cinta, que se alinea con el borde inferior de la cabecera. */
+type Cross = { sm: Torn; lg: Torn; anchor: number };
+const THEMES: Record<Section, { theme: 'dark' | 'light' | 'yellow'; tornSm: string; tornLg: string; cross?: Cross }> = {
   hombre: { theme: 'dark', tornSm: '/catalogo/rasgado-movil.svg', tornLg: '/portada/rasgado.svg' },
-  mujer: { theme: 'light', tornSm: '/catalogo/rasgado-movil-mujer.svg', tornLg: '/catalogo/rasgado-escritorio-mujer.svg' },
-  ninos: { theme: 'yellow', tornSm: '/catalogo/rasgado-movil-ninos.svg', tornLg: '/catalogo/rasgado-escritorio-ninos.svg' },
+  mujer: {
+    theme: 'light',
+    tornSm: '',
+    tornLg: '',
+    cross: { sm: { src: '/catalogo/rasgado-mujer-movil.webp', w: 800, h: 96 }, lg: { src: '/catalogo/rasgado-mujer.webp', w: 2000, h: 120 }, anchor: 43.1 },
+  },
+  ninos: {
+    theme: 'yellow',
+    tornSm: '',
+    tornLg: '',
+    cross: { sm: { src: '/catalogo/rasgado-ninos-movil.webp', w: 800, h: 102 }, lg: { src: '/catalogo/rasgado-ninos.webp', w: 2000, h: 127 }, anchor: 46.4 },
+  },
 };
-const GLOW: Record<Section, string> = { hombre: '/catalogo/brillo-movil.svg', mujer: '/catalogo/brillo-movil-mujer.svg', ninos: '/catalogo/brillo-movil-ninos.svg' };
+// Brillo del Hombre (Mujer y Niños pintan sus destellos con degradés CSS en el fondo de la cabecera)
+const GLOW = '/catalogo/brillo-movil.svg';
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -157,12 +172,19 @@ export default function Catalog({ products: all, section, children }: { products
   return (
     <div className="catalog" data-theme={th.theme}>
       {/* Cabecera: ruta + título (desde la página), carrusel y pestañas por tipo */}
-      <section className="cat-head relative z-10 overflow-x-clip pb-[70px] pt-[22px] lg:pb-[130px] lg:pt-12" aria-label={`Catálogo de ${sectionLabel}`}>
-        <img src={GLOW[section]} alt="" aria-hidden="true" width="460" height="460" className="pointer-events-none absolute left-[10px] top-[120px] max-w-none lg:left-1/2 lg:top-[60px] lg:h-[900px] lg:w-[900px] lg:-translate-x-1/2" />
-        <div className="relative mx-auto grid w-full max-w-[1440px] gap-[22px] px-5 md:px-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,600px)] xl:items-center xl:gap-x-12 xl:px-[120px]">
+      <section
+        className={`cat-head relative z-10 overflow-x-clip pt-[22px] lg:pt-12 ${th.cross ? 'pb-12 lg:pb-[84px]' : 'pb-[70px] lg:pb-[130px]'}`}
+        aria-label={`Catálogo de ${sectionLabel}`}
+      >
+        {!th.cross && (
+          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <img src={GLOW} alt="" width="460" height="460" className="absolute left-[10px] top-[120px] max-w-none lg:left-1/2 lg:top-[60px] lg:h-[900px] lg:w-[900px] lg:-translate-x-1/2" />
+          </div>
+        )}
+        <div className="relative mx-auto grid w-full max-w-[1440px] gap-[22px] px-4 md:px-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,600px)] xl:items-center xl:gap-x-12 xl:px-14">
           <div className="flex min-w-0 flex-col gap-[22px] xl:row-start-1 xl:gap-8">
             {children}
-            <div className="-mx-5 hidden overflow-x-auto px-5 pb-1 md:-mx-10 md:px-10 xl:mx-0 xl:block xl:overflow-visible xl:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="-mx-4 hidden overflow-x-auto px-4 pb-1 md:-mx-6 md:px-6 xl:mx-0 xl:block xl:overflow-visible xl:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {tabs}
             </div>
           </div>
@@ -171,17 +193,27 @@ export default function Catalog({ products: all, section, children }: { products
             <ShoeCarousel key={slidesCat} products={slides} label={`${slidesLabel}, carrusel`} />
           </div>
 
-          <div className="-mx-5 overflow-x-auto px-5 pb-1 md:-mx-10 md:px-10 xl:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="-mx-4 overflow-x-auto px-4 pb-1 md:-mx-6 md:px-6 xl:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {tabs}
           </div>
         </div>
         {/* Rasgado de papel */}
-        <img src={th.tornSm} alt="" aria-hidden="true" width="390" height="38" className="pointer-events-none absolute bottom-0 left-[-1%] h-auto w-[102%] max-w-none lg:hidden" />
-        <img src={th.tornLg} alt="" aria-hidden="true" width="1465" height="148" className="pointer-events-none absolute bottom-0 left-[-1%] hidden h-auto w-[102%] max-w-none lg:block" />
+        {th.cross ? (
+          <>
+            <img src={th.cross.sm.src} alt="" aria-hidden="true" width={th.cross.sm.w} height={th.cross.sm.h} decoding="async" className="cat-torn pointer-events-none absolute left-[-1%] top-full h-auto w-[102%] max-w-none lg:hidden" style={{ transform: `translateY(-${th.cross.anchor}%)` }} />
+            <img src={th.cross.lg.src} alt="" aria-hidden="true" width={th.cross.lg.w} height={th.cross.lg.h} decoding="async" className="cat-torn pointer-events-none absolute left-[-1%] top-full hidden h-auto w-[102%] max-w-none lg:block" style={{ transform: `translateY(-${th.cross.anchor}%)` }} />
+          </>
+        ) : (
+          <>
+            <img src={th.tornSm} alt="" aria-hidden="true" width="390" height="38" className="pointer-events-none absolute bottom-0 left-[-1%] h-auto w-[102%] max-w-none lg:hidden" />
+            <img src={th.tornLg} alt="" aria-hidden="true" width="1465" height="148" className="pointer-events-none absolute bottom-0 left-[-1%] hidden h-auto w-[102%] max-w-none lg:block" />
+          </>
+        )}
       </section>
 
-      <div className="mx-auto w-full max-w-[1440px] px-5 pb-14 pt-5 md:px-10 lg:pb-24 lg:pt-8 xl:px-[120px]">
-        <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
+      <div className="cat-body relative overflow-x-clip">
+      <div className="mx-auto w-full max-w-[1440px] px-4 pb-14 pt-8 md:px-6 lg:pb-24 lg:pt-12 xl:px-14">
+        <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[296px_minmax(0,1fr)] lg:items-start">
           {/* Filtros escritorio */}
           <aside className="hidden lg:block" aria-label="Filtros">
             <div className="sticky top-[calc(var(--header-h)+20px)] max-h-[calc(100dvh-var(--header-h)-40px)] overflow-y-auto cat-panel rounded-3xl border p-5">
@@ -291,6 +323,7 @@ export default function Catalog({ products: all, section, children }: { products
             )}
           </div>
         </div>
+      </div>
       </div>
 
       {/* Hoja de filtros (móvil, clara como en el Figma) */}
