@@ -4,18 +4,13 @@ import type { OrderLine } from './whatsapp';
 /** Lista de pedido (no es un carrito de pago). */
 export const orderStore = createLocalStore<OrderLine[]>('t27:lista', []);
 
-/** Clics a WhatsApp registrados en este navegador (para la tabla del admin). */
-export const clicksStore = createLocalStore<Record<string, number>>('t27:clics', {});
-
+/** Cuenta el clic a WhatsApp en el servidor (sendBeacon no frena la apertura del chat). */
 export function trackWhatsAppClick(slugs: string[]): void {
   try {
-    clicksStore.set((prev) => {
-      const next = { ...prev };
-      for (const s of slugs) next[s] = (next[s] ?? 0) + 1;
-      return next;
-    });
+    const body = new Blob([JSON.stringify({ slugs: [...new Set(slugs)] })], { type: 'application/json' });
+    navigator.sendBeacon('/api/clics', body);
   } catch {
-    /* sin almacenamiento disponible: no es crítico */
+    /* las estadísticas nunca deben romper el pedido */
   }
 }
 

@@ -33,3 +33,10 @@ CREATE TABLE changes (
   note   TEXT
 );
 CREATE INDEX changes_at ON changes (at);
+
+-- Intentos fallidos de ingreso al admin (bloqueo temporal por IP).
+CREATE TABLE login_fails (
+  ip TEXT NOT NULL,
+  at TEXT NOT NULL
+);
+CREATE INDEX login_fails_ip_at ON login_fails (ip, at);

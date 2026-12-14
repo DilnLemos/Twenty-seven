@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import { activeProductCount, monthChanges, monthClicks } from '../../lib/admin-db';
+import { formatCOP } from '../../lib/format';
+
+export const prerender = false;
+
+const [changes, clicks, active] = await Promise.all([monthChanges(), monthClicks(), activeProductCount()]);
+const totalClicks = clicks.reduce((n, c) => n + c.clicks, 0);
+const top = clicks.filter((c) => c.name).slice(0, 5);
+const withoutClicks = Math.max(active - clicks.filter((c) => c.name).length, 0);
+
+const text = [
+  `📊 Reporte de ${changes.label} — TwentySeven`,
+  '',
+  `Clics a WhatsApp: ${totalClicks}`,
+  ...(top.length ? ['', 'Lo más pedido:', ...top.map((c, i) => `${i + 1}. ${c.name} — ${c.clicks} ${c.clicks === 1 ? 'clic' : 'clics'}`)] : ['', 'Aún no hay clics este mes.']),
+  '',
+  `Productos sin clics: ${withoutClicks} de ${active}`,
+  `Cambios en el catálogo: ${changes.count} · ${formatCOP(changes.total)}`,
+].join('\n');
+---
+<Base title="Reporte del mes" hideFloatingWa noindex>
+  <section class="mx-auto max-w-3xl px-4 pb-16 pt-8 md:px-6 md:pt-12">
+    <a href="/admin/" class="text-sm font-bold text-lime underline underline-offset-4">← Volver a la lista</a>
+    <h1 class="font-display mt-3 text-5xl md:text-6xl">Reporte del mes</h1>
+    <p class="mt-2 capitalize text-mute">{changes.label}</p>
+
+    <dl class="mt-6 grid gap-3 sm:grid-cols-3">
+      <div class="rounded-2xl bg-graphite-2 p-4"><dt class="text-xs text-mute">Clics a WhatsApp</dt><dd class="font-display text-4xl">{totalClicks}</dd></div>
+      <div class="rounded-2xl bg-graphite-2 p-4"><dt class="text-xs text-mute">Cambios</dt><dd class="font-display text-4xl">{changes.count}</dd></div>
+      <div class="rounded-2xl bg-graphite-2 p-4"><dt class="text-xs text-mute">Por cobrar</dt><dd class="font-display text-4xl">{formatCOP(changes.total)}</dd></div>
+    </dl>
+
+    <h2 class="font-display mt-10 text-3xl">Clics por producto</h2>
+    <table class="mt-3 w-full text-left text-sm">
+      <thead class="text-mute"><tr><th class="py-2 pr-4 font-semibold">Producto</th><th class="py-2 text-right font-semibold">Clics</th></tr></thead>
+      <tbody>
+        {clicks.length === 0 && <tr><td colspan="2" class="py-3 text-mute">Aún no hay clics este mes.</td></tr>}
+        {clicks.map((c) => (
+          <tr class="border-t border-line"><td class="py-2 pr-4">{c.name ?? `${c.slug} (dado de baja)`}</td><td class="py-2 text-right font-bold">{c.clicks}</td></tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h2 class="font-display mt-10 text-3xl">Mensaje para el cliente</h2>
+    <p class="hint">Cópialo y envíalo por WhatsApp.</p>
+    <label class="sr-only" for="texto">Texto del reporte</label>
+    <textarea id="texto" class="field mt-2 min-h-56" readonly>{text}</textarea>
+  </section>
+</Base>

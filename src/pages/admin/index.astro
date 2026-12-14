@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import AdminList from '../../components/AdminList';
+import { getProducts } from '../../lib/db';
+import { monthChanges } from '../../lib/admin-db';
+import { formatCOP } from '../../lib/format';
+
+export const prerender = false;
+
+const [products, month] = await Promise.all([getProducts(), monthChanges()]);
+---
+<Base title="Admin" hideFloatingWa noindex>
+  <section class="mx-auto max-w-5xl px-4 pb-16 pt-8 md:px-6 md:pt-12">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="text-xs font-black uppercase tracking-[0.2em] text-lime">Admin · uso interno</p>
+        <h1 class="font-display mt-2 text-5xl md:text-6xl">Productos</h1>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="/admin/producto/" class="btn btn-lime">Nuevo producto</a>
+        <a href="/admin/reporte/" class="btn btn-ghost">Reporte del mes</a>
+        <form method="post" action="/api/admin/salir"><button type="submit" class="btn btn-ghost">Salir</button></form>
+      </div>
+    </div>
+
+    <p class="mt-4 rounded-2xl bg-graphite-2 px-4 py-3 text-sm" role="status">
+      <strong class="capitalize">{month.label}</strong>: {month.count} {month.count === 1 ? 'cambio' : 'cambios'} · {formatCOP(month.total)} por cobrar
+    </p>
+
+    <AdminList client:load products={products} />
+  </section>
+</Base>

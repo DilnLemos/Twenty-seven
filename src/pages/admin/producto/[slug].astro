@@ -1,0 +1,17 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProductForm from '../../../components/ProductForm';
+import { getProduct } from '../../../lib/db';
+
+export const prerender = false;
+
+const product = Astro.params.slug ? await getProduct(Astro.params.slug) : null;
+if (!product) return Astro.rewrite('/404');
+---
+<Base title={`Editar ${product.name}`} hideFloatingWa noindex>
+  <section class="mx-auto max-w-5xl px-4 pb-16 pt-8 md:px-6 md:pt-12">
+    <a href="/admin/" class="text-sm font-bold text-lime underline underline-offset-4">← Volver a la lista</a>
+    <h1 class="font-display mt-3 text-5xl md:text-6xl">Editar producto</h1>
+    <ProductForm client:load initial={product} />
+  </section>
+</Base>

@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+
+export const prerender = false;
+
+const error = Astro.url.searchParams.get('e');
+const message =
+  error === 'bloqueado' ? 'Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.' : error === 'clave' ? 'Contraseña incorrecta.' : '';
+---
+<Base title="Ingreso al admin" hideFloatingWa noindex>
+  <section class="mx-auto max-w-md px-4 py-16 md:py-24">
+    <p class="text-xs font-black uppercase tracking-[0.2em] text-lime">Admin · uso interno</p>
+    <h1 class="font-display mt-3 text-5xl">Ingresar</h1>
+    <form method="post" action="/api/admin/ingreso" class="mt-8 space-y-4">
+      <div>
+        <label class="label" for="clave">Contraseña</label>
+        <input id="clave" name="clave" type="password" class="field" autocomplete="current-password" required autofocus aria-describedby={message ? 'clave-error' : undefined} aria-invalid={message ? 'true' : undefined} />
+        {message && <p id="clave-error" class="error" role="alert">{message}</p>}
+      </div>
+      <button type="submit" class="btn btn-lime w-full">Entrar</button>
+    </form>
+  </section>
+</Base>

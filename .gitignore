@@ -35,3 +35,6 @@ test-results/
 
 # estado local de Cloudflare (D1/R2 simulados)
 .cloudflare/
+
+# secretos locales de Cloudflare
+.dev.vars

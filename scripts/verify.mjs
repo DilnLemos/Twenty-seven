@@ -4,9 +4,12 @@
  *      node scripts/verify.mjs [baseURL]
  * Prueba flujos, errores de consola y enlaces internos rotos.
  */
-import { chromium } from 'playwright';
+import { chromium, request } from 'playwright';
 
 const BASE = process.argv[2] ?? 'http://localhost:4322';
+// Misma clave que .dev.vars (solo local).
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'cambia-esta-clave-local';
+const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const results = [];
 const ok = (name, cond, detail = '') => {
   results.push({ name, pass: !!cond, detail });
@@ -17,7 +20,7 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 const consoleErrors = [];
 // Los 404 que la propia prueba provoca a propósito no cuentan como error de consola.
-const expected404 = (m) => /status of 404/.test(m.text()) && /\/(catalogo\/bebes|producto\/no-existe)\//.test(m.location().url);
+const expected404 = (m) => /status of 404/.test(m.text()) && /\/(catalogo\/bebes|producto\/no-existe|producto\/producto-e2e[\\w-]*)\//.test(m.location().url);
 ctx.on('page', (p) => {
   p.on('console', (m) => m.type() === 'error' && !expected404(m) && consoleErrors.push(`${p.url()}: ${m.text()}`));
   p.on('pageerror', (e) => consoleErrors.push(`${p.url()}: ${e}`));
@@ -180,6 +183,89 @@ await page.goto(`${BASE}/gift-cards/`, { waitUntil: 'networkidle' });
 await page.fill('#gc-custom', '20000');
 await page.getByRole('button', { name: 'Siguiente' }).click();
 ok('Valor libre respeta el mínimo', await page.getByText('El valor mínimo es $50.000').isVisible());
+
+// ---------- 5. Admin y estadísticas ----------
+const anon = await request.newContext({ baseURL: BASE });
+const r1 = await anon.get('/admin/', { maxRedirects: 0 });
+ok('Admin sin sesión redirige al ingreso', r1.status() === 302 && (r1.headers().location ?? '').includes('/admin/ingreso/'), `${r1.status()}`);
+const r2 = await anon.post('/api/admin/productos', { data: {}, headers: { origin: BASE } });
+ok('API del admin sin sesión responde 401', r2.status() === 401, `${r2.status()}`);
+const r3 = await anon.post('/api/clics', { data: { slugs: ['tenis-urbano-blanco'] }, headers: { origin: 'https://otro.example' } });
+ok('Escritura desde otro origen se rechaza', r3.status() === 403, `${r3.status()}`);
+await anon.dispose();
+
+await page.goto(`${BASE}/admin/ingreso/`, { waitUntil: 'networkidle' });
+await page.fill('#clave', 'clave-incorrecta');
+await page.getByRole('button', { name: 'Entrar' }).click();
+await page.waitForURL(/e=clave/);
+ok('Clave incorrecta muestra el error', await page.getByText('Contraseña incorrecta.').isVisible());
+await page.fill('#clave', ADMIN_PASSWORD);
+await page.getByRole('button', { name: 'Entrar' }).click();
+await page.waitForURL(/\/admin\/$/);
+ok('Ingreso correcto lleva a la lista', await page.getByRole('heading', { name: 'Productos' }).isVisible());
+const changesNow = async () => Number((await page.getByRole('status').filter({ hasText: 'por cobrar' }).first().innerText()).match(/(\d+) cambio/)?.[1]);
+const before = await changesNow();
+
+// Crear
+await page.goto(`${BASE}/admin/producto/`, { waitUntil: 'networkidle' });
+await page.setInputFiles('#pf-foto', { name: 'f.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') });
+await page.getByText('Foto lista.').waitFor();
+await page.fill('#pf-nombre', 'Producto E2E');
+await page.fill('#pf-precio', '99900');
+const form = page.locator('form');
+await form.getByRole('radio', { name: 'Hombre' }).click();
+await form.getByRole('radio', { name: 'Zapatos' }).click();
+await form.getByRole('button', { name: '42', exact: true }).click();
+await form.getByRole('button', { name: 'Negro' }).click();
+ok('Vista previa de la tarjeta', await page.getByRole('complementary').getByText('Producto E2E').isVisible());
+await form.getByRole('button', { name: 'Publicar producto' }).click();
+await page.waitForURL(/\/admin\/$/);
+ok('Producto nuevo aparece en la lista', await page.getByText('Producto E2E').first().isVisible());
+ok('El alta suma un cambio', (await changesNow()) === before + 1, `${before} → ${await changesNow()}`);
+
+// Público: catálogo, foto en R2 y clic a WhatsApp
+await page.goto(`${BASE}/catalogo/hombre/?q=e2e`, { waitUntil: 'networkidle' });
+ok('El producto nuevo aparece en el catálogo público', (await page.locator('ul.grid > li').count()) === 1);
+const photo = await page.locator('ul.grid img').first().getAttribute('src');
+const photoRes = await page.request.get(`${BASE}${photo}`);
+ok('La foto se sirve desde R2', photoRes.status() === 200 && (photoRes.headers()['content-type'] ?? '').startsWith('image/'), `${photo} ${photoRes.status()}`);
+await page.locator('ul.grid a').first().click();
+await page.waitForLoadState('networkidle');
+const [beacon] = await Promise.all([
+  page.waitForRequest((r) => r.url().includes('/api/clics')),
+  page.getByRole('link', { name: /Pedir ahora/ }).first().click(),
+]);
+const e2eSlug = JSON.parse(beacon.postData() ?? '{}').slugs?.[0] ?? '';
+ok('Pedir ahora registra el clic en el servidor', beacon.method() === 'POST' && e2eSlug.startsWith('producto-e2e'), e2eSlug);
+
+// Editar precio, cambiar modalidad y eliminar
+await page.goto(`${BASE}/admin/`, { waitUntil: 'networkidle' });
+const row = page.locator('li', { hasText: 'Producto E2E' }).first();
+await row.getByRole('link', { name: 'Editar' }).click();
+await page.waitForLoadState('networkidle');
+await page.fill('#pf-precio', '109900');
+await page.getByRole('button', { name: 'Guardar cambios' }).click();
+await page.waitForURL(/\/admin\/$/);
+ok('Editar el precio queda guardado', await page.getByText(/\$109\.900/).first().isVisible());
+await page.locator('li', { hasText: 'Producto E2E' }).first().getByRole('button', { name: /Cambiar modalidad/ }).click();
+await page.waitForLoadState('networkidle');
+ok('Un toque cambia la modalidad', await page.locator('li', { hasText: 'Producto E2E' }).first().getByRole('button', { name: /Ahora: Bajo pedido/ }).isVisible());
+await page.locator('li', { hasText: 'Producto E2E' }).first().getByRole('button', { name: 'Eliminar' }).click();
+await page.getByRole('button', { name: 'Sí, eliminar' }).click();
+await page.getByText('Producto E2E').first().waitFor({ state: 'detached' });
+ok('Eliminar quita el producto de la lista', (await page.getByText('Producto E2E').count()) === 0);
+ok('Alta + precio + modalidad + baja = 4 cambios', (await changesNow()) === before + 4, `${before} → ${await changesNow()}`);
+const gone = await page.goto(`${BASE}/producto/${e2eSlug}/`);
+ok('Producto eliminado ya no está en el sitio público', gone?.status() === 404, `${gone?.status()}`);
+
+// Reporte
+await page.goto(`${BASE}/admin/reporte/`, { waitUntil: 'networkidle' });
+ok('Reporte muestra clics y el mensaje para el cliente', (await page.getByText('Clics a WhatsApp').first().isVisible()) && (await page.locator('#texto').inputValue()).includes('Cambios en el catálogo'));
+await page.goto(`${BASE}/admin/`, { waitUntil: 'networkidle' });
+await page.getByRole('button', { name: 'Salir' }).click();
+await page.waitForURL(/\/admin\/ingreso\//);
+await page.goto(`${BASE}/admin/`, { waitUntil: 'networkidle' });
+ok('Salir cierra la sesión', page.url().includes('/admin/ingreso/'), page.url());
 
 // ---------- 6. Enlaces internos y consola ----------
 const visited = new Set();
