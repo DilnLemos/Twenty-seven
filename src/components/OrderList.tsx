@@ -54,16 +54,14 @@ export default function OrderList() {
         id="order-list-btn"
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="relative inline-flex h-11 items-center gap-2 rounded-full bg-graphite-2 px-3 text-sm font-bold text-bone shadow-[inset_0_0_0_1px_var(--color-line)] transition-[box-shadow] duration-200 hover:shadow-[inset_0_0_0_1px_var(--color-lime)]"
+        className="relative grid h-12 w-12 place-items-center rounded-full bg-lime text-ink transition-transform duration-150 ease-out active:scale-95"
         aria-label={`Abrir lista de pedido, ${count} ${count === 1 ? 'producto' : 'productos'}`}
       >
-        <Icon name="bag" size={20} />
-        <span className="hidden sm:inline">Lista</span>
+        <Icon name="bag" size={22} />
         <span
           ref={badge}
-          className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs font-black ${
-            count ? 'bg-lime text-ink' : 'bg-line text-mute'
-          }`}
+          aria-hidden="true"
+          className={`absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full border border-lime bg-ink px-1 text-[11px] font-extrabold text-bone ${count ? '' : 'hidden'}`}
         >
           {count}
         </span>

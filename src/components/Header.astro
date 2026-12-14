@@ -2,82 +2,171 @@
 import Logo from './Logo.astro';
 import Icon from './Icon';
 import OrderList from './OrderList';
+import { site } from '../config/site';
+import { generalMessage, waLink } from '../lib/whatsapp';
 
-const nav = [
-  { href: '/catalogo/', label: 'Catálogo' },
+/** Secciones del catálogo: color de la muestra en el desplegable (Figma). */
+const sections = [
+  { id: 'hombre', label: 'Hombre', hint: 'Tenis y calzado para hombre', swatch: 'bg-ink ring-2 ring-inset ring-lime', mobile: 'border border-line bg-graphite text-bone' },
+  { id: 'mujer', label: 'Mujer', hint: 'Tenis y calzado para mujer', swatch: 'bg-white', mobile: 'bg-white text-ink' },
+  { id: 'ninos', label: 'Niños', hint: 'Tenis y calzado para niños', swatch: 'bg-lime', mobile: 'bg-lime text-ink' },
+];
+const links = [
   { href: '/encargos/', label: 'Encargos' },
-  { href: '/gift-cards/', label: 'Gift Cards' },
   { href: '/como-comprar/', label: 'Cómo comprar' },
   { href: '/contacto/', label: 'Contacto' },
 ];
 const path = Astro.url.pathname;
 const isActive = (href: string) => path.startsWith(href);
+const inCatalog = path.startsWith('/catalogo/') || path.startsWith('/producto/');
+const linkBase = 'inline-flex h-11 items-center text-sm font-bold transition-colors duration-200';
 ---
-<header class="sticky top-0 z-40 border-b border-line/70 bg-ink/85 backdrop-blur-md">
-  <div class="mx-auto flex h-[var(--header-h)] max-w-7xl items-center gap-3 px-4 md:px-6">
-    <a href="/" class="mr-auto -ml-1 rounded-lg p-1" title="Ir al inicio">
-      <Logo height={38} />
+<header class="sticky top-0 z-40 bg-ink/90 backdrop-blur-md">
+  <div class="mx-auto grid h-[var(--header-h)] max-w-[1440px] grid-cols-[1fr_auto] items-center gap-3 px-4 md:px-8 lg:h-[var(--header-h)] lg:grid-cols-[1fr_auto_1fr] xl:px-[120px]">
+    <a href="/" class="-ml-1 w-fit rounded-lg p-1" title="Ir al inicio">
+      <Logo height={42} />
     </a>
+
     <nav aria-label="Principal" class="hidden lg:block">
-      <ul class="flex items-center gap-1">
-        {nav.map((n) => (
+      <ul class="flex items-center gap-7">
+        <li>
+          <a href="/" class:list={[linkBase, path === '/' ? 'text-lime' : 'text-[#e5e5e5] hover:text-lime']} aria-current={path === '/' ? 'page' : undefined}>Inicio</a>
+        </li>
+        <li class="relative" data-dd>
+          <button
+            type="button"
+            class:list={[linkBase, 'gap-1.5', inCatalog ? 'text-lime' : 'text-[#e5e5e5] hover:text-lime']}
+            aria-expanded="false"
+            aria-controls="menu-catalogo"
+            data-dd-btn
+          >
+            Catálogo <Icon name="chevron" size={14} className="transition-transform duration-200 [[aria-expanded=true]_&]:rotate-180" />
+          </button>
+          <div id="menu-catalogo" class="dd-panel absolute left-1/2 top-full z-50 w-[320px] -translate-x-1/2 pt-2" data-dd-panel hidden>
+            <div class="rounded-[24px] border border-line bg-graphite p-3 shadow-[0_24px_60px_rgb(0_0_0/0.6)]">
+              <ul>
+                {sections.map((s) => (
+                  <li>
+                    <a href={`/catalogo/${s.id}/`} class="flex items-center gap-4 rounded-2xl p-3 transition-colors duration-150 hover:bg-graphite-2 focus-visible:bg-graphite-2">
+                      <span class:list={['h-11 w-11 shrink-0 rounded-xl', s.swatch]} aria-hidden="true"></span>
+                      <span>
+                        <strong class="block text-[15px] font-extrabold">{s.label}</strong>
+                        <span class="text-xs text-mute">{s.hint}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <a href="/catalogo/" class="mt-2 flex items-center justify-between border-t border-line px-3 pb-1 pt-4 text-sm font-extrabold text-lime">
+                Ver todo el catálogo <Icon name="arrow" size={16} className="-rotate-45" />
+              </a>
+            </div>
+          </div>
+        </li>
+        {links.map((n) => (
           <li>
-            <a
-              href={n.href}
-              class:list={[
-                'glitch inline-flex h-11 items-center rounded-full px-4 text-sm font-bold uppercase tracking-wide transition-colors duration-200',
-                isActive(n.href) ? 'bg-lime text-ink' : 'text-bone hover:text-lime',
-              ]}
-              aria-current={isActive(n.href) ? 'page' : undefined}
-            >
+            <a href={n.href} class:list={[linkBase, isActive(n.href) ? 'text-lime' : 'text-[#e5e5e5] hover:text-lime']} aria-current={isActive(n.href) ? 'page' : undefined}>
               {n.label}
             </a>
           </li>
         ))}
       </ul>
     </nav>
-    <OrderList client:load />
-    <button
-      type="button"
-      class="tap grid place-items-center rounded-full bg-graphite-2 lg:hidden"
-      aria-label="Abrir menú"
-      aria-controls="menu-movil"
-      data-menu-open
-    >
-      <Icon name="menu" size={22} />
-    </button>
+
+    <div class="flex items-center justify-end gap-2.5">
+      <OrderList client:load />
+      <button
+        type="button"
+        class="grid h-12 w-12 place-items-center rounded-full border border-[#333] text-bone transition-colors duration-200 hover:border-lime lg:hidden"
+        aria-label="Abrir menú"
+        aria-controls="menu-movil"
+        data-menu-open
+      >
+        <Icon name="menu" size={20} />
+      </button>
+    </div>
   </div>
 
-  <dialog id="menu-movil" class="sheet sheet--right" aria-label="Menú">
-    <div class="flex h-full flex-col p-5">
-      <div class="flex items-center justify-between">
-        <Logo height={34} />
-        <button type="button" class="tap grid place-items-center rounded-full bg-graphite-2" aria-label="Cerrar menú" data-menu-close>
-          <Icon name="x" />
+  <dialog id="menu-movil" class="sheet sheet--full" aria-label="Menú">
+    <div class="flex h-full flex-col px-5 pb-6 pt-3">
+      <div class="flex h-[66px] items-center justify-between">
+        <Logo height={42} />
+        <button type="button" class="grid h-11 w-11 place-items-center rounded-full bg-graphite-2" aria-label="Cerrar menú" data-menu-close>
+          <Icon name="x" size={20} />
         </button>
       </div>
-      <nav aria-label="Menú móvil" class="mt-8">
-        <ul class="space-y-1">
-          <li><a href="/" class="font-display block py-2 text-5xl" aria-current={path === '/' ? 'page' : undefined}>Inicio</a></li>
-          {nav.map((n) => (
-            <li>
-              <a
-                href={n.href}
-                class:list={['font-display block py-2 text-5xl', isActive(n.href) && 'text-lime']}
-                aria-current={isActive(n.href) ? 'page' : undefined}
-              >
-                {n.label}
+      <nav aria-label="Menú móvil" class="mt-4 overflow-y-auto">
+        <ul class="text-[26px] font-extrabold uppercase">
+          <li class="border-b border-line">
+            <a href="/" class:list={['flex items-center justify-between py-4', path === '/' && 'text-lime']} aria-current={path === '/' ? 'page' : undefined}>
+              Inicio <Icon name="arrow" size={18} className={path === '/' ? 'text-lime' : 'text-mute'} />
+            </a>
+          </li>
+          <li class="border-b border-line">
+            <button type="button" class:list={['flex w-full items-center justify-between py-4 uppercase', inCatalog && 'text-lime']} aria-expanded="false" aria-controls="catalogo-movil" data-acc-btn>
+              Catálogo <Icon name="chevron" size={18} className="text-mute transition-transform duration-200 [[aria-expanded=true]_&]:rotate-180" />
+            </button>
+            <ul id="catalogo-movil" class="flex flex-col gap-2.5 pb-4 text-[15px] normal-case" hidden>
+              {sections.map((s) => (
+                <li>
+                  <a href={`/catalogo/${s.id}/`} class:list={['flex h-12 items-center justify-between rounded-2xl px-4 font-extrabold', s.mobile]}>
+                    {s.label} <Icon name="arrow" size={16} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+          {links.map((n) => (
+            <li class="border-b border-line">
+              <a href={n.href} class:list={['flex items-center justify-between py-4', isActive(n.href) && 'text-lime']} aria-current={isActive(n.href) ? 'page' : undefined}>
+                {n.label} <Icon name="arrow" size={18} className={isActive(n.href) ? 'text-lime' : 'text-mute'} />
               </a>
             </li>
           ))}
         </ul>
       </nav>
-      <div class="mt-auto space-y-2 text-sm text-mute">
-        <a href="/acerca-del-prototipo/" class="block underline">Acerca del prototipo</a>
+      <div class="mt-auto pt-6">
+        <a href={waLink(generalMessage())} target="_blank" rel="noopener" class="btn btn-lime w-full text-[13px] uppercase tracking-wide">
+          <Icon name="chat" size={18} /> Escríbenos por WhatsApp
+        </a>
+        <div class="mt-5 flex items-center justify-between text-sm text-mute">
+          <span class="inline-flex items-center gap-2"><Icon name="pin" size={16} /> {site.address.street} · {site.address.city}</span>
+          <span class="flex gap-2">
+            <a href={site.social.instagram.url} target="_blank" rel="noopener" class="grid h-10 w-10 place-items-center rounded-full bg-graphite-2 text-bone" aria-label="Instagram"><Icon name="camera" size={18} /></a>
+            <a href={site.social.tiktok.url} target="_blank" rel="noopener" class="grid h-10 w-10 place-items-center rounded-full bg-graphite-2 text-bone" aria-label="TikTok"><Icon name="music" size={18} /></a>
+          </span>
+        </div>
       </div>
     </div>
   </dialog>
 </header>
+
+<style>
+  /* Desplegable: aparece desde su borde superior, rápido y sin rebote. */
+  .dd-panel {
+    transform-origin: top center;
+    transition:
+      opacity 160ms ease-out,
+      transform 200ms var(--ease-out),
+      display 200ms allow-discrete;
+  }
+  .dd-panel[hidden] {
+    display: none;
+    opacity: 0;
+    transform: translateX(-50%) scale(0.97);
+  }
+  @starting-style {
+    .dd-panel:not([hidden]) {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.97);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dd-panel {
+      transition: opacity 120ms linear;
+    }
+  }
+</style>
 
 <script>
   const menu = document.getElementById('menu-movil') as HTMLDialogElement | null;
@@ -85,5 +174,36 @@ const isActive = (href: string) => path.startsWith(href);
   document.querySelector('[data-menu-close]')?.addEventListener('click', () => menu?.close());
   menu?.addEventListener('click', (e) => {
     if (e.target === menu) menu.close();
+  });
+
+  // Acordeón del Catálogo en el menú móvil
+  const acc = document.querySelector<HTMLButtonElement>('[data-acc-btn]');
+  const accList = document.getElementById('catalogo-movil');
+  acc?.addEventListener('click', () => {
+    const open = acc.getAttribute('aria-expanded') === 'true';
+    acc.setAttribute('aria-expanded', String(!open));
+    if (accList) accList.hidden = open;
+  });
+
+  // Desplegable del Catálogo (escritorio): clic, Escape y clic fuera
+  const dd = document.querySelector<HTMLElement>('[data-dd]');
+  const ddBtn = dd?.querySelector<HTMLButtonElement>('[data-dd-btn]');
+  const ddPanel = dd?.querySelector<HTMLElement>('[data-dd-panel]');
+  const setDd = (open: boolean) => {
+    ddBtn?.setAttribute('aria-expanded', String(open));
+    if (ddPanel) ddPanel.hidden = !open;
+  };
+  ddBtn?.addEventListener('click', () => setDd(ddBtn.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('click', (e) => {
+    if (dd && !dd.contains(e.target as Node)) setDd(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && ddBtn?.getAttribute('aria-expanded') === 'true') {
+      setDd(false);
+      ddBtn.focus();
+    }
+  });
+  dd?.addEventListener('focusout', (e) => {
+    if (!dd.contains((e as FocusEvent).relatedTarget as Node | null)) setDd(false);
   });
 </script>

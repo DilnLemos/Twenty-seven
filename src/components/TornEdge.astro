@@ -7,7 +7,7 @@ interface Props {
   seed?: number;
   class?: string;
 }
-const { color = '#f2f2ec', flip = false, seed = 7, class: cls = '' } = Astro.props;
+const { color = '#ecece6', flip = false, seed = 7, class: cls = '' } = Astro.props;
 const d = tornPath({ width: 1440, height: 60, y: 22, amp: 12, step: 22, seed });
 ---
 <svg

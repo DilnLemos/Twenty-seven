@@ -281,7 +281,15 @@ await page.waitForURL(/\/admin\/$/);
 ok('Editar el precio queda guardado', await page.getByText(/\$109\.900/).first().isVisible());
 await page.locator('li', { hasText: 'Producto E2E' }).first().getByRole('button', { name: /Cambiar modalidad/ }).click();
 await page.waitForLoadState('networkidle');
-ok('Un toque cambia la modalidad', await page.locator('li', { hasText: 'Producto E2E' }).first().getByRole('button', { name: /Ahora: Bajo pedido/ }).isVisible());
+ok(
+  'Un toque cambia la modalidad',
+  await page
+    .locator('li', { hasText: 'Producto E2E' })
+    .first()
+    .getByRole('button', { name: /Ahora: Bajo pedido/ })
+    .waitFor({ state: 'visible', timeout: 5000 })
+    .then(() => true, () => false),
+);
 await page.locator('li', { hasText: 'Producto E2E' }).first().getByRole('button', { name: 'Eliminar' }).click();
 await page.getByRole('button', { name: 'Sí, eliminar' }).click();
 await page.getByText('Producto E2E').first().waitFor({ state: 'detached' });
