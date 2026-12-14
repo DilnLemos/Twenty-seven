@@ -119,7 +119,7 @@ await drawer.locator('#ol-name').fill('Juan Prueba');
 await drawer.locator('#ol-city').fill('Tuluá');
 const waHref = await drawer.getByRole('link', { name: /Enviar pedido por WhatsApp/ }).getAttribute('href');
 const msg = decodeWa(waHref);
-ok('Mensaje único de WhatsApp al número configurado', waHref.startsWith('https://wa.me/573000000000?text='));
+ok('Mensaje único de WhatsApp al número configurado', waHref.startsWith('https://wa.me/573113799559?text='));
 ok(
   'Mensaje bien codificado (tildes, emojis, saltos de línea, total)',
   msg.includes('Tenis Urbano Blanco') && msg.includes('Gorra 27 negra') && msg.includes('👋') && msg.includes('\n') && msg.includes('$249.800') && msg.includes('Ciudad: Tuluá') && msg.includes('Talla: 42 · Color: Blanco') && msg.includes('Talla: Ajustable'),

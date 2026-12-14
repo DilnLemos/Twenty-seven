@@ -38,3 +38,6 @@ test-results/
 
 # secretos locales de Cloudflare
 .dev.vars
+
+# generado por `npm run db:local` (datos de prueba con fecha de hoy)
+seed/

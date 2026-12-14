@@ -1,0 +1,25 @@
+---
+/** Ubicación real de la tienda: Google Maps embebido (sin API key) + enlace "Cómo llegar". */
+import Icon from './Icon';
+import { site } from '../config/site';
+interface Props { class?: string }
+const { class: cls = '' } = Astro.props;
+const q = encodeURIComponent(site.address.mapsQuery);
+const embed = `https://www.google.com/maps?q=${q}&z=17&hl=es&output=embed`;
+const directions = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
+---
+<figure class:list={['relative overflow-hidden rounded-3xl bg-graphite', cls]}>
+  <iframe
+    src={embed}
+    title={`Mapa de Google: ${site.name}, ${site.address.street}, ${site.address.city}, ${site.address.region}`}
+    class="block h-full w-full border-0"
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"
+    allowfullscreen
+  ></iframe>
+  <figcaption class="absolute right-3 top-3">
+    <a href={directions} target="_blank" rel="noopener" class="btn btn-lime">
+      <Icon name="pin" /> Cómo llegar
+    </a>
+  </figcaption>
+</figure>

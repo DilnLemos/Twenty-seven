@@ -14,7 +14,7 @@ _Última actualización: 26 de noviembre de 2026._
 - [x] Placeholders SVG propios: 14 siluetas × 3 variantes (estudio, póster y detalle con llamadas "Calidad · Comodidad · Diseño exclusivo") × colores.
 
 **Páginas y flujos**
-- [x] **Inicio:** hero con texto cinético y punch-in, neón con flicker y glow, stickers, salpicadura con máscara, parallax, marquee en dos direcciones, tres piezas (Vitrina / Encargos / Regalos), destacados con scroll-snap horizontal, 3 reels simulados, contadores, bloque de confianza con mapa ilustrado, testimonios y CTA final.
+- [x] **Inicio:** hero con texto cinético y punch-in, neón con flicker y glow, stickers, salpicadura con máscara, parallax, marquee en dos direcciones, tres piezas (Vitrina / Encargos / Regalos), destacados con scroll-snap horizontal, 3 reels simulados, contadores, bloque de confianza con mapa de Google Maps, testimonios y CTA final.
 - [x] **Catálogo:** filtros por categoría, marca, talla, modalidad, precio (rangos y mín./máx.) y texto. Orden por novedades o precio. Chips quitables, contador, "Limpiar filtros", estado vacío con humor que enlaza al encargo, bottom sheet en móvil, filtros en la URL y animación de entrada y reordenamiento (GSAP Flip).
 - [x] **Ficha:** galería de 3 vistas, precio o "Desde" o "A consultar", colores, tallas (agotadas tachadas), etiqueta de modalidad, botón según modalidad, agregar a la lista con animación "vuela a la lista", compartir, copiar enlace, relacionados y barra fija en móvil.
 - [x] **Lista de pedido:** panel lateral con cantidades, total estimado, nombre, ciudad y entrega. Genera un solo mensaje de WhatsApp.

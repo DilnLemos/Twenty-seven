@@ -30,7 +30,7 @@ import Marquee from './Marquee.astro';
         <h2 class="font-display text-2xl text-lime">Visítanos</h2>
         <address class="mt-4 not-italic text-sm leading-relaxed">
           {site.address.street}<br />
-          {site.address.area}, {site.address.city}, {site.address.region}
+          {site.address.city}, {site.address.region}
         </address>
         <ul class="mt-3 space-y-0.5 text-sm text-mute">
           {site.hours.map((h) => <li>{h.days}: {h.time}</li>)}

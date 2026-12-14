@@ -5,7 +5,7 @@ import Marquee from '../components/Marquee.astro';
 import TornEdge from '../components/TornEdge.astro';
 import Splash from '../components/Splash.astro';
 import ReelPhone from '../components/ReelPhone.astro';
-import IllustratedMap from '../components/IllustratedMap.astro';
+import StoreMap from '../components/StoreMap.astro';
 import ProductCard from '../components/ProductCard';
 import Icon from '../components/Icon';
 import { getProducts } from '../lib/db';
@@ -248,12 +248,12 @@ const pieces = [
       Pide con <span class="text-lime" data-punch>confianza</span>
     </h2>
     <div class="mt-10 grid gap-6 lg:grid-cols-[1.1fr_1fr]">
-      <IllustratedMap class="aspect-[10/7]" />
+      <StoreMap class="aspect-[10/7]" />
       <div class="grid gap-4 sm:grid-cols-2" data-stagger>
         <div class="rounded-3xl bg-graphite p-6">
           <Icon name="pin" size={28} className="text-lime" />
           <h3 class="mt-3 text-lg font-bold">Tienda física</h3>
-          <p class="mt-1 text-sm text-mute">{site.address.street}<br />{site.address.area}, {site.address.city}</p>
+          <p class="mt-1 text-sm text-mute">{site.address.street}<br />{site.address.city}, {site.address.region}</p>
         </div>
         <div class="rounded-3xl bg-graphite p-6">
           <Icon name="clock" size={28} className="text-lime" />
@@ -275,7 +275,7 @@ const pieces = [
         </a>
       </div>
     </div>
-    <p class="mt-3 text-xs text-mute">{site.address.note}. {site.hoursNote}.</p>
+    <p class="mt-3 text-xs text-mute">{site.hoursNote}.</p>
   </section>
 
   <!-- TESTIMONIOS -->
