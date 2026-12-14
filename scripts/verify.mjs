@@ -198,6 +198,10 @@ const homeDesc = await page.locator('meta[name="description"]').getAttribute('co
 ok('Inicio: meta descripción (≤ 155)', homeDesc.startsWith('Tenis originales y AAA') && homeDesc.length <= 155, `${homeDesc.length}`);
 const h1s = await page.locator('h1').allTextContents();
 ok('Inicio: un solo H1 con la palabra clave', h1s.length === 1 && h1s[0].includes('tenis y calzado urbano en Roldanillo'), h1s.join(' | '));
+ok('Portada: tres diapositivas con la foto de cada sección y su alt', (await page.locator('[data-slide]').count()) === 3 && (await page.locator('[data-slide] img[alt$="para mujer – TwentySeven Roldanillo"]').count()) === 1 && (await page.locator('[data-slide] img[alt$="para niños – TwentySeven Roldanillo"]').count()) === 1);
+await page.locator('[data-dot="1"]').click();
+ok('Portada: el punto cambia a la diapositiva de Mujer', await page.locator('[data-slide].is-active').getAttribute('aria-label').then((l) => l === '2 de 3'));
+ok('Portada: el botón de Mujer lleva al catálogo de mujer', (await page.locator('[data-slide].is-active a[href="/catalogo/mujer/"]').count()) === 1);
 ok('Prototipo: noindex en las páginas', (await page.locator('meta[name="robots"]').getAttribute('content'))?.includes('noindex'));
 const robots = await (await page.request.get(`${BASE}/robots.txt`)).text();
 ok('robots.txt bloquea todo mientras sea prototipo', /Disallow: \/\s/.test(robots));
@@ -279,6 +283,8 @@ await page.fill('#pf-precio', '109900');
 await page.getByRole('button', { name: 'Guardar cambios' }).click();
 await page.waitForURL(/\/admin\/$/);
 ok('Editar el precio queda guardado', await page.getByText(/\$109\.900/).first().isVisible());
+// Esperar a que React active la lista: un clic antes de eso no hace nada.
+await page.waitForFunction(() => ![...document.querySelectorAll('astro-island')].some((i) => i.hasAttribute('ssr')));
 await page.locator('li', { hasText: 'Producto E2E' }).first().getByRole('button', { name: /Cambiar modalidad/ }).click();
 await page.waitForLoadState('networkidle');
 ok(

@@ -1,0 +1,512 @@
+---
+/**
+ * Portada del Inicio: tres diapositivas (Hombre, Mujer, Niños) según el Figma.
+ * Cambia sola cada 6 s y también a mano (puntos, flechas, teclado y deslizar).
+ * La composición de escritorio se escala con --u (1 u = 1 px del Figma a 1440 de ancho).
+ */
+import Icon from './Icon';
+
+type Theme = 'dark' | 'light' | 'yellow';
+
+interface Glow {
+  src: string;
+  l: number;
+  t: number;
+  w: number;
+  h: number;
+}
+
+interface Slide {
+  id: 'hombre' | 'mujer' | 'ninos';
+  theme: Theme;
+  word: string;
+  title: string;
+  text: string;
+  cta: string;
+  photo: { src: string; alt: string; w: number; h: number };
+  notes: [string[], string];
+  glows: Glow[];
+  mobileGlow: string;
+  decor: boolean;
+}
+
+const slides: Slide[] = [
+  {
+    id: 'hombre',
+    theme: 'dark',
+    word: 'Hombre',
+    title: 'Tenis y calzado urbano para hombre',
+    text: 'Originales y AAA, con precio y talla a la vista. Pídelos por WhatsApp y te los enviamos a toda Colombia.',
+    cta: 'Ver tenis para hombre',
+    photo: { src: '/portada/tenis-urbano-blanco-negro-hombre.webp', alt: 'Tenis urbano blanco y negro para hombre – TwentySeven Roldanillo', w: 1600, h: 721 },
+    notes: [['Versatilidad y', 'Comodidad'], 'Estilo urbano'],
+    glows: [
+      { src: 'brillo-h1', l: 980, t: -460, w: 920, h: 920 },
+      { src: 'brillo-h2', l: -560, t: 420, w: 1120, h: 1120 },
+      { src: 'brillo-h3', l: 240, t: -50, w: 960, h: 960 },
+    ],
+    mobileGlow: 'brillo-movil',
+    decor: false,
+  },
+  {
+    id: 'mujer',
+    theme: 'light',
+    word: 'Mujer',
+    title: 'Tenis y calzado urbano para mujer',
+    text: 'Originales y AAA para tu día a día, con precio y talla a la vista. Pídelos por WhatsApp y te los enviamos a toda Colombia.',
+    cta: 'Ver tenis para mujer',
+    photo: { src: '/portada/tenis-urbano-rosa-mujer.webp', alt: 'Tenis urbano rosa y beige para mujer – TwentySeven Roldanillo', w: 1512, h: 630 },
+    notes: [['Moda', 'contemporánea'], 'Exclusividad'],
+    glows: [
+      { src: 'brillo-m1', l: 1020, t: 464, w: 840, h: 840 },
+      { src: 'brillo-m2', l: 320, t: 50, w: 800, h: 800 },
+    ],
+    mobileGlow: 'brillo-m2',
+    decor: true,
+  },
+  {
+    id: 'ninos',
+    theme: 'yellow',
+    word: 'Niños',
+    title: 'Tenis para niños que no paran',
+    text: 'Calzado para los más pequeños de la casa, con precio y talla a la vista. Pídelo por WhatsApp y te lo enviamos.',
+    cta: 'Ver tenis para niños',
+    photo: { src: '/portada/tenis-urbano-plata-ninos.webp', alt: 'Tenis urbano plateado y blanco para niños – TwentySeven Roldanillo', w: 1527, h: 704 },
+    notes: [['Práctica &', 'Cómoda'], 'Calidad'],
+    glows: [
+      { src: 'brillo-n1', l: -400, t: 484, w: 800, h: 800 },
+      { src: 'brillo-n2', l: 960, t: -480, w: 960, h: 960 },
+      { src: 'brillo-n3', l: 300, t: -56, w: 840, h: 906 },
+    ],
+    mobileGlow: 'brillo-n3',
+    decor: true,
+  },
+];
+
+/** Colores de cada diapositiva (Figma). */
+const themes = {
+  dark: {
+    bg: 'bg-[linear-gradient(to_bottom,#0b0b0b,#141405)] lg:bg-none lg:bg-ink',
+    word: 'text-lime',
+    title: 'text-white',
+    text: 'text-[#c9c9c9]',
+    primary: 'bg-lime text-ink',
+    secondary: 'border border-[#3a3a3a] text-white lg:border-[1.5px] lg:border-white',
+    vertical: 'text-white/[0.07]',
+    note: 'text-white',
+    arrow: 'clara',
+  },
+  light: {
+    bg: 'bg-[linear-gradient(to_bottom,#ffffff,#f2f2ef)]',
+    word: 'text-ink',
+    title: 'text-ink',
+    text: 'text-[#444]',
+    primary: 'bg-ink text-lime',
+    secondary: 'border-[1.5px] border-ink text-ink',
+    vertical: 'text-ink/[0.06]',
+    note: 'text-ink',
+    arrow: 'oscura',
+  },
+  yellow: {
+    bg: 'bg-[linear-gradient(to_bottom,#f7fc56,#eef33c_55%,#dde52a)]',
+    word: 'text-ink',
+    title: 'text-ink',
+    text: 'text-[#2a2a2a]',
+    primary: 'bg-ink text-lime',
+    secondary: 'border-[1.5px] border-ink text-ink',
+    vertical: 'text-ink/[0.06]',
+    note: 'text-ink',
+    arrow: 'oscura',
+  },
+} as const;
+
+/** Convierte píxeles del Figma (1440) en una medida que escala con el ancho. */
+const u = (n: number) => `calc(${n} * var(--u))`;
+---
+<section
+  class="portada relative overflow-hidden bg-ink"
+  style="--u: calc(min(100vw, 1440px) / 1440)"
+  aria-roledescription="carrusel"
+  aria-label="Calzado por sección"
+  data-portada
+  data-theme="dark"
+>
+  <div class="grid grid-cols-[minmax(0,1fr)]" data-slides aria-live="off">
+    {slides.map((s, i) => {
+      const t = themes[s.theme];
+      return (
+        <article
+          class:list={['slide relative [grid-area:1/1]', i === 0 && 'is-active']}
+          role="group"
+          aria-roledescription="diapositiva"
+          aria-label={`${i + 1} de ${slides.length}`}
+          data-slide
+        >
+          <div class:list={['absolute inset-0', t.bg]} aria-hidden="true"></div>
+
+          <div class="relative mx-auto w-full max-w-[1440px]">
+            {/* Brillos de fondo (escritorio) */}
+            {s.glows.map((g) => (
+              <img
+                src={`/portada/${g.src}.svg`}
+                alt=""
+                aria-hidden="true"
+                class="pointer-events-none absolute hidden max-w-none lg:block"
+                style={`left:${u(g.l)};top:${u(g.t)};width:${u(g.w)};height:${u(g.h)}`}
+                width={g.w}
+                height={g.h}
+              />
+            ))}
+            {/* Brillo de fondo (móvil) */}
+            <img
+              src={`/portada/${s.mobileGlow}.svg`}
+              alt=""
+              aria-hidden="true"
+              class="pointer-events-none absolute left-1/2 top-10 h-[520px] w-[520px] max-w-none -translate-x-1/2 lg:hidden"
+              width="520"
+              height="520"
+            />
+
+            {/* Palabra vertical */}
+            <div
+              class="pointer-events-none absolute hidden items-center justify-center lg:flex"
+              style={`left:${u(-10)};top:${u(60)};width:${u(183)};height:${u(884)}`}
+              aria-hidden="true"
+            >
+              <p class:list={['-rotate-90 whitespace-nowrap font-black leading-none', t.vertical]} style={`font-size:${u(150)}`}>TWENTY27</p>
+            </div>
+
+            {/* Adornos de las diapositivas claras */}
+            {s.decor && (
+              <>
+                <img
+                  src="/portada/codigo-barras.svg"
+                  alt=""
+                  aria-hidden="true"
+                  class="pointer-events-none absolute hidden max-w-none opacity-85 lg:block"
+                  style={`left:${u(1280)};top:${u(32)};width:${u(120)};height:${u(30)}`}
+                  width="120"
+                  height="30"
+                />
+                <p
+                  class="pointer-events-none absolute hidden whitespace-pre font-bold leading-none tracking-[0.15em] text-ink/60 lg:block"
+                  style={`left:${u(1372)};top:${u(110)};font-size:${u(13)}`}
+                  aria-hidden="true"
+                >ooo{'\n'}ooo{'\n'}ooo{'\n'}ooo{'\n'}ooo</p>
+              </>
+            )}
+
+            {/* Anotaciones con flecha */}
+            <div class:list={['absolute hidden flex-col gap-1.5 font-bold lg:flex', t.note]} style={`left:${u(150)};top:${u(470)};font-size:max(12px, ${u(15)})`} aria-hidden="true">
+              <p class="leading-tight">{s.notes[0].map((line) => <span class="block">{line}</span>)}</p>
+              <img src={`/portada/flecha-izq-${t.arrow}.svg`} alt="" class="max-w-none" style={`width:${u(86)};height:${u(52)}`} width="86" height="52" />
+            </div>
+            <div class:list={['absolute hidden flex-col items-end gap-1.5 font-bold lg:flex', t.note]} style={`left:${u(1150)};top:${u(330)};font-size:max(12px, ${u(15)})`} aria-hidden="true">
+              <p class="whitespace-nowrap">{s.notes[1]}</p>
+              <img src={`/portada/flecha-der-${t.arrow}.svg`} alt="" class="max-w-none" style={`width:${u(70)};height:${u(56)}`} width="70" height="56" />
+            </div>
+
+            {/* Contenido */}
+            <div class="relative flex flex-col items-center px-5 pb-24 pt-6 lg:px-[calc(72*var(--u))] lg:pb-[calc(165*var(--u))] lg:pt-[calc(60*var(--u))]">
+              <p
+                class:list={[
+                  'select-none whitespace-nowrap text-center font-black uppercase leading-[0.84] tracking-[-0.04em] text-[clamp(3.25rem,19vw,4.6rem)] lg:font-bold lg:tracking-[-0.03em] lg:text-[calc(240*var(--u))]',
+                  t.word,
+                ]}
+                aria-hidden="true"
+              >
+                {s.word}
+              </p>
+              <img
+                class="slide-photo relative z-10 -mt-3 w-[104vw] max-w-none drop-shadow-[0_24px_28px_rgb(0_0_0/0.22)] lg:-mt-[calc(70*var(--u))] lg:w-[calc(860*var(--u))]"
+                src={s.photo.src}
+                alt={s.photo.alt}
+                width={s.photo.w}
+                height={s.photo.h}
+                decoding="async"
+                fetchpriority={i === 0 ? 'high' : 'low'}
+              />
+              <div class="relative z-10 mt-4 flex w-full flex-col items-center text-center lg:mt-[calc(28*var(--u))]">
+                <h2 class:list={['text-[1.875rem] font-bold leading-[1.08] tracking-[-0.015em] lg:text-[calc(36*var(--u))] lg:font-extrabold lg:leading-[1.12] lg:tracking-[-0.02em]', t.title]}>{s.title}</h2>
+                <p class:list={['mt-3 max-w-[620px] text-base leading-[1.55] lg:text-[max(15px,calc(17*var(--u)))] lg:leading-[1.6]', t.text]}>{s.text}</p>
+                <div class="mt-6 flex w-full flex-col gap-2.5 lg:mt-5 lg:w-auto lg:flex-row lg:gap-3">
+                  <a
+                    href={`/catalogo/${s.id}/`}
+                    class:list={['btn gap-2.5 max-lg:min-h-[52px] max-lg:text-[13px] max-lg:uppercase max-lg:tracking-[0.04em]', t.primary]}
+                  >
+                    {s.cta}
+                    <Icon name="arrow" size={16} className="-rotate-45 lg:hidden" />
+                  </a>
+                  <a href="/encargos/" class:list={['btn max-lg:min-h-[52px] max-lg:text-[13px] max-lg:uppercase max-lg:tracking-[0.04em]', t.secondary]}>Hacer un encargo</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {i === 0 && (
+            <>
+              <img src="/portada/rasgado.svg" alt="" aria-hidden="true" class="pointer-events-none absolute bottom-0 hidden max-w-none lg:block" style={`left:${u(-25)};width:${u(1465)};height:${u(148)}`} width="1465" height="148" />
+              <img src="/portada/rasgado-movil.svg" alt="" aria-hidden="true" class="pointer-events-none absolute bottom-0 left-0 h-auto w-full lg:hidden" width="390" height="38" />
+            </>
+          )}
+        </article>
+      );
+    })}
+  </div>
+
+  {/* Controles */}
+  <button type="button" class="ctl ctl-arrow left-6" aria-label="Diapositiva anterior" data-prev>
+    <Icon name="arrow" size={20} className="rotate-180" />
+  </button>
+  <button type="button" class="ctl ctl-arrow right-6" aria-label="Diapositiva siguiente" data-next>
+    <Icon name="arrow" size={20} />
+  </button>
+  <div class="absolute inset-x-0 bottom-8 z-20 flex items-center justify-center gap-1 lg:bottom-[calc(108*var(--u))]">
+    {slides.map((s, i) => (
+      <button type="button" class="dot" aria-label={`Ver ${s.word}`} aria-current={i === 0 ? 'true' : undefined} data-dot={i}>
+        <span></span>
+      </button>
+    ))}
+    <button type="button" class="pause" aria-label="Pausar cambio automático" aria-pressed="false" data-pause>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" class="pause-on"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+      <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true" class="pause-off"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 8 5.5Z"></path></svg>
+    </button>
+  </div>
+</section>
+
+<style>
+  .portada {
+    --dot-on: var(--color-lime);
+    --dot-off: #3a3a3a;
+    --ctl-fg: #fff;
+    --ctl-line: #333;
+  }
+  .portada[data-theme='light'],
+  .portada[data-theme='yellow'] {
+    --dot-on: var(--color-ink);
+    --dot-off: rgb(11 11 11 / 0.25);
+    --ctl-fg: var(--color-ink);
+    --ctl-line: rgb(11 11 11 / 0.3);
+  }
+
+  /* Cambio de diapositiva: fundido corto; el tenis entra desde el lado hacia el que se avanza. */
+  .slide {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 400ms ease,
+      visibility 0s linear 400ms;
+  }
+  .slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .slide.is-active .slide-photo {
+    animation: foto-entra 520ms var(--ease-out) both;
+  }
+  .portada[data-dir='prev'] .slide.is-active .slide-photo {
+    animation-name: foto-entra-inv;
+  }
+  .portada[data-instant] .slide.is-active .slide-photo {
+    animation: none;
+  }
+  @keyframes foto-entra {
+    from {
+      opacity: 0;
+      transform: translateX(56px);
+    }
+  }
+  @keyframes foto-entra-inv {
+    from {
+      opacity: 0;
+      transform: translateX(-56px);
+    }
+  }
+
+  /* Puntos de paginación (Figma móvil): barra amarilla larga la activa */
+  .dot {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    padding: 0 5px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dot span {
+    display: block;
+    height: 4px;
+    width: 14px;
+    border-radius: 2px;
+    background: var(--dot-off);
+    transition:
+      width 260ms var(--ease-out),
+      background-color 200ms ease;
+  }
+  .dot[aria-current='true'] span {
+    width: 32px;
+    background: var(--dot-on);
+  }
+
+  .pause {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    width: 44px;
+    margin-left: 4px;
+    color: var(--ctl-fg);
+    opacity: 0.7;
+    transition: opacity 150ms ease;
+  }
+  .pause:hover {
+    opacity: 1;
+  }
+  .pause .pause-off {
+    display: none;
+  }
+  .pause[aria-pressed='true'] .pause-on {
+    display: none;
+  }
+  .pause[aria-pressed='true'] .pause-off {
+    display: block;
+  }
+
+  .ctl-arrow {
+    position: absolute;
+    top: 50%;
+    z-index: 20;
+    display: none;
+    height: 48px;
+    width: 48px;
+    margin-top: -24px;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--ctl-line);
+    color: var(--ctl-fg);
+    background: rgb(11 11 11 / 0.15);
+    backdrop-filter: blur(6px);
+    transition:
+      transform 140ms var(--ease-out),
+      border-color 200ms ease;
+  }
+  .ctl-arrow:active {
+    transform: scale(0.94);
+  }
+  @media (hover: hover) and (min-width: 1024px) {
+    .ctl-arrow {
+      display: grid;
+    }
+    .ctl-arrow:hover {
+      border-color: var(--ctl-fg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide {
+      transition-duration: 150ms, 0s;
+      transition-delay: 0s, 150ms;
+    }
+    .slide.is-active {
+      transition-delay: 0s;
+    }
+    .slide.is-active .slide-photo {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-portada]');
+  if (root) {
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
+    const dots = [...root.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const wrap = root.querySelector<HTMLElement>('[data-slides]')!;
+    const pauseBtn = root.querySelector<HTMLButtonElement>('[data-pause]')!;
+    const themes = ['dark', 'light', 'yellow'];
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const DELAY = 6000;
+
+    let index = 0;
+    let timer = 0;
+    let userPaused = reduce.matches; // con movimiento reducido no cambia sola
+    let hovering = false;
+    let visible = true;
+
+    const sync = () => {
+      pauseBtn.setAttribute('aria-pressed', String(userPaused));
+      pauseBtn.setAttribute('aria-label', userPaused ? 'Reanudar cambio automático' : 'Pausar cambio automático');
+      const running = !userPaused && !hovering && visible && !document.hidden;
+      wrap.setAttribute('aria-live', running ? 'off' : 'polite');
+      return running;
+    };
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (sync()) timer = window.setTimeout(() => go(index + 1, 'next'), DELAY);
+    };
+    const go = (to: number, dir: 'next' | 'prev') => {
+      const next = (to + slides.length) % slides.length;
+      if (next === index) return;
+      root.dataset.dir = dir;
+      slides.forEach((s, i) => s.classList.toggle('is-active', i === next));
+      dots.forEach((d, i) => (i === next ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
+      root.dataset.theme = themes[next];
+      index = next;
+      schedule();
+    };
+
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i, i > index ? 'next' : 'prev')));
+    root.querySelector('[data-next]')?.addEventListener('click', () => go(index + 1, 'next'));
+    root.querySelector('[data-prev]')?.addEventListener('click', () => go(index - 1, 'prev'));
+    pauseBtn.addEventListener('click', () => {
+      userPaused = !userPaused;
+      schedule();
+    });
+
+    // Pausa mientras se usa (cursor o foco dentro) y cuando no se ve
+    root.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') {
+        hovering = true;
+        schedule();
+      }
+    });
+    root.addEventListener('pointerleave', () => {
+      hovering = false;
+      schedule();
+    });
+    root.addEventListener('focusin', () => {
+      hovering = true;
+      schedule();
+    });
+    root.addEventListener('focusout', () => {
+      hovering = false;
+      schedule();
+    });
+    document.addEventListener('visibilitychange', schedule);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    }).observe(root);
+
+    // Teclado y deslizar
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') go(index + 1, 'next');
+      if (e.key === 'ArrowLeft') go(index - 1, 'prev');
+    });
+    let startX = 0;
+    let startY = 0;
+    root.addEventListener('pointerdown', (e) => {
+      startX = e.clientX;
+      startY = e.clientY;
+    });
+    root.addEventListener('pointerup', (e) => {
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(e.clientY - startY) * 1.5) go(index + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev');
+    });
+    root.style.touchAction = 'pan-y';
+
+    reduce.addEventListener('change', () => {
+      userPaused = reduce.matches;
+      schedule();
+    });
+    schedule();
+  }
+</script>
