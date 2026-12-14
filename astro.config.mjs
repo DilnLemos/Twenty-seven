@@ -16,5 +16,9 @@ export default defineConfig({
     plugins: [tailwindcss()]
   },
 
-  adapter: cloudflare()
+  // Sin procesamiento de imágenes de Astro (las fotos llegan ya recortadas y comprimidas desde el admin)
+  // y sin sesiones de Astro (el admin usa su propia cookie firmada): así Cloudflare no crea los
+  // servicios Images ni KV "SESSION", que no usamos.
+  adapter: cloudflare({ imageService: 'passthrough' }),
+  session: false
 });

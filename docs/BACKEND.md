@@ -27,10 +27,28 @@ node scripts/verify.mjs http://localhost:4321   # pruebas de flujos (con la base
 - `/admin/` lista, `/admin/producto/` crear y editar, `/admin/reporte/` resumen del mes con el texto listo para WhatsApp.
 - Toda escritura valida en el servidor (`src/lib/validate.ts`) y exige que la petición venga del mismo sitio.
 
-## Antes del primer despliegue (pendiente)
+## Despliegue (pendiente: nada se ha publicado)
 
-1. Cuenta de Cloudflare **del cliente** y dominio validado.
-2. Crear la base y el bucket (`cf deploy --mode production` los provisiona) y aplicar `migrations/` a la base remota.
-3. Cargar `ADMIN_PASSWORD` y `SESSION_SECRET` reales con `--secrets-file`. Usar una contraseña larga: el admin queda en internet.
-4. Revisar los servicios que el adaptador activa solo (Cloudflare Images y una KV `SESSION`) y confirmar que entran en el plan gratis.
-5. `public/robots.txt` hoy bloquea todo el sitio (`Disallow: /`) y `site.isPrototype` mete `noindex`: quitar ambos al publicar.
+Estado: `npx cf deploy --dry-run --mode production` compila y revisa sin subir nada. El Worker queda con solo
+`ASSETS`, `DB` (D1), `PHOTOS` (R2) y los secretos `ADMIN_PASSWORD` y `SESSION_SECRET`. En `astro.config.mjs`
+se desactivaron `imageService` (`passthrough`) y `session` (`false`): el adaptador crearía por su cuenta un
+binding de Cloudflare Images y una KV `SESSION` que este sitio no usa.
+
+### Lo que falta de otras personas
+1. Cuenta de Cloudflare **del cliente** (con R2 activado: pide registrar un medio de pago aunque el uso quede en el plan gratis).
+2. Dominio validado con el cliente.
+
+### Pasos, en este orden
+1. `npx cf login` con la cuenta del cliente.
+2. Generar dos secretos largos y guardarlos en un archivo `.env` fuera del repo (por ejemplo `~/t27-secrets.env`) con `ADMIN_PASSWORD=` y `SESSION_SECRET=`.
+3. `site.url` en `src/config/site.ts` → dominio real. Lo usan el sitemap, los canónicos y Open Graph.
+4. `npx cf deploy --mode production --secrets-file ~/t27-secrets.env`: crea la base `twentyseven` y el bucket `twentyseven-photos` y sube el Worker.
+5. Aplicar `migrations/0001_init.sql` a la base remota (nunca el seed: son productos de prueba).
+6. Probar en la URL `*.workers.dev`: ingreso al admin, crear un producto con foto, abrirlo en la tienda.
+7. Conectar el dominio al Worker. Después poner `site.isPrototype` en `false` y volver a desplegar (quita el `noindex` y abre `robots.txt`).
+8. Enviar `/sitemap.xml` en Search Console y crear el perfil de Empresa de Google.
+
+### Pendiente de confirmar
+- Que el Worker en plan gratis alcance (100.000 peticiones al día; cada página pública lee la base).
+- Copia de seguridad de la base: exportar con `cf d1` antes de cambios grandes.
+- Fotos huérfanas en R2 al borrar productos: no se limpian solas.
