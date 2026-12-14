@@ -32,3 +32,6 @@ hallways.json
 test-results/
 # imágenes de ejemplo del skill taste (38 MB, se reinstalan desde el repo oficial)
 .claude/skills/design-taste-frontend/assets/
+
+# estado local de Cloudflare (D1/R2 simulados)
+.cloudflare/

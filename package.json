@@ -12,14 +12,17 @@
     "astro": "astro",
     "check": "astro check",
     "lint": "eslint .",
-    "verify": "astro check && eslint . && astro build"
+    "verify": "astro check && eslint . && astro build",
+    "generate-types": "wrangler types",
+    "db:local": "node scripts/seed-dev.mjs && cf d1 migrations apply 00000000000000000000000000000027 --local && cf d1 migrations apply 00000000000000000000000000000027 --local --dir seed --table seed_applied",
+    "db:reset": "rm -rf .cloudflare/state && npm run db:local"
   },
   "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
     "@astrojs/react": "^7.1.9",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "astro": "^7.4.13",
     "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -29,6 +32,8 @@
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "astro": "^7.5.1",
+    "cf": "^1.1.0",
     "eslint": "^10.15.0",
     "eslint-plugin-astro": "^3.2.1",
     "eslint-plugin-react-hooks": "^7.1.1",
