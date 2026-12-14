@@ -326,7 +326,7 @@ const u = (n: number) => `calc(${n} * var(--u))`;
     display: grid;
     place-items: center;
     height: 44px;
-    padding: 0 5px;
+    width: 40px;
     -webkit-tap-highlight-color: transparent;
   }
   .dot span {
@@ -425,13 +425,14 @@ const u = (n: number) => `calc(${n} * var(--u))`;
     let index = 0;
     let timer = 0;
     let userPaused = reduce.matches; // con movimiento reducido no cambia sola
-    let hovering = false;
+    let focusing = false; // foco de teclado dentro (no el que deja un clic)
+    let pressed = false; // botón del mouse o dedo presionado: no cambiar a mitad de un clic
     let visible = true;
 
     const sync = () => {
       pauseBtn.setAttribute('aria-pressed', String(userPaused));
       pauseBtn.setAttribute('aria-label', userPaused ? 'Reanudar cambio automático' : 'Pausar cambio automático');
-      const running = !userPaused && !hovering && visible && !document.hidden;
+      const running = !userPaused && !focusing && !pressed && visible && !document.hidden;
       wrap.setAttribute('aria-live', running ? 'off' : 'polite');
       return running;
     };
@@ -458,25 +459,29 @@ const u = (n: number) => `calc(${n} * var(--u))`;
       schedule();
     });
 
-    // Pausa mientras se usa (cursor o foco dentro) y cuando no se ve
-    root.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse') {
-        hovering = true;
+    // Pausa solo con el teclado dentro, mientras se presiona y cuando no se ve.
+    // El cursor encima NO pausa: el cambio sigue corriendo mientras se mira la página.
+    root.addEventListener('focusin', (e) => {
+      if ((e.target as HTMLElement).matches(':focus-visible')) {
+        focusing = true;
         schedule();
       }
     });
-    root.addEventListener('pointerleave', () => {
-      hovering = false;
-      schedule();
-    });
-    root.addEventListener('focusin', () => {
-      hovering = true;
-      schedule();
-    });
     root.addEventListener('focusout', () => {
-      hovering = false;
+      focusing = false;
       schedule();
     });
+    root.addEventListener('pointerdown', () => {
+      pressed = true;
+      schedule();
+    });
+    const release = () => {
+      if (!pressed) return;
+      pressed = false;
+      schedule();
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
     document.addEventListener('visibilitychange', schedule);
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
