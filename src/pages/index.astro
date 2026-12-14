@@ -2,12 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Portada from '../components/Portada.astro';
 import ComoComprar from '../components/ComoComprar.astro';
-import Splash from '../components/Splash.astro';
 import Comunidad from '../components/Comunidad.astro';
 import GiftCardSection from '../components/GiftCardSection';
 import TiendaFisica from '../components/TiendaFisica.astro';
+import EncargoSection from '../components/EncargoSection.astro';
 import ProductShowcase from '../components/ProductShowcase';
-import Icon from '../components/Icon';
 import { getProducts } from '../lib/db';
 import { site } from '../config/site';
 
@@ -62,18 +61,6 @@ const showcase = (await Promise.all((['hombre', 'mujer', 'ninos'] as const).map(
   <!-- TIENDA FÍSICA -->
   <TiendaFisica />
 
-  <!-- CTA FINAL -->
-  <section class="relative mx-auto mt-24 max-w-7xl overflow-hidden px-4 md:px-6">
-    <div class="relative overflow-hidden rounded-[32px] bg-graphite px-6 py-14 md:px-14 md:py-20">
-      <Splash seed={21} class="pointer-events-none absolute -right-16 -top-16 w-72 opacity-25 md:w-96" />
-      <p class="font-script text-3xl text-lime">¿No la encuentras?</p>
-      <h2 class="font-display mt-2 max-w-3xl text-5xl md:text-8xl" data-kinetic>
-        Nosotros te la <span class="text-lime" data-punch>conseguimos</span>
-      </h2>
-      <p class="mt-4 max-w-md text-bone/80" data-reveal>
-        Originales bajo pedido: nos dices marca, modelo y talla, y confirmamos disponibilidad y precio con el proveedor.
-      </p>
-      <a href="/encargos/" class="btn btn-lime mt-8" data-reveal>Hacer un encargo <Icon name="arrow" size={18} /></a>
-    </div>
-  </section>
+  <!-- HACER UN ENCARGO -->
+  <EncargoSection />
 </Base>

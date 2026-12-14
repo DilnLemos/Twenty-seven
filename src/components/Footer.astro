@@ -1,58 +1,100 @@
 ---
+/**
+ * Pie de página global (Figma: «Pie de página» móvil 62:883 y «Frame» escritorio 7:272).
+ * Marca + WhatsApp, columna Tienda, columna Visítanos y barra legal.
+ * Los datos salen de src/config/site.ts.
+ */
 import { site } from '../config/site';
 import { waLink, generalMessage } from '../lib/whatsapp';
 import Logo from './Logo.astro';
 import Icon from './Icon';
-import Marquee from './Marquee.astro';
+
+const link =
+  '-mx-1 flex min-h-11 items-center rounded px-1 text-[13px] text-[#e0e0e0] transition-colors duration-150 hover:text-lime active:text-lime motion-reduce:transition-none lg:min-h-9 lg:text-base lg:text-[#f2f2ec]';
+const heading = 'font-display text-sm font-extrabold uppercase tracking-[0.02em] text-lime lg:text-2xl lg:font-bold lg:leading-8';
+const social =
+  'grid size-11 place-items-center rounded-full bg-[#222] text-white transition-[color,transform] duration-150 hover:text-lime active:scale-95 motion-reduce:transition-none lg:bg-[#1f1f1f]';
+const legal =
+  'inline-flex min-h-11 items-center text-xs text-[#8a8a8a] underline underline-offset-2 transition-colors duration-150 hover:text-lime motion-reduce:transition-none lg:min-h-6';
 ---
-<footer class="mt-24">
-  <Marquee items={['Apoyemos lo nuestro', 'Hecho en el Norte del Valle', 'Pide con confianza', 'TwentySeven']} variant="lime" speed={46} />
-  <div class="bg-graphite">
-    <div class="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-[1.4fr_1fr_1fr] md:px-6">
-      <div>
-        <Logo height={52} />
-        <p class="mt-4 max-w-sm text-mute">{site.tagline}. Calzado, gorras, ropa y accesorios urbanos en {site.address.city}.</p>
-        <a href={waLink(generalMessage())} target="_blank" rel="noopener" class="btn btn-lime mt-6">
-          <Icon name="chat" /> Escríbenos por WhatsApp
+<footer class="relative z-10 overflow-x-clip bg-graphite text-[#e0e0e0]">
+  <div class="mx-auto w-full max-w-[1440px] px-5 md:px-10 xl:px-[120px]">
+    <div class="flex flex-col gap-7 pb-0 pt-14 lg:grid lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-10 lg:pt-24 lg:pb-14">
+      <!-- Marca -->
+      <div class="flex flex-col items-start gap-3.5 lg:gap-0">
+        <a href="/" aria-label={`${site.name}, inicio`} class="inline-flex min-h-11 items-center self-start">
+          <Logo height={52} class="-ml-3 h-11 w-auto lg:h-[52px]" />
+        </a>
+        <p class="max-w-[24rem] text-sm leading-[1.55] text-[#a8a8a8] lg:mt-4 lg:text-base lg:leading-6 lg:text-[#8a8a8a]">
+          {site.tagline}. Tenis, calzado, gorras, ropa y accesorios en {site.address.city}, con envíos a toda Colombia.
+        </p>
+        <a
+          href={waLink(generalMessage())}
+          target="_blank"
+          rel="noopener"
+          class="mt-0 inline-flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-full bg-lime px-4 py-2 text-center text-xs sm:w-auto sm:self-start sm:px-8 sm:text-[13px] font-extrabold uppercase tracking-[0.04em] text-ink transition-transform duration-150 hover:scale-[1.02] active:scale-[0.97] motion-reduce:transition-none lg:mt-6 lg:min-h-12 lg:gap-2 lg:px-5 lg:text-[15px] lg:font-bold"
+        >
+          <Icon name="chat" size={18} /> Escríbenos por WhatsApp<span class="sr-only"> (abre una pestaña nueva)</span>
         </a>
       </div>
-      <div>
-        <h2 class="font-display text-2xl text-lime">Tienda</h2>
-        <ul class="mt-4 space-y-1">
-          <li><a class="inline-block py-1.5 hover:text-lime" href="/catalogo/">Catálogo</a></li>
-          <li><a class="inline-block py-1.5 hover:text-lime" href="/encargos/">Originales bajo pedido</a></li>
-          <li><a class="inline-block py-1.5 hover:text-lime" href="/gift-cards/">Gift Cards</a></li>
-          <li><a class="inline-block py-1.5 hover:text-lime" href="/como-comprar/">Cómo comprar</a></li>
-          <li><a class="inline-block py-1.5 hover:text-lime" href="/contacto/">Contacto y ubicación</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2 class="font-display text-2xl text-lime">Visítanos</h2>
-        <address class="mt-4 not-italic text-sm leading-relaxed">
-          {site.address.street}<br />
-          {site.address.city}, {site.address.region}
-        </address>
-        <ul class="mt-3 space-y-0.5 text-sm text-mute">
-          {site.hours.map((h) => <li>{h.days}: {h.time}</li>)}
-        </ul>
-        <p class="mt-1 text-xs text-mute">{site.hoursNote}</p>
-        <div class="mt-4 flex gap-2">
-          <a href={site.social.instagram.url} target="_blank" rel="noopener" class="tap grid place-items-center rounded-full bg-graphite-2" aria-label={`Instagram ${site.social.instagram.handle}`}>
-            <Icon name="camera" />
-          </a>
-          <a href={site.social.tiktok.url} target="_blank" rel="noopener" class="tap grid place-items-center rounded-full bg-graphite-2" aria-label={`TikTok ${site.social.tiktok.handle}`}>
-            <Icon name="music" />
-          </a>
-        </div>
+
+      <!-- Tienda + Visítanos: dos columnas también en móvil -->
+      <div class="grid grid-cols-[minmax(0,130px)_minmax(0,1fr)] gap-5 lg:contents">
+        <nav aria-labelledby="pie-tienda">
+          <h2 id="pie-tienda" class={heading}>Tienda</h2>
+          <ul class="mt-1 flex flex-col lg:mt-4">
+            <li><a class={link} href="/catalogo/">Catálogo</a></li>
+            <li><a class={link} href="/encargos/"><span>Encargos<span class="hidden lg:inline"> de originales y AAA</span></span></a></li>
+            <li><a class={link} href="/gift-cards/">Gift Cards</a></li>
+            <li><a class={link} href="/como-comprar/">Cómo comprar</a></li>
+            <li><a class={link} href="/contacto/"><span>Contacto<span class="hidden lg:inline"> y ubicación</span></span></a></li>
+          </ul>
+        </nav>
+
+        <section aria-labelledby="pie-visitanos">
+          <h2 id="pie-visitanos" class={heading}>Visítanos</h2>
+          <address class="mt-2.5 text-[13px] not-italic leading-normal text-[#e0e0e0] lg:mt-4 lg:text-sm lg:leading-[22.75px] lg:text-[#f2f2ec]">
+            {site.address.street}<br />
+            {site.address.city}, {site.address.region}
+          </address>
+          <ul class="mt-2.5 flex flex-col text-xs leading-normal text-[#8c8c8c] lg:mt-3 lg:text-sm lg:leading-5 lg:text-[#8a8a8a]">
+            {site.hours.map((h, i) => <li>{[`Lun. a sáb.`, `Dom. y fest.`][i] && <span class="lg:hidden">{[`Lun. a sáb.`, `Dom. y fest.`][i]}</span>}<span class={[`Lun. a sáb.`, `Dom. y fest.`][i] ? 'hidden lg:inline' : ''}>{h.days}</span>: <span class="whitespace-nowrap">{h.time}</span></li>)}
+          </ul>
+          <p class="mt-1 text-xs text-[#8a8a8a]">{site.hoursNote}</p>
+          <ul aria-label="Redes sociales" class="mt-3 flex gap-2 lg:mt-4">
+            <li>
+              <a href={site.social.instagram.url} target="_blank" rel="noopener" class={social} aria-label={`Instagram ${site.social.instagram.handle} (abre una pestaña nueva)`}>
+                <Icon name="camera" size={18} />
+              </a>
+            </li>
+            <li>
+              <a href={site.social.tiktok.url} target="_blank" rel="noopener" class={social} aria-label={`TikTok ${site.social.tiktok.handle} (abre una pestaña nueva)`}>
+                <Icon name="music" size={18} />
+              </a>
+            </li>
+          </ul>
+        </section>
       </div>
     </div>
-    <div class="border-t border-line">
-      <div class="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-mute md:flex-row md:items-center md:justify-between md:px-6">
-        <p>© 2026 {site.name}. Prototipo con datos de prueba: productos, marcas y precios son ficticios.</p>
-        <p class="flex gap-4">
-          <a href="/acerca-del-prototipo/" class="underline hover:text-lime">Acerca del prototipo</a>
-        </p>
-      </div>
+  </div>
+
+  <!-- Barra legal -->
+  <div class="mt-7 border-t border-[#2a2a2a] lg:mt-0 lg:border-[#2c2c2c]">
+    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-1 px-5 pb-24 pt-4 xl:pb-5 lg:flex-row lg:items-center lg:justify-between lg:gap-4 md:px-10 lg:pt-5 xl:px-[120px]">
+      <p class="text-[11px] leading-4 text-[#8a8a8a] lg:text-xs">
+        © 2026 {site.name}.{' '}
+        {site.isPrototype && <>Prototipo con datos de prueba<span class="hidden lg:inline">: productos, marcas y precios son ficticios</span>.</>}
+      </p>
+      {
+        site.isPrototype && (
+          <nav aria-label="Prototipo">
+            <ul class="flex flex-wrap gap-x-4">
+              <li><a href="/acerca-del-prototipo/" class={legal}>Acerca del prototipo</a></li>
+              <li><a href="/admin/" class={legal}>Admin (demo)</a></li>
+            </ul>
+          </nav>
+        )
+      }
     </div>
   </div>
 </footer>

@@ -254,6 +254,11 @@ ok('Gift Card: al elegir $200.000 el enlace de WhatsApp cambia de valor', decode
   const href = await sec.locator('a[href*="wa.me"]').first().getAttribute('href');
   ok('Tienda física: el botón de WhatsApp apunta al número de la tienda', !!href && href.startsWith('https://wa.me/573113799559'));
 }
+{
+  const sec = page.locator('section[aria-labelledby="encargo-title"]');
+  ok('Encargo: h2 único y enlace a /encargos/', (await page.locator('h2#encargo-title').count()) === 1 && (await sec.locator('a[href="/encargos/"]').count()) >= 1);
+  ok('Encargo: botón de WhatsApp a wa.me', (await sec.locator('a[href^="https://wa.me/"]').count()) === 1);
+}
 ok('Portada: tres diapositivas con la foto de cada sección y su alt', (await page.locator('[data-slide]').count()) === 3 && (await page.locator('[data-slide] img[alt$="para mujer – TwentySeven Roldanillo"]').count()) === 1 && (await page.locator('[data-slide] img[alt$="para niños – TwentySeven Roldanillo"]').count()) === 1);
 await page.locator('[data-dot="1"]').click();
 ok('Portada: el punto cambia a la diapositiva de Mujer', await page.locator('[data-slide].is-active').getAttribute('aria-label').then((l) => l === '2 de 3'));
@@ -276,6 +281,17 @@ await page.goto(`${BASE}/catalogo/mujer/`, { waitUntil: 'domcontentloaded' });
 ok('Catálogo: título con la palabra clave y el público', (await page.title()).startsWith('Tenis y calzado para mujer en Roldanillo'), await page.title());
 
 // ---------- 5. Admin y estadísticas ----------
+{
+  const fc = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const fp = await fc.newPage();
+  await fp.goto(`${BASE}/`, { waitUntil: 'networkidle' });
+  const foot = fp.locator('footer');
+  ok('Pie: navegación y sección con nombre', (await foot.count()) === 1 && (await foot.locator('nav[aria-labelledby="pie-tienda"]').count()) === 1 && (await foot.locator('section[aria-labelledby="pie-visitanos"]').count()) === 1);
+  ok('Pie: enlaces de Tienda', (await foot.locator('nav[aria-labelledby="pie-tienda"] a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).join() === '/catalogo/,/encargos/,/gift-cards/,/como-comprar/,/contacto/');
+  ok('Pie: WhatsApp, Instagram y TikTok', (await foot.locator('a[href*="wa.me"]').count()) === 1 && (await foot.locator('a[href*="instagram.com"]').count()) === 1 && (await foot.locator('a[href*="tiktok.com"]').count()) === 1);
+  ok('Pie: dirección real y aviso de prototipo', (await foot.locator('address').innerText()).includes('Roldanillo') && (await foot.innerText()).includes('Prototipo con datos de prueba') && (await foot.locator('a[href="/acerca-del-prototipo/"]').count()) === 1);
+  await fc.close();
+}
 const anon = await request.newContext({ baseURL: BASE });
 const r1 = await anon.get('/admin/', { maxRedirects: 0 });
 ok('Admin sin sesión redirige al ingreso', r1.status() === 302 && (r1.headers().location ?? '').includes('/admin/ingreso/'), `${r1.status()}`);
