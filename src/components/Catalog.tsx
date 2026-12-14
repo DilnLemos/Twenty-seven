@@ -1,6 +1,6 @@
 /**
  * Catálogo de una sección, según el Figma «Móvil — Catálogo» (63:545) y «Filtros abiertos» (64:545):
- * cabecera oscura con ruta, título, carrusel de zapatos y pestañas por tipo; debajo, barra con contador,
+ * cabecera con ruta, título, carrusel de zapatos y pestañas por tipo; debajo, barra con contador,
  * «Filtros» (hoja inferior clara en móvil, panel lateral oscuro en escritorio) y ordenar, filtros activos,
  * rejilla de tarjetas y «Cargar más». Los filtros viven en la URL (compartible):
  * /catalogo/hombre/?categoria=zapatos&talla=42&modalidad=disponible&orden=precio-asc
@@ -31,6 +31,18 @@ const MODES: { id: Mode; label: string }[] = [
 
 const PAGE = 9;
 
+/**
+ * Tema por sección (los mismos tres de la portada del Inicio): Hombre oscuro, Mujer claro, Niños amarillo.
+ * Los colores viven en variables CSS `--cat-*` (global.css, bloque «Catálogo»); aquí solo se elige el tema y
+ * el rasgado de papel con el color de la zona de productos de cada uno.
+ */
+const THEMES: Record<Section, { theme: 'dark' | 'light' | 'yellow'; tornSm: string; tornLg: string }> = {
+  hombre: { theme: 'dark', tornSm: '/catalogo/rasgado-movil.svg', tornLg: '/portada/rasgado.svg' },
+  mujer: { theme: 'light', tornSm: '/catalogo/rasgado-movil-mujer.svg', tornLg: '/catalogo/rasgado-escritorio-mujer.svg' },
+  ninos: { theme: 'yellow', tornSm: '/catalogo/rasgado-movil-ninos.svg', tornLg: '/catalogo/rasgado-escritorio-ninos.svg' },
+};
+const GLOW: Record<Section, string> = { hombre: '/catalogo/brillo-movil.svg', mujer: '/catalogo/brillo-movil-mujer.svg', ninos: '/catalogo/brillo-movil-ninos.svg' };
+
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const maskIcon = (file: string) => ({ maskImage: `url(/catalogo/${file})`, WebkitMaskImage: `url(/catalogo/${file})` });
@@ -44,6 +56,7 @@ export default function Catalog({ products: all, section, children }: { products
   const sheet = useRef<HTMLDialogElement>(null);
   const firstPaint = useRef(true);
 
+  const th = THEMES[section];
   const sectionLabel = SECTIONS.find((s) => s.id === section)?.label ?? '';
   const results = useMemo(() => applyFilters(all, filters), [all, filters]);
   const [visible, setVisible] = useState(PAGE);
@@ -142,10 +155,10 @@ export default function Catalog({ products: all, section, children }: { products
   );
 
   return (
-    <>
+    <div className="catalog" data-theme={th.theme}>
       {/* Cabecera: ruta + título (desde la página), carrusel y pestañas por tipo */}
-      <section className="relative z-10 overflow-x-clip bg-gradient-to-b from-ink to-[#17180a] pb-[70px] pt-[22px] lg:pb-[130px] lg:pt-12" aria-label={`Catálogo de ${sectionLabel}`}>
-        <img src="/catalogo/brillo-movil.svg" alt="" aria-hidden="true" width="460" height="460" className="pointer-events-none absolute left-[10px] top-[120px] max-w-none lg:left-1/2 lg:top-[60px] lg:h-[900px] lg:w-[900px] lg:-translate-x-1/2" />
+      <section className="cat-head relative z-10 overflow-x-clip pb-[70px] pt-[22px] lg:pb-[130px] lg:pt-12" aria-label={`Catálogo de ${sectionLabel}`}>
+        <img src={GLOW[section]} alt="" aria-hidden="true" width="460" height="460" className="pointer-events-none absolute left-[10px] top-[120px] max-w-none lg:left-1/2 lg:top-[60px] lg:h-[900px] lg:w-[900px] lg:-translate-x-1/2" />
         <div className="relative mx-auto grid w-full max-w-[1440px] gap-[22px] px-5 md:px-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,600px)] xl:items-center xl:gap-x-12 xl:px-[120px]">
           <div className="flex min-w-0 flex-col gap-[22px] xl:row-start-1 xl:gap-8">
             {children}
@@ -163,37 +176,37 @@ export default function Catalog({ products: all, section, children }: { products
           </div>
         </div>
         {/* Rasgado de papel */}
-        <img src="/catalogo/rasgado-movil.svg" alt="" aria-hidden="true" width="390" height="38" className="pointer-events-none absolute bottom-0 left-[-1%] h-auto w-[102%] max-w-none lg:hidden" />
-        <img src="/portada/rasgado.svg" alt="" aria-hidden="true" width="1465" height="148" className="pointer-events-none absolute bottom-0 left-[-1%] hidden h-auto w-[102%] max-w-none lg:block" />
+        <img src={th.tornSm} alt="" aria-hidden="true" width="390" height="38" className="pointer-events-none absolute bottom-0 left-[-1%] h-auto w-[102%] max-w-none lg:hidden" />
+        <img src={th.tornLg} alt="" aria-hidden="true" width="1465" height="148" className="pointer-events-none absolute bottom-0 left-[-1%] hidden h-auto w-[102%] max-w-none lg:block" />
       </section>
 
       <div className="mx-auto w-full max-w-[1440px] px-5 pb-14 pt-5 md:px-10 lg:pb-24 lg:pt-8 xl:px-[120px]">
         <div className="grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
           {/* Filtros escritorio */}
           <aside className="hidden lg:block" aria-label="Filtros">
-            <div className="sticky top-[calc(var(--header-h)+20px)] max-h-[calc(100dvh-var(--header-h)-40px)] overflow-y-auto rounded-3xl border border-[#222] bg-[#161616] p-5">
+            <div className="sticky top-[calc(var(--header-h)+20px)] max-h-[calc(100dvh-var(--header-h)-40px)] overflow-y-auto cat-panel rounded-3xl border p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-xl font-bold text-white">Filtros</h2>
+                <h2 className="text-xl font-bold">Filtros</h2>
                 {active > 0 && (
-                  <button type="button" onClick={clearAll} className="tap text-sm font-semibold text-[#d4d4d4] underline underline-offset-4 hover:text-lime">
+                  <button type="button" onClick={clearAll} className="cat-clear tap text-sm font-semibold underline underline-offset-4">
                     Limpiar filtros
                   </button>
                 )}
               </div>
-              <FilterPanel f={filters} onChange={update} section={section} counts={catCounts} tone="dark" idPrefix="d" />
+              <FilterPanel f={filters} onChange={update} section={section} counts={catCounts} tone={th.theme === 'dark' ? 'dark' : 'light'} idPrefix="d" />
             </div>
           </aside>
 
           <div className="min-w-0">
             {/* Barra: contador + Filtros + Ordenar */}
             <div className="flex items-center justify-between gap-3">
-              <p className="text-base font-bold text-white" aria-live="polite" aria-atomic="true">
+              <p className="cat-count text-base font-bold" aria-live="polite" aria-atomic="true">
                 {results.length} {results.length === 1 ? 'producto' : 'productos'}
               </p>
               <div className="flex items-center gap-2">
-                <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-lime px-3.5 text-[13px] font-bold text-ink lg:hidden" onClick={openSheet} aria-haspopup="dialog">
+                <button type="button" className="cat-btn inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-bold lg:hidden" onClick={openSheet} aria-haspopup="dialog">
                   <Icon name="sliders" size={16} strokeWidth={2.4} /> Filtros
-                  {active > 0 && <span className="rounded-full bg-ink px-1.5 py-px text-[10px] font-extrabold text-lime">{active}</span>}
+                  {active > 0 && <span className="cat-btn-badge rounded-full px-1.5 py-px text-[10px] font-extrabold">{active}</span>}
                 </button>
                 <div className="relative">
                   <label htmlFor="cat-sort" className="sr-only">
@@ -216,11 +229,11 @@ export default function Catalog({ products: all, section, children }: { products
               <label htmlFor="cat-search" className="sr-only">
                 Buscar productos
               </label>
-              <Icon name="search" size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mute" />
+              <Icon name="search" size={18} className="cat-field-ico pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" />
               <input
                 id="cat-search"
                 type="search"
-                className="field rounded-full border-[#2a2a2a] bg-[#161616] pl-11 text-[15px]"
+                className="field cat-field rounded-full pl-11 text-[15px]"
                 placeholder="Busca por nombre"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
@@ -237,13 +250,13 @@ export default function Catalog({ products: all, section, children }: { products
                     key={c.label}
                     type="button"
                     onClick={c.remove}
-                    className="relative inline-flex items-center gap-1.5 rounded-full border border-[#2e2e2e] bg-[#1e1e1e] px-3 py-[7px] text-xs font-semibold text-white before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] hover:border-lime/60"
+                    className="cat-chip relative inline-flex items-center gap-1.5 rounded-full border px-3 py-[7px] text-xs font-semibold before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-['']"
                     aria-label={`Quitar filtro ${c.label}`}
                   >
                     {c.label} <Icon name="x" size={12} strokeWidth={2.8} />
                   </button>
                 ))}
-                <button type="button" onClick={clearAll} className="tap px-2 text-sm font-semibold text-[#d4d4d4] underline underline-offset-4 hover:text-lime">
+                <button type="button" onClick={clearAll} className="cat-clear tap px-2 text-sm font-semibold underline underline-offset-4">
                   Limpiar filtros
                 </button>
               </div>
@@ -262,13 +275,13 @@ export default function Catalog({ products: all, section, children }: { products
             )}
             {results.length > 0 && (
               <div className="mt-6 flex flex-col items-center gap-4">
-                <p className="text-xs text-[#a3a3a3]">
+                <p className="cat-muted text-xs">
                   Mostrando {shown.length} de {results.length} {results.length === 1 ? 'producto' : 'productos'}
                 </p>
                 {results.length > visible && (
                   <button
                     type="button"
-                    className="min-h-[52px] w-full rounded-full bg-lime px-10 text-[13px] font-extrabold uppercase tracking-[0.04em] text-ink transition-[transform] duration-150 active:scale-[0.98] sm:w-auto"
+                    className="cat-cta min-h-[52px] w-full rounded-full px-10 text-[13px] font-extrabold uppercase tracking-[0.04em] transition-[transform] duration-150 active:scale-[0.98] sm:w-auto"
                     onClick={() => setVisible((v) => v + PAGE)}
                   >
                     Cargar más productos
@@ -319,7 +332,7 @@ export default function Catalog({ products: all, section, children }: { products
           </div>
         </div>
       </dialog>
-    </>
+    </div>
   );
 }
 
@@ -331,12 +344,12 @@ function Tab({ label, count, icon, on, onClick }: { label: string; count: number
       aria-pressed={on}
       onClick={onClick}
       className={`inline-flex min-h-11 items-center gap-1.5 rounded-[14px] border px-3 text-[13px] font-bold transition-colors duration-200 lg:px-4 lg:text-sm ${
-        on ? 'border-lime bg-lime text-ink' : 'border-[#2a2a2a] bg-[#161616] text-[#e0e0e0] hover:border-lime/60'
+        on ? 'cat-tab cat-tab-on' : 'cat-tab'
       }`}
     >
       {icon && <span className="cat-ico" style={maskIcon(icon)} aria-hidden="true" />}
       {label}
-      <span className={`rounded-full px-1.5 py-0.5 text-[10px] ${on ? 'bg-ink/90 text-lime' : 'bg-[#2a2a2a] text-[#e0e0e0]'}`}>{count}</span>
+      <span className="cat-tab-count rounded-full px-1.5 py-0.5 text-[10px]">{count}</span>
     </button>
   );
 }
@@ -458,16 +471,16 @@ function FilterPanel({
 function EmptyState({ q, onClear }: { q: string; onClear: () => void }) {
   const href = `/encargos/${q ? `?modelo=${encodeURIComponent(q)}` : ''}`;
   return (
-    <div className="mt-6 rounded-3xl border border-dashed border-[#2a2a2a] px-6 py-14 text-center">
-      <p className="font-display text-5xl text-lime md:text-6xl">Nada por aquí, parce…</p>
-      <p className="mx-auto mt-3 max-w-md text-mute">
-        No encontramos productos con esos filtros. ¿Buscas algo que no está? <strong className="text-bone">Te lo conseguimos.</strong>
+    <div className="mt-6 cat-empty rounded-3xl border border-dashed px-6 py-14 text-center">
+      <p className="cat-empty-title font-display text-5xl md:text-6xl">Nada por aquí, parce…</p>
+      <p className="cat-muted mx-auto mt-3 max-w-md">
+        No encontramos productos con esos filtros. ¿Buscas algo que no está? <strong className="cat-strong">Te lo conseguimos.</strong>
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
-        <a href={href} className="btn btn-lime">
+        <a href={href} className="btn cat-btn-main">
           ¿Te lo conseguimos? <Icon name="arrow" size={18} />
         </a>
-        <button type="button" className="btn btn-ghost" onClick={onClear}>
+        <button type="button" className="btn cat-btn-ghost" onClick={onClear}>
           Limpiar filtros
         </button>
       </div>

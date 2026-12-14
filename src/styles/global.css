@@ -816,6 +816,382 @@ dialog.sheet--cart .cart-hit::after {
 }
 
 /* ---------- Catálogo ---------- */
+/* Temas por sección, los mismos tres de la portada del Inicio (data-theme en la raíz .catalog):
+   dark = Hombre (por defecto), light = Mujer, yellow = Niños. Colores del Figma (63:545, 63:744, 63:931). */
+.catalog {
+  --cat-page: #0b0b0b;
+  --cat-head: linear-gradient(to bottom, #0b0b0b, #17180a);
+  --cat-fg: #fff;
+  --cat-crumb: #a3a3a3;
+  --cat-crumb-now: #fff;
+  --cat-link-hover: var(--color-lime);
+  --cat-link-deco: none;
+  --cat-hl-bg: transparent;
+  --cat-hl-fg: var(--color-lime);
+  --cat-hl-px: 0px;
+  --cat-hl-rot: 0deg;
+  --cat-muted: #a3a3a3;
+  --cat-soft: #d4d4d4;
+  --cat-tab-bg: #161616;
+  --cat-tab-fg: #e0e0e0;
+  --cat-tab-line: #2a2a2a;
+  --cat-hover-line: rgb(247 252 86 / 0.6);
+  --cat-hover-ring: none;
+  --cat-tab-count-bg: #2a2a2a;
+  --cat-tab-count-fg: #e0e0e0;
+  --cat-tab-on-bg: var(--color-lime);
+  --cat-tab-on-fg: var(--color-ink);
+  --cat-tab-on-line: var(--color-lime);
+  --cat-tab-on-count-bg: rgb(11 11 11 / 0.9);
+  --cat-tab-on-count-fg: var(--color-lime);
+  --cat-btn-bg: var(--color-lime);
+  --cat-btn-fg: var(--color-ink);
+  --cat-btn-badge-bg: var(--color-ink);
+  --cat-btn-badge-fg: var(--color-lime);
+  --cat-sort-bg: #161616;
+  --cat-sort-fg: #e0e0e0;
+  --cat-sort-line: #2a2a2a;
+  --cat-chip-bg: #1e1e1e;
+  --cat-chip-fg: #fff;
+  --cat-chip-line: #2e2e2e;
+  --cat-cta-bg: var(--color-lime);
+  --cat-cta-fg: var(--color-ink);
+  --cat-panel-bg: #161616;
+  --cat-panel-line: #222;
+  --cat-panel-fg: #fff;
+  --cat-field-bg: #161616;
+  --cat-field-line: #2a2a2a;
+  --cat-field-fg: #fff;
+  --cat-field-ph: #8a8a8a;
+  --cat-field-ico: var(--color-mute);
+  --cat-empty-title: var(--color-lime);
+  --cat-empty-line: #2a2a2a;
+  --cat-car-bg: transparent;
+  --cat-car-pad: 0px;
+  --cat-car-radius: 24px;
+  --cat-slot-line: #2a2a2a;
+  --cat-slot-from: #2c2c2c;
+  --cat-slot-to: #151515;
+  --cat-slot-shadow: 0 24px 50px rgb(0 0 0 / 0.5);
+  --cat-arrow-bg: rgb(11 11 11 / 0.72);
+  --cat-arrow-fg: #fff;
+  --cat-arrow-line: #2e2e2e;
+  --cat-arrow-hover-bg: var(--color-lime);
+  --cat-arrow-hover-fg: var(--color-ink);
+  --cat-dot: #3a3a3a;
+  --cat-dot-on: var(--color-lime);
+  --cat-name: #fff;
+  --cat-name-hover: var(--color-lime);
+  --cat-price: var(--color-lime);
+  --cat-card-bg: #141414;
+  --cat-card-line: #232323;
+  --cat-card-hover-line: var(--color-lime);
+  --cat-card-fg: #fff;
+  --cat-card-media-from: #2c2c2c;
+  --cat-card-media-to: #151515;
+  --cat-plus-bg: var(--color-lime);
+  --cat-plus-fg: var(--color-ink);
+  --cat-plus-hover: #fff;
+  --cat-card-focus: var(--color-lime);
+  background: var(--cat-page);
+  color: var(--cat-fg);
+}
+.catalog[data-theme='light'] {
+  --cat-page: #f5f5f0;
+  --cat-head: linear-gradient(to bottom, #fff, #fbfbe6);
+  --cat-fg: var(--color-ink);
+  --cat-crumb: #6b6b6b;
+  --cat-crumb-now: var(--color-ink);
+  --cat-link-hover: var(--color-ink);
+  --cat-link-deco: underline;
+  --cat-hl-bg: var(--color-lime);
+  --cat-hl-fg: var(--color-ink);
+  --cat-hl-px: 10px;
+  --cat-muted: #6b6b6b;
+  --cat-soft: #444;
+  --cat-tab-bg: #fff;
+  --cat-tab-fg: var(--color-ink);
+  --cat-tab-line: #e2e2dc;
+  --cat-hover-line: var(--color-ink);
+  --cat-tab-count-bg: #edede8;
+  --cat-tab-count-fg: var(--color-ink);
+  --cat-tab-on-bg: var(--color-ink);
+  --cat-tab-on-fg: var(--color-lime);
+  --cat-tab-on-line: var(--color-ink);
+  --cat-tab-on-count-bg: rgb(247 252 86 / 0.9);
+  --cat-tab-on-count-fg: var(--color-ink);
+  --cat-btn-bg: var(--color-ink);
+  --cat-btn-fg: var(--color-lime);
+  --cat-btn-badge-bg: var(--color-lime);
+  --cat-btn-badge-fg: var(--color-ink);
+  --cat-sort-bg: #fff;
+  --cat-sort-fg: var(--color-ink);
+  --cat-sort-line: #e2e2dc;
+  --cat-chip-bg: #fff;
+  --cat-chip-fg: var(--color-ink);
+  --cat-chip-line: #dadad3;
+  --cat-cta-bg: var(--color-ink);
+  --cat-cta-fg: var(--color-lime);
+  --cat-panel-bg: #fff;
+  --cat-panel-line: #e6e6e0;
+  --cat-panel-fg: var(--color-ink);
+  --cat-field-bg: #fff;
+  --cat-field-line: #dadad3;
+  --cat-field-fg: var(--color-ink);
+  --cat-field-ph: #6b6b6b;
+  --cat-field-ico: #6b6b6b;
+  --cat-empty-title: var(--color-ink);
+  --cat-empty-line: #c8c8c0;
+  --cat-slot-line: #e2e2dc;
+  --cat-slot-from: #fff;
+  --cat-slot-to: #ecece6;
+  --cat-slot-shadow: 0 24px 50px rgb(11 11 11 / 0.14);
+  --cat-arrow-bg: rgb(255 255 255 / 0.88);
+  --cat-arrow-fg: var(--color-ink);
+  --cat-arrow-line: #e2e2dc;
+  --cat-arrow-hover-bg: var(--color-ink);
+  --cat-arrow-hover-fg: var(--color-lime);
+  --cat-dot: rgb(11 11 11 / 0.55); /* el Figma usa #d6d6cf (1,4:1): se oscurece para llegar a 3:1 */
+  --cat-dot-on: var(--color-ink);
+  --cat-name: var(--color-ink);
+  --cat-name-hover: var(--color-ink);
+  --cat-price: var(--color-ink);
+  --cat-card-bg: #fff;
+  --cat-card-line: #e6e6e0;
+  --cat-card-hover-line: var(--color-ink);
+  --cat-card-fg: var(--color-ink);
+  --cat-card-media-from: #fff;
+  --cat-card-media-to: #f0f0ea;
+  --cat-plus-bg: var(--color-ink);
+  --cat-plus-fg: var(--color-lime);
+  --cat-plus-hover: #2a2a2a;
+  --cat-card-focus: var(--color-ink);
+}
+.catalog[data-theme='yellow'] {
+  --cat-page: #eef33c;
+  --cat-head: linear-gradient(to bottom, #f7fc56, #eef33c);
+  --cat-fg: var(--color-ink);
+  --cat-crumb: #3a3a3a;
+  --cat-crumb-now: var(--color-ink);
+  --cat-link-hover: var(--color-ink);
+  --cat-link-deco: underline;
+  --cat-hl-bg: var(--color-ink);
+  --cat-hl-fg: var(--color-lime);
+  --cat-hl-px: 10px;
+  --cat-hl-rot: 2deg;
+  --cat-muted: #3a3a3a;
+  --cat-soft: var(--color-ink);
+  --cat-tab-bg: #fff;
+  --cat-tab-fg: var(--color-ink);
+  --cat-tab-line: var(--color-ink);
+  --cat-hover-line: var(--color-ink);
+  --cat-hover-ring: inset 0 0 0 1px var(--color-ink);
+  --cat-tab-count-bg: #edede8;
+  --cat-tab-count-fg: var(--color-ink);
+  --cat-tab-on-bg: var(--color-ink);
+  --cat-tab-on-fg: var(--color-lime);
+  --cat-tab-on-line: var(--color-ink);
+  --cat-tab-on-count-bg: rgb(247 252 86 / 0.9);
+  --cat-tab-on-count-fg: var(--color-ink);
+  --cat-btn-bg: var(--color-ink);
+  --cat-btn-fg: var(--color-lime);
+  --cat-btn-badge-bg: var(--color-lime);
+  --cat-btn-badge-fg: var(--color-ink);
+  --cat-sort-bg: #fff;
+  --cat-sort-fg: var(--color-ink);
+  --cat-sort-line: var(--color-ink);
+  --cat-chip-bg: #fff;
+  --cat-chip-fg: var(--color-ink);
+  --cat-chip-line: #dadad3;
+  --cat-cta-bg: var(--color-ink);
+  --cat-cta-fg: var(--color-lime);
+  --cat-panel-bg: #fff;
+  --cat-panel-line: var(--color-ink);
+  --cat-panel-fg: var(--color-ink);
+  --cat-field-bg: #fff;
+  --cat-field-line: var(--color-ink);
+  --cat-field-fg: var(--color-ink);
+  --cat-field-ph: #6b6b6b;
+  --cat-field-ico: #6b6b6b;
+  --cat-empty-title: var(--color-ink);
+  --cat-empty-line: var(--color-ink);
+  /* Banner oscuro redondeado con el carrusel dentro (Figma 63:957) */
+  --cat-car-bg: var(--color-ink);
+  --cat-dot: #8a8a8a; /* el Figma usa #3a3a3a (1,7:1 sobre el banner): se aclara para llegar a 3:1 */
+  --cat-car-pad: 20px;
+  --cat-car-clip: clip;
+  --cat-card-bg: var(--color-ink);
+  --cat-card-line: var(--color-ink);
+  --cat-card-hover-line: #fff;
+  --cat-plus-hover: #fff;
+  --cat-card-focus: var(--color-lime);
+}
+
+.cat-head {
+  background: var(--cat-head);
+}
+.cat-crumb {
+  color: var(--cat-crumb);
+}
+.cat-crumb a:hover {
+  color: var(--cat-link-hover);
+  text-decoration: var(--cat-link-deco);
+}
+.cat-crumb-now,
+.cat-title,
+.cat-count {
+  color: var(--cat-crumb-now);
+}
+.cat-title {
+  color: var(--cat-fg);
+}
+.cat-hl-wrap {
+  width: fit-content;
+  transform: rotate(var(--cat-hl-rot));
+}
+.cat-hl {
+  background: var(--cat-hl-bg);
+  color: var(--cat-hl-fg);
+  padding-inline: var(--cat-hl-px);
+}
+.cat-muted {
+  color: var(--cat-muted);
+}
+.cat-strong {
+  color: var(--cat-fg);
+}
+.cat-clear {
+  color: var(--cat-soft);
+}
+.cat-clear:hover {
+  color: var(--cat-link-hover);
+}
+.cat-tab {
+  border-color: var(--cat-tab-line);
+  background: var(--cat-tab-bg);
+  color: var(--cat-tab-fg);
+}
+.cat-tab:hover {
+  border-color: var(--cat-hover-line);
+  box-shadow: var(--cat-hover-ring);
+}
+.cat-tab-count {
+  background: var(--cat-tab-count-bg);
+  color: var(--cat-tab-count-fg);
+}
+.cat-tab.cat-tab-on {
+  border-color: var(--cat-tab-on-line);
+  background: var(--cat-tab-on-bg);
+  color: var(--cat-tab-on-fg);
+  box-shadow: none;
+}
+.cat-tab-on .cat-tab-count {
+  background: var(--cat-tab-on-count-bg);
+  color: var(--cat-tab-on-count-fg);
+}
+.cat-btn {
+  background: var(--cat-btn-bg);
+  color: var(--cat-btn-fg);
+}
+.cat-btn-badge {
+  background: var(--cat-btn-badge-bg);
+  color: var(--cat-btn-badge-fg);
+}
+.cat-chip {
+  background: var(--cat-chip-bg);
+  color: var(--cat-chip-fg);
+  border-color: var(--cat-chip-line);
+}
+.cat-chip:hover {
+  border-color: var(--cat-hover-line);
+}
+.cat-cta,
+.cat-btn-main {
+  background: var(--cat-cta-bg);
+  color: var(--cat-cta-fg);
+}
+.cat-btn-ghost {
+  background: transparent;
+  color: var(--cat-fg);
+  box-shadow: inset 0 0 0 1.5px var(--cat-fg);
+}
+.cat-panel {
+  background: var(--cat-panel-bg);
+  border-color: var(--cat-panel-line);
+  color: var(--cat-panel-fg);
+}
+.cat-panel h2 {
+  color: var(--cat-panel-fg);
+}
+.cat-field {
+  background: var(--cat-field-bg);
+  border-color: var(--cat-field-line);
+  color: var(--cat-field-fg);
+}
+.cat-field::placeholder {
+  color: var(--cat-field-ph);
+}
+.cat-field-ico {
+  color: var(--cat-field-ico);
+}
+.cat-empty {
+  border-color: var(--cat-empty-line);
+}
+.cat-empty-title {
+  color: var(--cat-empty-title);
+}
+
+/* Banner del carrusel (solo Niños lo pinta) */
+.catalog .shoe-carousel {
+  background: var(--cat-car-bg);
+  padding: var(--cat-car-pad) calc(var(--cat-car-pad) * 0.8) calc(var(--cat-car-pad) * 0.4);
+  border-radius: var(--cat-car-radius);
+  overflow: var(--cat-car-clip, visible);
+}
+.shoe-name {
+  color: var(--cat-name);
+}
+.shoe-name a:hover,
+.shoe-name a:focus-visible {
+  color: var(--cat-name-hover);
+  text-decoration: var(--cat-link-deco);
+}
+.shoe-price {
+  color: var(--cat-price);
+}
+
+/* Tarjetas dentro del catálogo (en el Inicio no cambian: solo se redefinen con las variables del tema) */
+.catalog .product-card {
+  background: var(--cat-card-bg);
+  border-color: var(--cat-card-line);
+}
+.catalog .product-card .card-media {
+  background: linear-gradient(to bottom, var(--cat-card-media-from), var(--cat-card-media-to));
+}
+.catalog .product-card h3,
+.catalog .product-card [data-price] {
+  color: var(--cat-card-fg);
+}
+.catalog .product-card .card-plus {
+  background: var(--cat-plus-bg);
+  color: var(--cat-plus-fg);
+}
+.catalog .product-card a:focus-visible::after {
+  outline-color: var(--cat-card-focus);
+}
+@media (hover: hover) and (pointer: fine) {
+  .catalog .product-card:hover {
+    border-color: var(--cat-card-hover-line);
+  }
+  .catalog .product-card .card-plus:hover {
+    background: var(--cat-plus-hover);
+    color: var(--cat-plus-hover-fg, var(--cat-plus-fg));
+  }
+}
+.catalog .product-card:has(a:focus-visible) {
+  border-color: var(--cat-card-hover-line);
+}
+
 /* Carrusel de la cabecera: centro nítido y delante; un lateral a cada lado, más chico, atrás y difuminado.
    Los tres slots interpolan posición/escala/opacidad/desenfoque; solo transform, opacity y filter. */
 .shoe-carousel {
@@ -846,8 +1222,8 @@ dialog.sheet--cart .cart-hit::after {
   margin-left: calc(var(--ci) / -2);
   overflow: hidden;
   border-radius: 28px;
-  border: 1px solid #2a2a2a;
-  background: linear-gradient(180deg, #2c2c2c, #151515);
+  border: 1px solid var(--cat-slot-line);
+  background: linear-gradient(180deg, var(--cat-slot-from), var(--cat-slot-to));
   transform: translate3d(calc(var(--x) * var(--ci) * 0.74), 0, 0) scale(var(--s));
   opacity: var(--op);
   filter: blur(var(--bl)) saturate(var(--sat));
@@ -858,7 +1234,7 @@ dialog.sheet--cart .cart-hit::after {
   will-change: transform, opacity;
 }
 .shoe-slot[data-pos='center'] {
-  box-shadow: 0 24px 50px rgb(0 0 0 / 0.5);
+  box-shadow: var(--cat-slot-shadow);
 }
 .shoe-slot[data-pos='off'] {
   pointer-events: none;
@@ -876,9 +1252,9 @@ dialog.sheet--cart .cart-hit::after {
   margin-top: -22px;
   place-items: center;
   border-radius: 999px;
-  background: rgb(11 11 11 / 0.72);
-  color: #fff;
-  border: 1px solid #2e2e2e;
+  background: var(--cat-arrow-bg);
+  color: var(--cat-arrow-fg);
+  border: 1px solid var(--cat-arrow-line);
   transition: background-color var(--duration-ui) ease, color var(--duration-ui) ease, transform var(--duration-press) var(--ease-out);
 }
 .shoe-arrow:active {
@@ -886,8 +1262,8 @@ dialog.sheet--cart .cart-hit::after {
 }
 @media (hover: hover) and (pointer: fine) {
   .shoe-arrow:hover {
-    background: var(--color-lime);
-    color: var(--color-ink);
+    background: var(--cat-arrow-hover-bg);
+    color: var(--cat-arrow-hover-fg);
   }
 }
 .shoe-dot {
@@ -901,12 +1277,12 @@ dialog.sheet--cart .cart-hit::after {
   height: 4px;
   width: 16px;
   border-radius: 2px;
-  background: #3a3a3a;
+  background: var(--cat-dot);
   transition: width 300ms var(--ease-out), background-color 300ms ease;
 }
 .shoe-dot > span[data-on='true'] {
   width: 36px;
-  background: var(--color-lime);
+  background: var(--cat-dot-on);
 }
 @media (prefers-reduced-motion: reduce) {
   /* Cambio por fundido, sin deslizar */
@@ -938,8 +1314,8 @@ dialog.sheet--cart .cart-hit::after {
   height: 44px;
   width: 44px;
   border-radius: 999px;
-  border: 1px solid #2a2a2a;
-  background: #161616;
+  border: 1px solid var(--cat-sort-line);
+  background: var(--cat-sort-bg);
   color: transparent;
   font-size: 13px;
   font-weight: 700;
@@ -953,14 +1329,14 @@ dialog.sheet--cart .cart-hit::after {
   position: absolute;
   left: 14px;
   top: 14px;
-  color: #e0e0e0;
+  color: var(--cat-sort-fg);
   pointer-events: none;
 }
 @media (min-width: 768px) {
   .sort-select {
     width: auto;
     padding: 0 16px 0 38px;
-    color: #fff;
+    color: var(--cat-sort-fg);
   }
   .sort-ico {
     left: 14px;

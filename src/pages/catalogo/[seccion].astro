@@ -45,19 +45,19 @@ const itemList = {
 >
   <!-- Ruta y título (Figma 63:559); el carrusel, las pestañas y el resto viven en la isla React -->
   <Catalog client:load products={products} section={seccion}>
-    <nav aria-label="Ruta de navegación" class="text-xs text-[#a3a3a3]">
+    <nav aria-label="Ruta de navegación" class="cat-crumb text-xs">
       <ol class="flex flex-wrap items-center gap-x-2">
-        <li><a href="/" class="font-medium hover:text-lime">Inicio</a></li>
+        <li><a href="/" class="font-medium">Inicio</a></li>
         <li aria-hidden="true">/</li>
-        <li><a href="/catalogo/" class="font-medium hover:text-lime">Catálogo</a></li>
+        <li><a href="/catalogo/" class="font-medium">Catálogo</a></li>
         <li aria-hidden="true">/</li>
-        <li><span class="font-bold text-white" aria-current="page">{label}</span></li>
+        <li><span class="cat-crumb-now font-bold" aria-current="page">{label}</span></li>
       </ol>
     </nav>
-    <h1 class="text-[30px] font-bold min-[360px]:text-[36px] uppercase leading-[1.04] tracking-[-0.025em] sm:text-5xl lg:text-6xl xl:text-[50px] min-[1400px]:text-[56px]" data-kinetic data-now>
-      <span class="block text-white">Descubre todo</span>
-      <span class="block text-white">lo que tenemos</span>
-      <span class="block text-lime" data-punch>para ti</span>
+    <h1 class="cat-title text-[30px] font-bold min-[360px]:text-[36px] uppercase leading-[1.04] tracking-[-0.025em] sm:text-5xl lg:text-6xl xl:text-[50px] min-[1400px]:text-[56px]" data-kinetic data-now>
+      <span class="block">Descubre todo</span>
+      <span class="block">lo que tenemos</span>
+      <span class="cat-hl-wrap block"><span class="cat-hl block w-fit" data-punch>para ti</span></span>
       <span class="sr-only"> · catálogo {label}</span>
     </h1>
   </Catalog>

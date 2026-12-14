@@ -47,6 +47,20 @@ ok('Catálogo Mujer muestra solo los suyos', mujer === 6, `${mujer}`);
 await page.goto(`${BASE}/catalogo/ninos/`, { waitUntil: 'networkidle' });
 const ninos = await page.locator('ul.grid > li').count();
 ok('Catálogo Niños muestra solo los suyos', ninos === 4, `${ninos}`);
+// Tema por sección: Hombre oscuro, Mujer claro, Niños amarillo (misma estructura, colores propios), sin desbordamiento a 390
+const themeInfo = {};
+for (const sec of ['hombre', 'mujer', 'ninos']) {
+  await page.goto(`${BASE}/catalogo/${sec}/`, { waitUntil: 'networkidle' });
+  themeInfo[sec] = await page.evaluate(() => {
+    const root = document.querySelector('.catalog');
+    const head = document.querySelector('.catalog .cat-head');
+    return { theme: root?.getAttribute('data-theme'), headBg: head ? getComputedStyle(head).backgroundImage : '', page: root ? getComputedStyle(root).backgroundColor : '', over: document.documentElement.scrollWidth - innerWidth };
+  });
+}
+ok('Catálogo: Hombre usa el tema oscuro', themeInfo.hombre.theme === 'dark', JSON.stringify(themeInfo.hombre));
+ok('Catálogo: Mujer y Niños exponen su tema (distinto del de Hombre)', themeInfo.mujer.theme === 'light' && themeInfo.ninos.theme === 'yellow', `${themeInfo.mujer.theme} ${themeInfo.ninos.theme}`);
+ok('Catálogo: el fondo de la cabecera difiere entre las tres secciones', new Set([themeInfo.hombre.headBg, themeInfo.mujer.headBg, themeInfo.ninos.headBg]).size === 3 && new Set([themeInfo.hombre.page, themeInfo.mujer.page, themeInfo.ninos.page]).size === 3);
+ok('Catálogo: sin desbordamiento horizontal a 390 en las tres secciones', ['hombre', 'mujer', 'ninos'].every((k) => themeInfo[k].over <= 0), JSON.stringify(['hombre', 'mujer', 'ninos'].map((k) => themeInfo[k].over)));
 const nf = await page.goto(`${BASE}/catalogo/bebes/`);
 ok('Sección inexistente da 404', nf?.status() === 404, `${nf?.status()}`);
 

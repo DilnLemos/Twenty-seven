@@ -164,12 +164,12 @@ export default function ShoeCarousel({ products, label }: { products: Product[];
       {/* Producto central: nombre, modalidad y precio con enlace a su ficha */}
       <div className="mt-4 flex flex-col items-center gap-1.5 text-center" aria-live={interacted ? 'polite' : 'off'} aria-atomic="true">
         <ModeTag mode={active.mode} compact className="shoe-mode" />
-        <p className="max-w-full px-2 text-base font-bold leading-snug text-white md:text-xl">
-          <a href={productPath(active)} className="rounded-md hover:text-lime focus-visible:text-lime">
+        <p className="shoe-name max-w-full px-2 text-base font-bold leading-snug md:text-xl">
+          <a href={productPath(active)} className="rounded-md">
             {active.name}
           </a>
         </p>
-        <p data-carousel-price className="text-base font-extrabold text-lime md:text-lg">
+        <p data-carousel-price className="shoe-price text-base font-extrabold md:text-lg">
           {priceLabel(active)}
         </p>
         {n > 1 && (
