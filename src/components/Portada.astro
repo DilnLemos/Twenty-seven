@@ -1,7 +1,7 @@
 ---
 /**
  * Portada del Inicio: tres diapositivas (Hombre, Mujer, Niños) según el Figma.
- * Cambia sola cada 6 s y también a mano (puntos, flechas, teclado y deslizar).
+ * Cambia sola cada 2,5 s y también a mano (puntos, flechas, teclado y deslizar).
  * La composición de escritorio se escala con --u (1 u = 1 px del Figma a 1440 de ancho).
  */
 import Icon from './Icon';
@@ -144,6 +144,15 @@ const u = (n: number) => `calc(${n} * var(--u))`;
         >
           <div class:list={['absolute inset-0', t.bg]} aria-hidden="true"></div>
 
+          {/* Palabra vertical: pegada al borde de la pantalla (no al del contenido) */}
+          <div
+            class="pointer-events-none absolute hidden items-center justify-center lg:flex"
+            style={`left:${u(-34)};top:${u(60)};width:${u(183)};height:${u(884)}`}
+            aria-hidden="true"
+          >
+            <p class:list={['-rotate-90 whitespace-nowrap font-black leading-none', t.vertical]} style={`font-size:${u(150)}`}>TWENTY27</p>
+          </div>
+
           <div class="relative mx-auto w-full max-w-[1440px]">
             {/* Brillos de fondo (escritorio) */}
             {s.glows.map((g) => (
@@ -166,15 +175,6 @@ const u = (n: number) => `calc(${n} * var(--u))`;
               width="520"
               height="520"
             />
-
-            {/* Palabra vertical */}
-            <div
-              class="pointer-events-none absolute hidden items-center justify-center lg:flex"
-              style={`left:${u(-10)};top:${u(60)};width:${u(183)};height:${u(884)}`}
-              aria-hidden="true"
-            >
-              <p class:list={['-rotate-90 whitespace-nowrap font-black leading-none', t.vertical]} style={`font-size:${u(150)}`}>TWENTY27</p>
-            </div>
 
             {/* Adornos de las diapositivas claras */}
             {s.decor && (
@@ -243,12 +243,9 @@ const u = (n: number) => `calc(${n} * var(--u))`;
             </div>
           </div>
 
-          {i === 0 && (
-            <>
-              <img src="/portada/rasgado.svg" alt="" aria-hidden="true" class="pointer-events-none absolute bottom-0 hidden max-w-none lg:block" style={`left:${u(-25)};width:${u(1465)};height:${u(148)}`} width="1465" height="148" />
-              <img src="/portada/rasgado-movil.svg" alt="" aria-hidden="true" class="pointer-events-none absolute bottom-0 left-0 h-auto w-full lg:hidden" width="390" height="38" />
-            </>
-          )}
+          {/* Rasgado de papel: marca el cambio de sección; en las tres diapositivas y de borde a borde */}
+          <img src="/portada/rasgado.svg" alt="" aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden w-full max-w-none lg:block" style={`height:${u(148)}`} width="1465" height="148" />
+          <img src="/portada/rasgado-movil.svg" alt="" aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-auto w-full lg:hidden" width="390" height="38" />
         </article>
       );
     })}
@@ -423,7 +420,7 @@ const u = (n: number) => `calc(${n} * var(--u))`;
     const pauseBtn = root.querySelector<HTMLButtonElement>('[data-pause]')!;
     const themes = ['dark', 'light', 'yellow'];
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const DELAY = 6000;
+    const DELAY = 2500;
 
     let index = 0;
     let timer = 0;
