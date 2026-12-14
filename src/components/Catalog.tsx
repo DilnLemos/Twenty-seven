@@ -1,12 +1,11 @@
 /**
- * Catálogo con filtros. Los filtros viven en la URL (compartible):
- * /catalogo/?categoria=calzado&talla=41&modalidad=disponible&orden=precio-asc
+ * Catálogo de una sección con filtros. Los filtros viven en la URL (compartible):
+ * /catalogo/hombres/?modalidad=disponible&min=70000&orden=precio-asc
  */
 import { gsap } from 'gsap';
 import { Flip } from 'gsap/Flip';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { brands as seedBrands, CATEGORIES, SIZES } from '../data/products';
-import type { Category, Mode } from '../data/types';
+import { SECTIONS, type Mode, type Product, type Section } from '../data/types';
 import {
   activeFilterCount,
   applyFilters,
@@ -14,12 +13,10 @@ import {
   filtersToParams,
   parseFilters,
   PRICE_PRESETS,
-  toggle,
   type Filters,
   type Sort,
 } from '../lib/catalog';
 import { formatCOP } from '../lib/format';
-import { useAllProducts } from '../lib/useProducts';
 import Icon from './Icon';
 import ProductCard from './ProductCard';
 
@@ -33,8 +30,7 @@ const SORTS: { id: Sort; label: string }[] = [
 
 const reduced = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function Catalog() {
-  const all = useAllProducts();
+export default function Catalog({ products: all, section }: { products: Product[]; section: Section }) {
   const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
   const [draft, setDraft] = useState<Filters>(EMPTY_FILTERS);
   const [query, setQuery] = useState('');
@@ -43,7 +39,6 @@ export default function Catalog() {
   const sheet = useRef<HTMLDialogElement>(null);
   const firstPaint = useRef(true);
 
-  const brandList = useMemo(() => [...new Set([...seedBrands, ...all.map((p) => p.brand)])].sort((a, b) => a.localeCompare(b, 'es')), [all]);
   const results = useMemo(() => applyFilters(all, filters), [all, filters]);
   const draftCount = useMemo(() => applyFilters(all, draft).length, [all, draft]);
   const active = activeFilterCount(filters);
@@ -107,32 +102,20 @@ export default function Catalog() {
 
   const chips: { label: string; remove: () => void }[] = [
     ...(filters.q ? [{ label: `“${filters.q}”`, remove: () => (setQuery(''), update({ ...filters, q: '' })) }] : []),
-    ...filters.cat.map((c) => ({ label: CATEGORIES.find((x) => x.id === c)?.label ?? c, remove: () => update({ ...filters, cat: toggle(filters.cat, c) }) })),
-    ...filters.brand.map((b) => ({ label: b, remove: () => update({ ...filters, brand: toggle(filters.brand, b) }) })),
-    ...filters.size.map((s) => ({ label: `Talla ${s}`, remove: () => update({ ...filters, size: toggle(filters.size, s) }) })),
     ...(filters.mode ? [{ label: filters.mode === 'disponible' ? 'Disponible' : 'Bajo pedido', remove: () => update({ ...filters, mode: '' }) }] : []),
     ...(filters.min != null || filters.max != null ? [{ label: priceRangeLabel(filters), remove: () => update({ ...filters, min: null, max: null }) }] : []),
   ];
 
   return (
     <div className="mx-auto max-w-7xl px-4 md:px-6">
-      {/* Atajos de categoría */}
-      <div className="snap-row -mx-4 gap-2 px-4 pb-1 md:mx-0 md:flex md:flex-wrap md:px-0" role="group" aria-label="Categorías">
-        <button type="button" className="chip whitespace-nowrap" aria-pressed={filters.cat.length === 0} onClick={() => update({ ...filters, cat: [] })}>
-          Todo
-        </button>
-        {CATEGORIES.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            className="chip whitespace-nowrap"
-            aria-pressed={filters.cat.length === 1 && filters.cat[0] === c.id}
-            onClick={() => update({ ...filters, cat: filters.cat.length === 1 && filters.cat[0] === c.id ? [] : [c.id], size: [] })}
-          >
-            {c.label}
-          </button>
+      {/* Secciones */}
+      <nav className="flex flex-wrap gap-2" aria-label="Secciones del catálogo">
+        {SECTIONS.map((x) => (
+          <a key={x.id} href={`/catalogo/${x.id}/`} className="chip whitespace-nowrap" aria-current={x.id === section ? 'page' : undefined} aria-pressed={x.id === section}>
+            {x.label}
+          </a>
         ))}
-      </div>
+      </nav>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[260px_1fr]">
         {/* Filtros escritorio */}
@@ -146,7 +129,7 @@ export default function Catalog() {
                 </button>
               )}
             </div>
-            <FilterPanel f={filters} onChange={update} brands={brandList} idPrefix="d" />
+            <FilterPanel f={filters} onChange={update} idPrefix="d" />
           </div>
         </aside>
 
@@ -162,7 +145,7 @@ export default function Catalog() {
                 id="cat-search"
                 type="search"
                 className="field pl-11"
-                placeholder="Busca: tenis, gorra, negro, Kilo…"
+                placeholder="Busca por nombre"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 autoComplete="off"
@@ -241,7 +224,7 @@ export default function Catalog() {
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-5 pb-4">
-            <FilterPanel f={draft} onChange={setDraft} brands={brandList} idPrefix="m" />
+            <FilterPanel f={draft} onChange={setDraft} idPrefix="m" />
           </div>
           <div className="grid grid-cols-[auto_1fr] gap-3 border-t border-line px-5 pb-[calc(14px+env(safe-area-inset-bottom))] pt-3">
             <button type="button" className="btn btn-ghost" onClick={() => setDraft({ ...EMPTY_FILTERS, sort: draft.sort, q: draft.q })}>
@@ -279,21 +262,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function FilterPanel({ f, onChange, brands, idPrefix }: { f: Filters; onChange: (f: Filters) => void; brands: string[]; idPrefix: string }) {
-  const showShoe = !f.cat.length || f.cat.includes('calzado');
-  const showCloth = !f.cat.length || f.cat.includes('ropa');
-  const showUnique = !f.cat.length || f.cat.includes('gorras') || f.cat.includes('accesorios');
-  const sizeChip = (s: string) => (
-    <button
-      key={s}
-      type="button"
-      className="chip min-h-11 min-w-11 justify-center px-3"
-      aria-pressed={f.size.includes(s)}
-      onClick={() => onChange({ ...f, size: toggle(f.size, s) })}
-    >
-      {s}
-    </button>
-  );
+function FilterPanel({ f, onChange, idPrefix }: { f: Filters; onChange: (f: Filters) => void; idPrefix: string }) {
   const modes: { id: Mode | ''; label: string }[] = [
     { id: '', label: 'Todas' },
     { id: 'disponible', label: 'Disponible' },
@@ -302,13 +271,6 @@ function FilterPanel({ f, onChange, brands, idPrefix }: { f: Filters; onChange: 
 
   return (
     <div>
-      <Group title="Categoría">
-        {CATEGORIES.map((c) => (
-          <button key={c.id} type="button" className="chip" aria-pressed={f.cat.includes(c.id)} onClick={() => onChange({ ...f, cat: toggle<Category>(f.cat, c.id) })}>
-            {c.label}
-          </button>
-        ))}
-      </Group>
       <Group title="Modalidad">
         {modes.map((m) => (
           <button key={m.label} type="button" className="chip" aria-pressed={f.mode === m.id} onClick={() => onChange({ ...f, mode: m.id })}>
@@ -317,12 +279,6 @@ function FilterPanel({ f, onChange, brands, idPrefix }: { f: Filters; onChange: 
             {m.label}
           </button>
         ))}
-      </Group>
-      <Group title="Talla">
-        {showShoe && <div className="flex w-full flex-wrap gap-2">{SIZES.calzado.map(sizeChip)}</div>}
-        {showCloth && <div className="flex w-full flex-wrap gap-2">{SIZES.ropa.map(sizeChip)}</div>}
-        {showUnique && <div className="flex w-full flex-wrap gap-2">{SIZES.unica.map(sizeChip)}</div>}
-        <p className="hint w-full mt-0">Bajo pedido conseguimos cualquier talla.</p>
       </Group>
       <Group title="Precio">
         {PRICE_PRESETS.map((p) => {
@@ -368,13 +324,6 @@ function FilterPanel({ f, onChange, brands, idPrefix }: { f: Filters; onChange: 
           </div>
         </div>
       </Group>
-      <Group title="Marca">
-        {brands.map((b) => (
-          <button key={b} type="button" className="chip" aria-pressed={f.brand.includes(b)} onClick={() => onChange({ ...f, brand: toggle(f.brand, b) })}>
-            {b}
-          </button>
-        ))}
-      </Group>
     </div>
   );
 }
@@ -385,7 +334,7 @@ function EmptyState({ q, onClear }: { q: string; onClear: () => void }) {
     <div className="mt-8 rounded-3xl border border-dashed border-line px-6 py-14 text-center">
       <p className="font-display text-5xl text-lime md:text-6xl">Nada por aquí, parce…</p>
       <p className="mx-auto mt-3 max-w-md text-mute">
-        No encontramos productos con esos filtros. ¿Lo buscas en una talla o referencia específica? <strong className="text-bone">Te lo conseguimos.</strong>
+        No encontramos productos con esos filtros. ¿Buscas algo que no está? <strong className="text-bone">Te lo conseguimos.</strong>
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-3">
         <a href={href} className="btn btn-lime">

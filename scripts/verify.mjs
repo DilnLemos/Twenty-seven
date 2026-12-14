@@ -1,6 +1,6 @@
 /**
  * Verificación end-to-end del prototipo (Playwright).
- * Uso: npm run build && npx astro preview --port 4322  (en otra terminal)
+ * Uso: npm run db:reset && npx astro dev --port 4322  (en otra terminal)
  *      node scripts/verify.mjs [baseURL]
  * Prueba flujos, errores de consola y enlaces internos rotos.
  */
@@ -16,8 +16,10 @@ const ok = (name, cond, detail = '') => {
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 const consoleErrors = [];
+// Los 404 que la propia prueba provoca a propósito no cuentan como error de consola.
+const expected404 = (m) => /status of 404/.test(m.text()) && /\/(catalogo\/ninos|producto\/no-existe)\//.test(m.location().url);
 ctx.on('page', (p) => {
-  p.on('console', (m) => m.type() === 'error' && consoleErrors.push(`${p.url()}: ${m.text()}`));
+  p.on('console', (m) => m.type() === 'error' && !expected404(m) && consoleErrors.push(`${p.url()}: ${m.text()}`));
   p.on('pageerror', (e) => consoleErrors.push(`${p.url()}: ${e}`));
 });
 // No abrir WhatsApp real: capturar las ventanas nuevas
@@ -30,18 +32,19 @@ await ctx.route(/wa\.me/, (route) => route.fulfill({ status: 200, body: 'wa' }))
 const page = await ctx.newPage();
 const decodeWa = (href) => decodeURIComponent(new URL(href).searchParams.get('text') ?? '');
 
-// ---------- 1. Catálogo y filtros ----------
+// ---------- 1. Catálogo por sección y filtros ----------
+// Requiere la base local con datos de prueba: npm run db:reset
 await page.goto(`${BASE}/catalogo/`, { waitUntil: 'networkidle' });
+ok('/catalogo/ redirige a Hombres', page.url().endsWith('/catalogo/hombres/'), page.url());
 const total = await page.locator('ul.grid > li').count();
-ok('Catálogo muestra 40–60 productos', total >= 40 && total <= 60, `${total}`);
+ok('Catálogo Hombres muestra sus productos', total === 10, `${total}`);
+await page.goto(`${BASE}/catalogo/women-kids/`, { waitUntil: 'networkidle' });
+const wk = await page.locator('ul.grid > li').count();
+ok('Catálogo Women & Kids muestra solo los suyos', wk === 4, `${wk}`);
+const nf = await page.goto(`${BASE}/catalogo/ninos/`);
+ok('Sección inexistente da 404', nf?.status() === 404, `${nf?.status()}`);
 
-await page.getByRole('button', { name: 'Gorras', exact: true }).first().click();
-await page.waitForTimeout(700);
-ok('Filtro de categoría en URL', page.url().includes('categoria=gorras'), page.url());
-const gorras = await page.locator('ul.grid > li').count();
-ok('Filtro de categoría reduce resultados', gorras > 0 && gorras < total, `${gorras}`);
-
-// Bottom sheet móvil: modalidad + talla + precio
+await page.goto(`${BASE}/catalogo/hombres/`, { waitUntil: 'networkidle' });
 await page.getByRole('button', { name: /Filtros/ }).first().click();
 const sheet = page.locator('dialog.sheet--bottom');
 await sheet.waitFor({ state: 'visible' });
@@ -52,50 +55,36 @@ await page.waitForTimeout(700);
 const u = new URL(page.url());
 ok('Bottom sheet aplica modalidad y precio a la URL', u.searchParams.get('modalidad') === 'disponible' && u.searchParams.get('max') === '70000', u.search);
 const chipCount = await page.getByRole('button', { name: /^Quitar filtro/ }).count();
-ok('Chips de filtros activos', chipCount === 3, `${chipCount}`);
+ok('Chips de filtros activos', chipCount === 2, `${chipCount}`);
 await page.getByRole('button', { name: /^Quitar filtro Hasta/ }).click();
 await page.waitForTimeout(500);
 ok('Quitar un chip actualiza la URL', !page.url().includes('max='), page.url());
-
-// Talla (desde el sheet) y marca
-await page.getByRole('button', { name: /Filtros/ }).first().click();
-await sheet.getByRole('button', { name: 'Única', exact: true }).click();
-await sheet.getByRole('button', { name: /^Ver \d+ resultado/ }).click();
-await page.waitForTimeout(500);
-ok('Filtro de talla en URL', page.url().includes('talla=%C3%9Anica') || page.url().includes('talla=Única'), page.url());
-
 await page.getByRole('button', { name: 'Limpiar filtros' }).first().click();
 await page.waitForTimeout(600);
 ok('Limpiar filtros deja la URL sin parámetros', !new URL(page.url()).search, page.url());
 
-// Búsqueda + estado vacío
 await page.fill('#cat-search', 'zzzzzz');
 await page.waitForTimeout(800);
 ok('Búsqueda sin resultados muestra estado vacío con humor', await page.getByText('Nada por aquí, parce…').isVisible());
 const emptyLink = await page.getByRole('link', { name: /te lo conseguimos/i }).first().getAttribute('href');
 ok('Estado vacío enlaza al encargo', emptyLink?.startsWith('/encargos/'), emptyLink ?? '');
-await page.fill('#cat-search', 'kilo');
+await page.fill('#cat-search', 'gorra');
 await page.waitForTimeout(800);
-const kilo = await page.locator('ul.grid > li').count();
-ok('Búsqueda por texto (marca)', kilo > 0 && page.url().includes('q=kilo'), `${kilo}`);
+const gorras = await page.locator('ul.grid > li').count();
+ok('Búsqueda por nombre', gorras === 2 && page.url().includes('q=gorra'), `${gorras}`);
 
-// Orden por precio
-await page.goto(`${BASE}/catalogo/?orden=precio-asc&categoria=calzado`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/catalogo/hombres/?orden=precio-asc`, { waitUntil: 'networkidle' });
 const prices = await page.locator('ul.grid > li .font-display').allTextContents();
 const nums = prices.map((t) => Number(t.replace(/\D/g, ''))).filter(Boolean);
 ok('Filtros leídos desde URL + orden ascendente', nums.length > 3 && nums.every((n, i) => i === 0 || n >= nums[i - 1]), nums.slice(0, 5).join(','));
 
 // ---------- 2. Ficha y lista ----------
-await page.goto(`${BASE}/producto/tenis-ruta-low/`, { waitUntil: 'networkidle' });
-await page.getByRole('button', { name: 'Agregar a la lista' }).click();
-ok('Pide talla antes de agregar', await page.getByText('Elige tu talla primero').isVisible());
-await page.getByRole('radio', { name: 'Talla 41' }).click();
-await page.getByRole('radio', { name: 'Negro' }).click();
+await page.goto(`${BASE}/producto/tenis-urbano-blanco/`, { waitUntil: 'networkidle' });
 await page.getByRole('button', { name: 'Agregar a la lista' }).click();
 await page.waitForTimeout(900);
 const pedirHref = await page.getByRole('link', { name: /Pedir ahora/ }).first().getAttribute('href');
 const pedirText = decodeWa(pedirHref);
-ok('Botón "Pedir ahora" con mensaje (talla y color)', pedirText.includes('Talla: 41') && pedirText.includes('Color: Negro'), pedirText.split('\n')[2]);
+ok('Botón "Pedir ahora" con nombre, precio y enlace', pedirText.includes('*Tenis Urbano Blanco*') && pedirText.includes('$189.900') && pedirText.includes('/producto/tenis-urbano-blanco/'), pedirText.split('\n')[2]);
 
 await page.goto(`${BASE}/producto/gorra-27-neon/`, { waitUntil: 'networkidle' });
 await page.getByRole('button', { name: 'Agregar a la lista' }).click();
@@ -112,15 +101,17 @@ const msg = decodeWa(waHref);
 ok('Mensaje único de WhatsApp al número configurado', waHref.startsWith('https://wa.me/573000000000?text='));
 ok(
   'Mensaje bien codificado (tildes, emojis, saltos de línea, total)',
-  msg.includes('Tenis Ruta Low') && msg.includes('Gorra 27 Neón') && msg.includes('👋') && msg.includes('\n') && msg.includes('$259.800') && msg.includes('Ciudad: Tuluá'),
+  msg.includes('Tenis Urbano Blanco') && msg.includes('Gorra 27 Neón') && msg.includes('👋') && msg.includes('\n') && msg.includes('$249.800') && msg.includes('Ciudad: Tuluá') && !msg.includes('Talla:'),
 );
 console.log('\n--- Mensaje generado ---\n' + msg + '\n------------------------\n');
 await drawer.getByRole('button', { name: 'Cerrar lista' }).click();
 
 // Producto bajo pedido
-await page.goto(`${BASE}/producto/running-pulso-x/`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/producto/tenis-original-encargo/`, { waitUntil: 'networkidle' });
 ok('Bajo pedido: etiqueta y botón "Solicitar encargo"', (await page.getByText('Bajo pedido · ~3 días').first().isVisible()) && (await page.getByRole('link', { name: /Solicitar encargo/ }).first().isVisible()));
-ok('Bajo pedido: precio "Desde"', await page.getByText(/^Desde \$249\.900$/).first().isVisible());
+ok('Bajo pedido: precio "Desde"', await page.getByText(/^Desde \$420\.000$/).first().isVisible());
+const nop = await page.goto(`${BASE}/producto/no-existe/`);
+ok('Producto inexistente da 404', nop?.status() === 404, `${nop?.status()}`);
 
 // ---------- 3. Encargo ----------
 await page.goto(`${BASE}/encargos/`, { waitUntil: 'networkidle' });
@@ -171,22 +162,6 @@ await page.goto(`${BASE}/gift-cards/`, { waitUntil: 'networkidle' });
 await page.fill('#gc-custom', '20000');
 await page.getByRole('button', { name: 'Siguiente' }).click();
 ok('Valor libre respeta el mínimo', await page.getByText('El valor mínimo es $50.000').isVisible());
-
-// ---------- 5. Admin ----------
-await page.goto(`${BASE}/admin/`, { waitUntil: 'networkidle' });
-await page.fill('#ad-name', 'Tenis Demo Reunión');
-await page.fill('#ad-price', '199900');
-await page.getByRole('button', { name: 'Publicar en el catálogo' }).click();
-ok('Admin publica el producto', await page.getByText(/¡Listo en \d+:\d\d!/).isVisible());
-await page.goto(`${BASE}/catalogo/?q=demo`, { waitUntil: 'networkidle' });
-await page.waitForTimeout(600);
-ok('Producto del admin aparece en el catálogo', await page.getByText('Tenis Demo Reunión').first().isVisible());
-await page.getByText('Tenis Demo Reunión').first().click();
-await page.waitForLoadState('networkidle');
-ok('Ficha del producto del admin', page.url().includes('/producto/?id=local-') && (await page.getByRole('heading', { name: 'Tenis Demo Reunión' }).isVisible()), page.url());
-await page.goto(`${BASE}/admin/`, { waitUntil: 'networkidle' });
-const rows = await page.locator('table tbody tr').count();
-ok('Tabla de clics a WhatsApp por producto', rows >= 10, `${rows} filas`);
 
 // ---------- 6. Enlaces internos y consola ----------
 const visited = new Set();

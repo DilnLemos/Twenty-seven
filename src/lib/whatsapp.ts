@@ -15,11 +15,9 @@ const FOOTER = '\n— Enviado desde el catálogo web de TwentySeven';
 export interface OrderLine {
   slug: string;
   name: string;
-  brand: string;
-  size: string;
-  color: string;
+  image: string;
   qty: number;
-  price: number | null;
+  price: number;
   priceFrom?: boolean;
   mode: Product['mode'];
 }
@@ -35,8 +33,8 @@ export function orderTotal(lines: OrderLine[]): { total: number; hasUnpriced: bo
   let total = 0;
   let hasUnpriced = false;
   for (const l of lines) {
-    if (l.price == null || l.mode === 'pedido') hasUnpriced = true;
-    if (l.price != null) total += l.price * l.qty;
+    if (l.mode === 'pedido') hasUnpriced = true;
+    total += l.price * l.qty;
   }
   return { total, hasUnpriced };
 }
@@ -44,14 +42,13 @@ export function orderTotal(lines: OrderLine[]): { total: number; hasUnpriced: bo
 export function orderMessage(lines: OrderLine[], contact: OrderContact = {}, origin: string = site.url): string {
   const out: string[] = ['¡Hola TwentySeven! 👋 Quiero hacer este pedido:', ''];
   lines.forEach((l, i) => {
-    out.push(`${i + 1}. *${l.name}* — ${l.brand}`);
-    out.push(`   Talla: ${l.size} · Color: ${l.color} · Cant: ${l.qty}`);
+    out.push(`${i + 1}. *${l.name}* · Cant: ${l.qty}`);
     out.push(
       `   ${priceLabel({ price: l.price, priceFrom: l.priceFrom, mode: l.mode })} · ${
         l.mode === 'disponible' ? 'Entrega inmediata' : 'Bajo pedido'
       }`,
     );
-    out.push(`   ${origin}/producto/${l.slug}/`);
+    out.push(`   ${origin}${productPath(l)}`);
   });
   const { total, hasUnpriced } = orderTotal(lines);
   out.push('');
@@ -64,29 +61,28 @@ export function orderMessage(lines: OrderLine[], contact: OrderContact = {}, ori
     if (contact.notes) out.push(`Notas: ${contact.notes}`);
   }
   out.push('');
-  out.push('¿Me confirman disponibilidad? 🙌');
+  out.push('¿Me confirman disponibilidad? Te cuento la talla por aquí. 🙌');
   out.push(FOOTER);
   return out.join('\n');
 }
 
-export function productMessage(p: Product, size: string, color: string, origin: string = site.url): string {
+export function productMessage(p: Product, origin: string = site.url): string {
   const encargo = p.mode === 'pedido';
   return [
     encargo ? '¡Hola TwentySeven! Quiero *solicitar este encargo*:' : '¡Hola TwentySeven! Quiero *pedir este producto*:',
     '',
-    `*${p.name}* — ${p.brand}`,
-    `Talla: ${size} · Color: ${color}`,
+    `*${p.name}*`,
     `Precio: ${priceLabel(p)}`,
     `Modalidad: ${encargo ? 'Bajo pedido (~3 días hábiles)' : 'Entrega inmediata'}`,
     `${origin}${productPath(p)}`,
     '',
-    encargo ? '¿Me confirman disponibilidad y precio final con el proveedor?' : '¿Está disponible para hoy?',
+    encargo ? '¿Me confirman disponibilidad y precio final con el proveedor? Te cuento la talla por aquí.' : '¿Está disponible para hoy? Te cuento la talla por aquí.',
     FOOTER,
   ].join('\n');
 }
 
-export function productPath(p: Pick<Product, 'slug' | 'local'>): string {
-  return p.local ? `/producto/?id=${encodeURIComponent(p.slug)}` : `/producto/${p.slug}/`;
+export function productPath(p: Pick<Product, 'slug'>): string {
+  return `/producto/${p.slug}/`;
 }
 
 export interface EncargoData {

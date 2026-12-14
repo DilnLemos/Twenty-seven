@@ -1,48 +1,25 @@
-export type Category = 'calzado' | 'gorras' | 'ropa' | 'accesorios';
 export type Mode = 'disponible' | 'pedido';
+export type Section = 'hombres' | 'women-kids';
 
-/** Silueta que dibuja el placeholder SVG del producto. */
-export type ArtKind =
-  | 'tenis'
-  | 'tenis-alto'
-  | 'running'
-  | 'guayo'
-  | 'chancla'
-  | 'gorra'
-  | 'bucket'
-  | 'camiseta'
-  | 'buzo'
-  | 'jogger'
-  | 'gafas'
-  | 'morral'
-  | 'medias'
-  | 'canguro';
+export const SECTIONS: { id: Section; label: string }[] = [
+  { id: 'hombres', label: 'Hombres' },
+  { id: 'women-kids', label: 'Women & Kids' },
+];
 
-export interface ProductColor {
-  name: string;
-  hex: string;
-}
+export const isSection = (v: string | undefined): v is Section => SECTIONS.some((s) => s.id === v);
 
+/** Plan C, carga básica: foto, nombre, precio, modalidad y sección. Nada más. */
 export interface Product {
   slug: string;
   name: string;
-  category: Category;
-  kind: ArtKind;
-  brand: string;
-  /** Precio en COP. `null` = "A consultar". */
-  price: number | null;
+  /** Precio en COP. */
+  price: number;
   /** En bajo pedido el precio se muestra como "Desde $X". */
   priceFrom?: boolean;
   mode: Mode;
-  sizes: string[];
-  colors: ProductColor[];
-  /** Fecha ISO para ordenar por novedades. */
+  section: Section;
+  /** Ruta pública de la foto (R2 vía /fotos/…, o un archivo estático en desarrollo). */
+  image: string;
+  /** Fecha ISO de carga: ordena por novedades. */
   addedAt: string;
-  description: string;
-  highlights: string[];
-  featured?: boolean;
-  /** Foto real (data URL) — solo productos subidos desde /admin. */
-  image?: string;
-  /** true si viene del admin de demostración (localStorage). */
-  local?: boolean;
 }

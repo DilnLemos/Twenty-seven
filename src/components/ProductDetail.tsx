@@ -1,73 +1,21 @@
-/**
- * Ficha de producto. Recibe el producto (páginas estáticas) o lo busca por ?id=
- * (productos subidos desde el admin de demostración, guardados en localStorage).
- */
+/** Ficha de producto: foto, nombre, precio, modalidad y botón de WhatsApp. */
 import { useEffect, useRef, useState } from 'react';
-import { CATEGORIES, SIZES } from '../data/products';
-import type { Product } from '../data/types';
+import { SECTIONS, type Product } from '../data/types';
 import { flyToList } from '../lib/fly';
 import { priceLabel } from '../lib/format';
 import { addToOrder, trackWhatsAppClick } from '../lib/stores';
-import { useAllProducts } from '../lib/useProducts';
 import { productMessage, productPath, waLink } from '../lib/whatsapp';
 import { useOrigin } from '../lib/useOrigin';
 import Icon from './Icon';
-import ProductArt from './ProductArt';
 import ProductCard, { ModeTag } from './ProductCard';
 
-const VIEWS = [
-  { id: 'studio', label: 'Vista principal' },
-  { id: 'poster', label: 'Póster de campaña' },
-  { id: 'detail', label: 'Detalles' },
-] as const;
-
-function familySizes(p: Product): string[] {
-  if (p.category === 'calzado') return [...SIZES.calzado];
-  if (p.category === 'ropa') return [...SIZES.ropa];
-  return [...SIZES.unica];
-}
-
-export default function ProductDetail({ initial }: { initial?: Product }) {
-  const all = useAllProducts();
-  const [localId, setLocalId] = useState<string | null>(null);
-  useEffect(() => {
-    if (!initial) setLocalId(new URLSearchParams(window.location.search).get('id'));
-  }, [initial]);
-  const product = initial ?? all.find((p) => p.slug === localId);
-
-  if (!product) {
-    return (
-      <div className="mx-auto max-w-xl px-4 py-24 text-center">
-        <p className="font-display text-5xl text-lime">{localId === null ? 'Cargando…' : 'Este producto ya no está'}</p>
-        {localId !== null && (
-          <p className="mt-3 text-mute">
-            Puede que lo hayan borrado desde el admin de demostración.{' '}
-            <a className="text-lime underline" href="/catalogo/">
-              Volver al catálogo
-            </a>
-          </p>
-        )}
-      </div>
-    );
-  }
-  return <Detail key={product.slug} p={product} all={all} />;
-}
-
-function Detail({ p, all }: { p: Product; all: Product[] }) {
-  const [view, setView] = useState(0);
-  const [color, setColor] = useState(0);
-  const [size, setSize] = useState<string>(p.sizes.length === 1 ? p.sizes[0] : '');
-  const [sizeError, setSizeError] = useState(false);
+export default function ProductDetail({ product: p, related }: { product: Product; related: Product[] }) {
   const [toast, setToast] = useState<string | null>(null);
   const media = useRef<HTMLDivElement>(null);
-  const sizeGroup = useRef<HTMLDivElement>(null);
   const cta = useRef<HTMLDivElement>(null);
   const [showBar, setShowBar] = useState(false);
   const pedido = p.mode === 'pedido';
-  const category = CATEGORIES.find((c) => c.id === p.category);
-  const sizes = familySizes(p);
-  const related = all.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 8);
-  const colorName = p.colors[color]?.name ?? '';
+  const section = SECTIONS.find((s) => s.id === p.section);
   const origin = useOrigin();
 
   useEffect(() => {
@@ -85,28 +33,13 @@ function Detail({ p, all }: { p: Product; all: Product[] }) {
     return () => io.disconnect();
   }, []);
 
-  const requireSize = (): boolean => {
-    if (size) return true;
-    setSizeError(true);
-    sizeGroup.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    sizeGroup.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({ preventScroll: true });
-    return false;
-  };
-
   const add = () => {
-    if (!requireSize()) return;
-    addToOrder({ slug: p.slug, name: p.name, brand: p.brand, size, color: colorName, qty: 1, price: p.price, priceFrom: p.priceFrom, mode: p.mode });
+    addToOrder({ slug: p.slug, name: p.name, image: p.image, qty: 1, price: p.price, priceFrom: p.priceFrom, mode: p.mode });
     flyToList(media.current);
     setToast('Agregado a tu lista');
   };
 
-  const order = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (!requireSize()) {
-      e.preventDefault();
-      return;
-    }
-    trackWhatsAppClick([p.slug]);
-  };
+  const order = () => trackWhatsAppClick([p.slug]);
 
   const share = async () => {
     const url = window.location.origin + productPath(p);
@@ -122,7 +55,7 @@ function Detail({ p, all }: { p: Product; all: Product[] }) {
     }
   };
 
-  const waHref = waLink(productMessage(p, size || '(por definir)', colorName, origin));
+  const waHref = waLink(productMessage(p, origin));
   const mainLabel = pedido ? 'Solicitar encargo' : 'Pedir ahora';
 
   return (
@@ -137,8 +70,8 @@ function Detail({ p, all }: { p: Product; all: Product[] }) {
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <a href={`/catalogo/?categoria=${p.category}`} className="hover:text-lime">
-                {category?.label}
+              <a href={`/catalogo/${p.section}/`} className="hover:text-lime">
+                {section?.label}
               </a>
             </li>
             <li aria-hidden="true">/</li>
@@ -149,134 +82,22 @@ function Detail({ p, all }: { p: Product; all: Product[] }) {
         </nav>
 
         <div className="mt-5 grid gap-8 md:grid-cols-2 lg:gap-14">
-          {/* Galería */}
-          <div>
-            <div ref={media} className="img-glitch relative aspect-[4/5] overflow-hidden rounded-3xl bg-graphite">
-              {p.image ? (
-                <ProductArt product={p} className="absolute inset-0 h-full w-full" />
-              ) : (
-                VIEWS.map((v, i) => (
-                  <div
-                    key={v.id}
-                    className="absolute inset-0 transition-opacity duration-300"
-                    style={{ opacity: view === i ? 1 : 0 }}
-                    aria-hidden={view !== i}
-                  >
-                    <ProductArt product={p} variant={v.id} colorIndex={color} className="h-full w-full" />
-                  </div>
-                ))
-              )}
-              <span className="absolute left-3 top-3 rounded-full bg-ink/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-mute">
-                Imagen ilustrativa
-              </span>
-            </div>
-            {!p.image && (
-              <div className="mt-3 flex gap-2" role="group" aria-label="Imágenes del producto">
-                {VIEWS.map((v, i) => (
-                  <button
-                    key={v.id}
-                    type="button"
-                    onClick={() => setView(i)}
-                    aria-pressed={view === i}
-                    className={`h-20 w-16 overflow-hidden rounded-xl transition-[box-shadow,opacity] duration-200 ${
-                      view === i ? 'opacity-100 shadow-[0_0_0_2px_var(--color-lime)]' : 'opacity-60 hover:opacity-100'
-                    }`}
-                  >
-                    <ProductArt product={p} variant={v.id} colorIndex={color} className="h-full w-full" alt="" />
-                    <span className="sr-only">{v.label}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+          <div ref={media} className="img-glitch relative aspect-[4/5] overflow-hidden rounded-3xl bg-graphite">
+            <img src={p.image} alt={p.name} width={800} height={1000} className="absolute inset-0 h-full w-full object-cover" />
           </div>
 
-          {/* Información */}
           <div className="md:sticky md:top-[calc(var(--header-h)+24px)] md:self-start">
             <ModeTag mode={p.mode} />
-            <p className="mt-4 text-xs font-black uppercase tracking-[0.18em] text-mute">{p.brand}</p>
-            <h1 className="font-display mt-1 text-5xl md:text-6xl">{p.name}</h1>
-            <p className={`font-display mt-3 text-5xl ${pedido || p.price == null ? 'text-bone' : 'text-lime'}`}>{priceLabel(p)}</p>
+            <h1 className="font-display mt-4 text-5xl md:text-6xl">{p.name}</h1>
+            <p className={`font-display mt-3 text-5xl ${pedido ? 'text-bone' : 'text-lime'}`}>{priceLabel(p)}</p>
             {pedido && (
               <p className="mt-2 flex items-start gap-2 text-sm text-mute">
                 <Icon name="clock" size={18} className="mt-0.5 shrink-0" />
                 Confirmamos disponibilidad y precio con el proveedor. Entrega aproximada: 3 días hábiles.
               </p>
             )}
+            <p className="mt-4 text-sm text-mute">La talla la acordamos por WhatsApp al hacer tu pedido.</p>
 
-            {/* Color */}
-            <fieldset className="mt-6">
-              <legend className="label">
-                Color: <span className="font-semibold text-mute">{colorName}</span>
-              </legend>
-              <div className="flex gap-2" role="radiogroup" aria-label="Color">
-                {p.colors.map((c, i) => (
-                  <button
-                    key={c.name}
-                    type="button"
-                    role="radio"
-                    aria-checked={color === i}
-                    aria-label={c.name}
-                    onClick={() => setColor(i)}
-                    className={`tap rounded-full p-1 transition-[box-shadow] duration-200 ${
-                      color === i ? 'shadow-[0_0_0_2px_var(--color-lime)]' : 'shadow-[0_0_0_1px_var(--color-line)]'
-                    }`}
-                  >
-                    <span className="block h-9 w-9 rounded-full border border-white/15" style={{ background: c.hex }} />
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-
-            {/* Talla */}
-            <fieldset className="mt-5">
-              <legend className="label flex w-full items-center justify-between">
-                <span>Talla {size && <span className="font-semibold text-mute">: {size}</span>}</span>
-                {p.category === 'calzado' && (
-                  <a href="/encargos/#ayuda-talla" className="text-xs font-bold text-lime underline underline-offset-4">
-                    ¿No sabes tu talla?
-                  </a>
-                )}
-              </legend>
-              <div ref={sizeGroup} className="flex flex-wrap gap-2" role="radiogroup" aria-label="Talla" aria-describedby={sizeError ? 'size-error' : undefined}>
-                {sizes.map((s) => {
-                  const available = p.sizes.includes(s);
-                  return (
-                    <button
-                      key={s}
-                      type="button"
-                      role="radio"
-                      aria-checked={size === s}
-                      disabled={!available}
-                      onClick={() => {
-                        setSize(s);
-                        setSizeError(false);
-                      }}
-                      className={`chip min-h-12 min-w-12 justify-center px-3 ${!available ? 'line-through opacity-40' : ''}`}
-                      aria-label={available ? `Talla ${s}` : `Talla ${s}, agotada en tienda`}
-                    >
-                      {s}
-                    </button>
-                  );
-                })}
-              </div>
-              {sizeError && (
-                <p id="size-error" className="error" role="alert">
-                  Elige tu talla primero, parce.
-                </p>
-              )}
-              {!pedido && p.sizes.length < sizes.length && (
-                <p className="hint">
-                  ¿No está tu talla?{' '}
-                  <a className="text-lime underline" href={`/encargos/?modelo=${encodeURIComponent(p.name)}`}>
-                    Pídela bajo encargo
-                  </a>
-                  .
-                </p>
-              )}
-              {pedido && <p className="hint">Bajo pedido conseguimos cualquier talla. Te ayudamos a verificarla con la foto de la etiqueta.</p>}
-            </fieldset>
-
-            {/* Acciones */}
             <div ref={cta} className="mt-6 grid gap-3 sm:grid-cols-2">
               <a href={waHref} target="_blank" rel="noopener" onClick={order} className="btn btn-lime pulse">
                 <Icon name="chat" /> {mainLabel}
@@ -287,16 +108,6 @@ function Detail({ p, all }: { p: Product; all: Product[] }) {
             </div>
             <p className="mt-2 text-xs text-mute">Se abre WhatsApp con el mensaje ya escrito. No se cobra nada en la página.</p>
 
-            <ul className="mt-7 grid grid-cols-3 gap-2">
-              {p.highlights.map((h) => (
-                <li key={h} className="rounded-2xl bg-graphite-2 p-3 text-center text-xs font-bold">
-                  <Icon name="check" className="mx-auto mb-1 text-lime" />
-                  {h}
-                </li>
-              ))}
-            </ul>
-            <p className="mt-5 leading-relaxed text-bone/90">{p.description}</p>
-
             <ul className="mt-6 space-y-2 border-t border-line pt-5 text-sm">
               <li className="flex items-center gap-3">
                 <Icon name="truck" className="text-lime" /> Envíos a todo el país · contra entrega disponible
@@ -305,7 +116,7 @@ function Detail({ p, all }: { p: Product; all: Product[] }) {
                 <Icon name="credit" className="text-lime" /> Paga con Sistecrédito en tienda
               </li>
               <li className="flex items-center gap-3">
-                <Icon name="ruler" className="text-lime" /> Verificamos tu talla con foto de la etiqueta
+                <Icon name="ruler" className="text-lime" /> Verificamos tu talla antes de enviar
               </li>
             </ul>
 
@@ -337,8 +148,8 @@ function Detail({ p, all }: { p: Product; all: Product[] }) {
               <h2 id="rel-title" className="font-display text-4xl md:text-5xl">
                 También te puede <span className="text-lime">gustar</span>
               </h2>
-              <a href={`/catalogo/?categoria=${p.category}`} className="hidden shrink-0 text-sm font-bold text-lime underline underline-offset-4 sm:block">
-                Ver más {category?.label.toLowerCase()}
+              <a href={`/catalogo/${p.section}/`} className="hidden shrink-0 text-sm font-bold text-lime underline underline-offset-4 sm:block">
+                Ver más de {section?.label}
               </a>
             </div>
             <ul className="snap-row -mx-4 mt-6 auto-cols-[46%] gap-3 px-4 pb-2 sm:auto-cols-[31%] md:mx-0 md:px-0 lg:auto-cols-[23.5%] lg:gap-5">

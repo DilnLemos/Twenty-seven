@@ -6,17 +6,14 @@ import { useEffect, useRef, useState } from 'react';
 import { formatCOP, priceLabel } from '../lib/format';
 import { useLocalStore } from '../lib/store';
 import { orderStore, trackWhatsAppClick } from '../lib/stores';
-import { useAllProducts } from '../lib/useProducts';
 import { orderMessage, orderTotal, waLink } from '../lib/whatsapp';
 import { useOrigin } from '../lib/useOrigin';
 import Icon from './Icon';
-import ProductArt from './ProductArt';
 
 const DELIVERY = ['Recojo en tienda', 'Envío a domicilio', 'Contra entrega', 'Sistecrédito (en tienda)'];
 
 export default function OrderList() {
   const lines = useLocalStore(orderStore);
-  const all = useAllProducts();
   const dialog = useRef<HTMLDialogElement>(null);
   const badge = useRef<HTMLSpanElement>(null);
   const [contact, setContact] = useState({ name: '', city: '', delivery: DELIVERY[0] });
@@ -108,18 +105,13 @@ export default function OrderList() {
             <>
               <ul className="flex-1 space-y-3 overflow-y-auto px-5 py-4">
                 {lines.map((l, i) => {
-                  const p = all.find((x) => x.slug === l.slug);
-                  const ci = p ? Math.max(0, p.colors.findIndex((c) => c.name === l.color)) : 0;
                   return (
-                    <li key={`${l.slug}-${l.size}-${l.color}`} className="flex gap-3 rounded-2xl bg-graphite-2 p-3">
+                    <li key={l.slug} className="flex gap-3 rounded-2xl bg-graphite-2 p-3">
                       <div className="h-24 w-20 shrink-0 overflow-hidden rounded-xl">
-                        {p && <ProductArt product={p} colorIndex={ci} className="h-full w-full" alt="" />}
+                        <img src={l.image} alt="" width={160} height={200} className="h-full w-full object-cover" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <p className="truncate font-bold">{l.name}</p>
-                        <p className="text-xs text-mute">
-                          {l.brand} · Talla {l.size} · {l.color}
-                        </p>
                         <p className="mt-1 text-sm font-bold text-lime">
                           {priceLabel({ price: l.price, priceFrom: l.priceFrom, mode: l.mode })}
                           <span className="ml-2 text-xs font-semibold text-mute">

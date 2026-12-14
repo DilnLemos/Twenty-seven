@@ -1,29 +1,22 @@
--- Catálogo. Un producto = una fila; tallas, colores y destacados van como JSON.
+-- Catálogo (Plan C, carga básica): foto, nombre, precio, modalidad y sección.
 CREATE TABLE products (
-  slug        TEXT PRIMARY KEY,
-  name        TEXT NOT NULL,
-  category    TEXT NOT NULL CHECK (category IN ('calzado','gorras','ropa','accesorios')),
-  kind        TEXT NOT NULL,                       -- silueta del placeholder SVG
-  brand       TEXT NOT NULL,
-  price       INTEGER,                             -- COP; NULL = "A consultar"
-  price_from  INTEGER NOT NULL DEFAULT 0,
-  mode        TEXT NOT NULL CHECK (mode IN ('disponible','pedido')),
-  sizes       TEXT NOT NULL,                       -- JSON string[]
-  colors      TEXT NOT NULL,                       -- JSON {name,hex}[]
-  description TEXT NOT NULL,
-  highlights  TEXT NOT NULL,                       -- JSON string[]
-  featured    INTEGER NOT NULL DEFAULT 0,
-  image_key   TEXT,                                -- clave del objeto en R2
-  added_at    TEXT NOT NULL,
-  active      INTEGER NOT NULL DEFAULT 1,          -- 0 = dado de baja (no se borra)
-  updated_at  TEXT NOT NULL
+  slug       TEXT PRIMARY KEY,                    -- sale del nombre
+  name       TEXT NOT NULL,
+  price      INTEGER NOT NULL CHECK (price > 0),  -- COP
+  price_from INTEGER NOT NULL DEFAULT 0,          -- 1 = "Desde $X" (solo bajo pedido)
+  mode       TEXT NOT NULL CHECK (mode IN ('disponible','pedido')),
+  section    TEXT NOT NULL CHECK (section IN ('hombres','women-kids')),
+  image      TEXT NOT NULL,                       -- ruta pública de la foto
+  added_at   TEXT NOT NULL,
+  active     INTEGER NOT NULL DEFAULT 1,          -- 0 = dado de baja (no se borra)
+  updated_at TEXT NOT NULL
 );
-CREATE INDEX products_active_added ON products (active, added_at DESC);
+CREATE INDEX products_section_added ON products (active, section, added_at DESC);
 
 -- Clics a WhatsApp por producto y día (se acumulan, no crece por clic).
 CREATE TABLE clicks (
   slug  TEXT NOT NULL,
-  day   TEXT NOT NULL,                             -- YYYY-MM-DD
+  day   TEXT NOT NULL,                            -- YYYY-MM-DD
   count INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (slug, day)
 );

@@ -7,17 +7,18 @@ import Splash from '../components/Splash.astro';
 import ReelPhone from '../components/ReelPhone.astro';
 import IllustratedMap from '../components/IllustratedMap.astro';
 import ProductCard from '../components/ProductCard';
-import ProductArt from '../components/ProductArt';
 import Icon from '../components/Icon';
-import { products } from '../data/products';
+import { getProducts } from '../lib/db';
 import { reels } from '../data/reels';
 import { testimonials } from '../data/testimonials';
 import { site } from '../config/site';
 import { waLink, generalMessage } from '../lib/whatsapp';
 
-const featured = products.filter((p) => p.featured);
-const hero = products.find((p) => p.slug === 'tenis-cauca-retro')!;
-const heroCap = products.find((p) => p.slug === 'gorra-27-neon')!;
+export const prerender = false;
+
+const nuevos = await getProducts({ limit: 9 });
+const latest = nuevos.slice(0, 8);
+const [hero, heroCap] = nuevos;
 
 const pieces = [
   {
@@ -82,12 +83,16 @@ const pieces = [
           <Neon27 size={300} class="w-[78%] max-w-[340px]" />
         </div>
         <div class="relative z-20 -mt-16 grid grid-cols-2 gap-3 md:-mt-20">
-          <div class="overflow-hidden rounded-2xl shadow-2xl" data-sticker="-5">
-            <ProductArt product={hero} variant="poster" className="block w-full" alt="" />
-          </div>
-          <div class="mt-10 overflow-hidden rounded-2xl shadow-2xl" data-sticker="6" data-delay="0.15">
-            <ProductArt product={heroCap} className="block w-full" alt="" />
-          </div>
+          {hero && (
+            <div class="overflow-hidden rounded-2xl shadow-2xl" data-sticker="-5">
+              <img src={hero.image} alt="" width="800" height="1000" class="block w-full" />
+            </div>
+          )}
+          {heroCap && (
+            <div class="mt-10 overflow-hidden rounded-2xl shadow-2xl" data-sticker="6" data-delay="0.15">
+              <img src={heroCap.image} alt="" width="800" height="1000" class="block w-full" />
+            </div>
+          )}
         </div>
         <span
           class="font-display absolute -right-2 top-[44%] z-30 rounded-md bg-bone px-3 py-1.5 text-xl text-ink shadow-[4px_5px_0_#000] md:text-2xl"
@@ -154,18 +159,18 @@ const pieces = [
     <div class="bg-graphite pb-16 pt-8">
       <div class="mx-auto flex max-w-7xl items-end justify-between gap-4 px-4 md:px-6">
         <h2 id="dest-title" class="font-display text-5xl md:text-7xl" data-kinetic>
-          Lo más <span class="text-lime" data-punch>pedido</span>
+          Lo <span class="text-lime" data-punch>nuevo</span>
         </h2>
         <a href="/catalogo/" class="hidden shrink-0 text-sm font-bold text-lime underline underline-offset-4 sm:block">Ver todo el catálogo</a>
       </div>
-      <p class="mx-auto mt-2 max-w-7xl px-4 text-sm text-mute md:px-6">Desliza → · Precios de ejemplo</p>
+      <p class="mx-auto mt-2 max-w-7xl px-4 text-sm text-mute md:px-6">Desliza → · Lo último que llegó</p>
       <ul
         class="snap-row mx-auto mt-6 max-w-7xl auto-cols-[62%] gap-4 px-4 pb-4 sm:auto-cols-[38%] md:px-6 lg:auto-cols-[23.5%]"
-        aria-label="Productos destacados"
+        aria-label="Productos nuevos"
         data-stagger
       >
         {
-          featured.map((p) => (
+          latest.map((p) => (
             <li>
               <ProductCard product={p} />
             </li>
@@ -176,8 +181,8 @@ const pieces = [
             href="/catalogo/"
             class="flex aspect-[4/5] flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] bg-lime p-6 text-center text-ink"
           >
-            <span class="font-display text-5xl">+{products.length - featured.length}</span>
-            <span class="font-bold">productos más en el catálogo</span>
+            <span class="font-display text-5xl">Ver todo</span>
+            <span class="font-bold">el catálogo completo</span>
             <Icon name="arrow" size={28} />
           </a>
         </li>

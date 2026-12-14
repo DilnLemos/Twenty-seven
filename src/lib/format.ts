@@ -14,7 +14,6 @@ export function formatCOP(value: number): string {
 
 /** Precio visible según la modalidad del producto. */
 export function priceLabel(p: Pick<Product, 'price' | 'priceFrom' | 'mode'>): string {
-  if (p.price == null) return 'A consultar';
   if (p.mode === 'pedido' && p.priceFrom) return `Desde ${formatCOP(p.price)}`;
   return formatCOP(p.price);
 }
