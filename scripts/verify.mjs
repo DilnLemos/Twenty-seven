@@ -217,6 +217,7 @@ await page.locator('dialog[open] [role="radiogroup"][aria-label="Talla"] button'
 await page.locator('dialog[open]').getByRole('button', { name: 'Agregar a la lista' }).click();
 await page.locator('dialog[open]').waitFor({ state: 'detached' });
 ok('Productos: el «+» agrega el producto a la lista sin salir de la página', (await page.evaluate(() => JSON.parse(localStorage.getItem('t27:lista') || '[]').length)) === antes + 1 && new URL(page.url()).pathname === '/');
+ok('Inicio: sin desbordamiento horizontal', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 ok('Compra en tres pasos: tres pasos y enlace al catálogo', (await page.locator('#como-comprar-title').innerText()).toLowerCase().includes('tres pasos') && (await page.locator('section[aria-labelledby="como-comprar-title"] ol > li h3').count()) === 3 && (await page.locator('section[aria-labelledby="como-comprar-title"] a[href="/catalogo/"]').count()) === 1);
 await page.mouse.move(400, 400);
 await page.locator('#order-list-btn').click();
