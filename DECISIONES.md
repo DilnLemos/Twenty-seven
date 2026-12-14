@@ -37,7 +37,7 @@ _Prototipo construido el 26 de noviembre de 2026._
 - **Todos los productos (53)**, sus nombres, precios, tallas y colores.
 - **Marcas inventadas:** Urbano Lab, Norte 27, Asfalto, Brisa Sport, Kilo Street, Cañaduzal, Ruta Valle y Pulso. No hay nombres, logos ni imágenes de marcas reales.
 - **Imágenes:** ilustraciones SVG propias (siluetas tipo calcomanía sobre composiciones de póster). No se usó ninguna foto de terceros ni de las redes de la tienda.
-- **WhatsApp `573000000000`**, la dirección "Calle 0 # 00-00", el horario y el mapa (ilustrado, sin API).
+- **El horario.** (El WhatsApp `+57 311 379 9559` y la dirección Calle 9A, Roldanillo, sí son reales; el mapa es Google Maps embebido sin API key.)
 - **Testimonios** (marcados "de ejemplo"), reels (maquetas animadas con vistas aproximadas) y la tabla de clics del admin.
 - Las cifras de comunidad (+1.400 seguidores, 7.000 vistas) vienen del análisis estratégico y se presentan como aproximadas.
 

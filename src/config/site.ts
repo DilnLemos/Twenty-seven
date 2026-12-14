@@ -3,7 +3,7 @@
  * ------------------------------------------------------------
  * Este es el ÚNICO archivo que hay que tocar para cambiar el número
  * de WhatsApp, la dirección, el horario o las redes.
- * Todo lo marcado como "ejemplo" es ficticio y se debe confirmar con el dueño.
+ * Lo marcado como "ejemplo" es ficticio y se debe confirmar con el dueño.
  */
 export const site = {
   name: 'TwentySeven',
@@ -18,17 +18,17 @@ export const site = {
   /** Es un prototipo: muestra la banda "PROTOTIPO" y pide a buscadores no indexar. */
   isPrototype: true,
 
-  /** Número de WhatsApp en formato internacional, sin "+" ni espacios. FICTICIO. */
-  whatsapp: '573000000000',
-  whatsappDisplay: '+57 300 000 0000',
+  /** Número de WhatsApp de la tienda en formato internacional, sin "+" ni espacios. */
+  whatsapp: '573113799559',
+  whatsappDisplay: '+57 311 379 9559',
 
   address: {
-    street: 'Calle 0 # 00-00 (dirección de ejemplo)',
-    area: 'Centro',
+    street: 'Calle 9A',
     city: 'Roldanillo',
     region: 'Valle del Cauca',
     country: 'CO',
-    note: 'Ubicación de ejemplo — por confirmar con el dueño',
+    /** Lo que se busca en Google Maps (mapa embebido y botón "Cómo llegar"). */
+    mapsQuery: 'Calle 9A, Roldanillo, Valle del Cauca, Colombia',
   },
 
   hours: [

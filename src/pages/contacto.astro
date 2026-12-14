@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon';
-import IllustratedMap from '../components/IllustratedMap.astro';
+import StoreMap from '../components/StoreMap.astro';
 import Neon27 from '../components/Neon27.astro';
 import { site } from '../config/site';
 import { waLink, generalMessage } from '../lib/whatsapp';
@@ -18,12 +18,11 @@ import { waLink, generalMessage } from '../lib/whatsapp';
       <Neon27 size={150} class="hidden shrink-0 md:block" />
     </div>
     <div class="mt-10 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-      <IllustratedMap class="aspect-[10/7]" />
+      <StoreMap class="aspect-[10/7]" />
       <div class="space-y-4" data-stagger>
         <div class="rounded-3xl bg-graphite p-6">
           <h2 class="flex items-center gap-2 text-lg font-bold"><Icon name="pin" className="text-lime" /> Dirección</h2>
-          <address class="mt-2 not-italic text-bone/90">{site.address.street}<br />{site.address.area}, {site.address.city}, {site.address.region}</address>
-          <p class="mt-1 text-xs text-mute">{site.address.note}</p>
+          <address class="mt-2 not-italic text-bone/90">{site.address.street}<br />{site.address.city}, {site.address.region}</address>
         </div>
         <div class="rounded-3xl bg-graphite p-6">
           <h2 class="flex items-center gap-2 text-lg font-bold"><Icon name="clock" className="text-lime" /> Horario</h2>
@@ -35,10 +34,9 @@ import { waLink, generalMessage } from '../lib/whatsapp';
         <div class="rounded-3xl bg-graphite p-6">
           <h2 class="flex items-center gap-2 text-lg font-bold"><Icon name="chat" className="text-lime" /> WhatsApp oficial</h2>
           <p class="mt-2 font-display text-3xl">{site.whatsappDisplay}</p>
-          <p class="text-xs text-mute">Número ficticio del prototipo. En la V1: un solo número oficial en todos los canales.</p>
           <a href={waLink(generalMessage())} target="_blank" rel="noopener" class="btn btn-lime pulse mt-4 w-full"><Icon name="chat" /> Escribir por WhatsApp</a>
         </div>
-        <div class="flex gap-3">
+        <div class="flex flex-wrap gap-3">
           <a href={site.social.instagram.url} target="_blank" rel="noopener" class="btn btn-ghost flex-1"><Icon name="camera" /> {site.social.instagram.handle}</a>
           <a href={site.social.tiktok.url} target="_blank" rel="noopener" class="btn btn-ghost flex-1"><Icon name="music" /> TikTok</a>
         </div>
