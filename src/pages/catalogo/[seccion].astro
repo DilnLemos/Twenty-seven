@@ -43,9 +43,9 @@ const itemList = {
   description={`Tenis, ropa y gorras para ${audience} con precio y talla a la vista. Pídelos por WhatsApp en TwentySeven y recíbelos en todo el país.`}
   jsonLd={[itemList, breadcrumbs]}
 >
-  <!-- Ruta y título (Figma 63:559); el carrusel, las pestañas y el resto viven en la isla React -->
+  <!-- Ruta y título (Figma 63:559 móvil; en escritorio sin ruta y en dos líneas, 28:240); el carrusel, las pestañas y el resto viven en la isla React -->
   <Catalog client:load products={products} section={seccion}>
-    <nav aria-label="Ruta de navegación" class="cat-crumb text-xs">
+    <nav aria-label="Ruta de navegación" class="cat-crumb text-xs lg:hidden">
       <ol class="flex flex-wrap items-center gap-x-2">
         <li><a href="/" class="font-medium">Inicio</a></li>
         <li aria-hidden="true">/</li>
@@ -54,10 +54,9 @@ const itemList = {
         <li><span class="cat-crumb-now font-bold" aria-current="page">{label}</span></li>
       </ol>
     </nav>
-    <h1 class="cat-title text-[30px] font-bold min-[360px]:text-[36px] uppercase leading-[1.04] tracking-[-0.025em] sm:text-5xl lg:text-6xl xl:text-[50px] min-[1400px]:text-[56px]" data-kinetic data-now>
-      <span class="block">Descubre todo</span>
-      <span class="block">lo que tenemos</span>
-      <span class="cat-hl-wrap block"><span class="cat-hl block w-fit" data-punch>para ti</span></span>
+    <h1 class="cat-title text-[30px] font-bold min-[360px]:text-[36px] uppercase leading-[1.04] tracking-[-0.025em] sm:text-5xl lg:text-center lg:text-[60px] lg:leading-[1.08] lg:tracking-[-1.2px]" data-kinetic data-now>
+      <span class="block">Descubre todo<br class="lg:hidden" /> lo que<span class="lg:hidden"> tenemos</span></span>
+      <span class="cat-hl-wrap block"><span class="cat-hl block w-fit" data-punch><span class="hidden lg:inline">tenemos </span>para ti</span></span>
       <span class="sr-only"> · catálogo {label}</span>
     </h1>
   </Catalog>

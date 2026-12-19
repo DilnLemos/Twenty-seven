@@ -120,8 +120,72 @@ const ld = [business, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) :
         <Icon name="chat" size={26} />
       </a>
     )}
+    <style is:global>
+      /* Se oculta mientras la barra del catálogo ocupa su esquina; conserva las transiciones de .btn */
+      a[data-floating-wa] {
+        transition:
+          opacity 180ms ease-out,
+          transform var(--duration-press) var(--ease-out),
+          background-color var(--duration-ui) ease,
+          color var(--duration-ui) ease,
+          box-shadow var(--duration-ui) ease,
+          visibility 0s linear 0s;
+      }
+      a[data-floating-wa][data-hidden] {
+        opacity: 0;
+        transform: translateY(8px) scale(0.9);
+        pointer-events: none;
+        visibility: hidden;
+        animation-play-state: paused;
+        transition:
+          opacity 180ms ease-out,
+          transform 180ms ease-out,
+          visibility 0s linear 180ms;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        a[data-floating-wa][data-hidden] { transform: none; }
+      }
+    </style>
     <div class="cursor-dot" aria-hidden="true"></div>
     <script>
+      // Oculta el FAB de WhatsApp mientras un [data-fab-avoid] toca su esquina
+      const fab = document.querySelector<HTMLElement>('[data-floating-wa]');
+      if (fab) {
+        const hits = new Set<Element>();
+        const sync = () => {
+          const hide = hits.size > 0;
+          fab.toggleAttribute('data-hidden', hide);
+          fab.toggleAttribute('inert', hide);
+        };
+        const mk = () => {
+          const r = fab.getBoundingClientRect();
+          const top = Math.max(0, Math.round(r.top - 8));
+          const bottom = Math.max(0, Math.round(innerHeight - r.bottom - 8));
+          const left = Math.max(0, Math.round(r.left - 8));
+          return new IntersectionObserver(
+            (es) => {
+              es.forEach((e) => (e.isIntersecting ? hits.add(e.target) : hits.delete(e.target)));
+              sync();
+            },
+            { rootMargin: `-${top}px 0px -${bottom}px -${left}px` },
+          );
+        };
+        let io = mk();
+        const seen = new WeakSet<Element>();
+        const scan = () =>
+          document.querySelectorAll('[data-fab-avoid]').forEach((el) => {
+            if (!seen.has(el)) { seen.add(el); io.observe(el); }
+          });
+        scan();
+        new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+        addEventListener('resize', () => {
+          io.disconnect();
+          hits.clear();
+          io = mk();
+          document.querySelectorAll('[data-fab-avoid]').forEach((el) => io.observe(el));
+          sync();
+        });
+      }
       import '../scripts/motion';
       import '../scripts/cursor';
     </script>

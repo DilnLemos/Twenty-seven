@@ -764,16 +764,6 @@ dialog.sheet--cart .cart-hit::after {
   .reel-sticker { opacity: 1; transform: rotate(-8deg); }
 }
 
-/* ---------- Gift Card ---------- */
-.gift-card {
-  container-type: inline-size;
-  transition: transform 220ms var(--ease-out), box-shadow 300ms ease, background-color 300ms ease;
-  will-change: transform;
-}
-.gift-glare {
-  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), rgb(255 255 255 / 0.16), transparent 55%);
-}
-
 /* Cuadrícula de la sección «Nuestros productos» (no usa la clase `grid` a propósito) */
 .cards-grid {
   display: grid;
@@ -794,7 +784,6 @@ dialog.sheet--cart .cart-hit::after {
   --cat-page: #0b0b0b;
   --cat-head: linear-gradient(to bottom, #0b0b0b, #17180a);
   --cat-glow-sm: none; /* Hombre: su brillo es un SVG dentro de la cabecera */
-  --cat-glow-lg: none;
   --cat-body-glow: none;
   --cat-fg: #fff;
   --cat-crumb: #a3a3a3;
@@ -868,6 +857,14 @@ dialog.sheet--cart .cart-hit::after {
   --cat-plus-fg: var(--color-ink);
   --cat-plus-hover: #fff;
   --cat-card-focus: var(--color-lime);
+  --cat-cta-line: transparent;
+  --cat-sort-bw: 1px;
+  --cat-chip-x: currentColor;
+  --cat-tag-ready-bg: var(--color-lime);
+  --cat-tag-ready-fg: var(--color-ink);
+  --cat-tag-order-bg: rgb(11 11 11 / 0.7);
+  --cat-tag-order-fg: #fff;
+  --cat-tag-order-line: var(--color-lime);
   background: var(--cat-page);
   color: var(--cat-fg);
 }
@@ -878,12 +875,6 @@ dialog.sheet--cart .cart-hit::after {
   --cat-glow-sm:
     radial-gradient(360px 300px at 92% 14%, rgb(247 252 86 / 0.5), transparent 70%),
     radial-gradient(320px 280px at 6% 78%, rgb(247 252 86 / 0.34), transparent 70%);
-  --cat-glow-lg:
-    radial-gradient(640px 460px at 82% 18%, rgb(247 252 86 / 0.5), transparent 70%),
-    radial-gradient(520px 380px at 4% 92%, rgb(247 252 86 / 0.38), transparent 70%),
-    radial-gradient(460px 300px at 44% 62%, rgb(240 240 190 / 0.6), transparent 72%),
-    radial-gradient(300px 220px at 60% 6%, rgb(255 255 255 / 0.95), transparent 70%),
-    radial-gradient(380px 260px at 96% 96%, rgb(255 255 255 / 0.9), transparent 70%);
   --cat-body-glow:
     radial-gradient(760px 420px at 100% 0, rgb(247 252 86 / 0.2), transparent 70%),
     radial-gradient(640px 360px at 0 26%, rgb(255 255 255 / 0.85), transparent 70%),
@@ -961,17 +952,12 @@ dialog.sheet--cart .cart-hit::after {
   --cat-head: linear-gradient(to bottom, #f7fc56, #eef33c);
   --cat-glow-sm:
     radial-gradient(340px 300px at 90% 10%, rgb(255 255 255 / 0.55), transparent 70%),
-    radial-gradient(360px 320px at 4% 82%, rgb(196 232 24 / 0.5), transparent 70%);
-  --cat-glow-lg:
-    radial-gradient(620px 440px at 12% 14%, rgb(255 255 255 / 0.5), transparent 70%),
-    radial-gradient(560px 420px at 92% 88%, rgb(190 230 20 / 0.55), transparent 70%),
-    radial-gradient(420px 280px at 52% 70%, rgb(255 252 214 / 0.6), transparent 72%),
-    radial-gradient(360px 260px at 70% 4%, rgb(255 255 255 / 0.55), transparent 70%),
-    radial-gradient(520px 340px at 2% 100%, rgb(205 236 40 / 0.5), transparent 70%);
+    radial-gradient(360px 320px at 4% 56%, rgb(196 232 24 / 0.5), transparent 70%);
+  /* Sin rasgado, cabecera y productos se funden: ningún destello toca el límite entre ambos */
   --cat-body-glow:
-    radial-gradient(760px 420px at 0 14%, rgb(255 255 255 / 0.4), transparent 70%),
-    radial-gradient(700px 440px at 100% 34%, rgb(196 232 24 / 0.38), transparent 70%),
-    radial-gradient(640px 400px at 24% 72%, rgb(255 252 214 / 0.45), transparent 70%);
+    radial-gradient(760px 420px at 0 48%, rgb(255 255 255 / 0.4), transparent 70%),
+    radial-gradient(700px 440px at 100% 62%, rgb(196 232 24 / 0.38), transparent 70%),
+    radial-gradient(640px 400px at 24% 92%, rgb(255 252 214 / 0.45), transparent 70%);
   --cat-fg: var(--color-ink);
   --cat-crumb: #3a3a3a;
   --cat-crumb-now: var(--color-ink);
@@ -981,7 +967,7 @@ dialog.sheet--cart .cart-hit::after {
   --cat-hl-fg: var(--color-lime);
   --cat-hl-px: 10px;
   --cat-hl-rot: 2deg;
-  --cat-muted: #3a3a3a;
+  --cat-muted: #2a2a2a;
   --cat-soft: var(--color-ink);
   --cat-tab-bg: #fff;
   --cat-tab-fg: var(--color-ink);
@@ -1013,15 +999,23 @@ dialog.sheet--cart .cart-hit::after {
   --cat-field-bg: #fff;
   --cat-field-line: var(--color-ink);
   --cat-field-fg: var(--color-ink);
-  --cat-field-ph: #6b6b6b;
+  --cat-field-ph: #2a2a2a;
   --cat-field-ico: #6b6b6b;
   --cat-empty-title: var(--color-ink);
   --cat-empty-line: var(--color-ink);
-  /* Banner oscuro redondeado con el carrusel dentro (Figma 63:957) */
-  --cat-car-bg: var(--color-ink);
-  --cat-dot: #8a8a8a; /* el Figma usa #3a3a3a (1,7:1 sobre el banner): se aclara para llegar a 3:1 */
-  --cat-car-pad: 20px;
-  --cat-car-clip: clip;
+  /* Carrusel directamente sobre el amarillo (el banner oscuro del Figma 63:957 era provisional): solo las
+     tarjetas siguen oscuras, igual que la rejilla; textos y controles pasan a tinta */
+  --cat-name: var(--color-ink);
+  --cat-name-hover: var(--color-ink);
+  --cat-price: var(--color-ink);
+  --cat-arrow-bg: #fff;
+  --cat-arrow-fg: var(--color-ink);
+  --cat-arrow-line: var(--color-ink);
+  --cat-arrow-hover-bg: var(--color-ink);
+  --cat-arrow-hover-fg: var(--color-lime);
+  --cat-dot: rgb(11 11 11 / 0.35);
+  --cat-dot-on: var(--color-ink);
+  --cat-slot-shadow: none; /* la máscara de .shoe-track la recorta en seco sobre el amarillo */
   --cat-card-bg: var(--color-ink);
   --cat-card-line: var(--color-ink);
   --cat-card-hover-line: #fff;
@@ -1031,11 +1025,6 @@ dialog.sheet--cart .cart-hit::after {
 
 .cat-head {
   background: var(--cat-glow-sm), var(--cat-head);
-}
-@media (min-width: 1024px) {
-  .cat-head {
-    background: var(--cat-glow-lg), var(--cat-head);
-  }
 }
 /* Zona de productos: destellos suaves sobre el color de la página (Hombre: ninguno) */
 .cat-body {
@@ -1116,10 +1105,16 @@ dialog.sheet--cart .cart-hit::after {
 .cat-chip:hover {
   border-color: var(--cat-hover-line);
 }
+.cat-chip svg {
+  color: var(--cat-chip-x);
+}
 .cat-cta,
 .cat-btn-main {
   background: var(--cat-cta-bg);
   color: var(--cat-cta-fg);
+}
+.cat-cta {
+  box-shadow: inset 0 0 0 1.5px var(--cat-cta-line);
 }
 .cat-btn-ghost {
   background: transparent;
@@ -1133,6 +1128,10 @@ dialog.sheet--cart .cart-hit::after {
 }
 .cat-panel h2 {
   color: var(--cat-panel-fg);
+}
+.cat-panel .cat-clear {
+  color: var(--cat-panel-fg);
+  opacity: 0.65;
 }
 .cat-field {
   background: var(--cat-field-bg);
@@ -1182,6 +1181,15 @@ dialog.sheet--cart .cart-hit::after {
 .catalog .product-card h3,
 .catalog .product-card [data-price] {
   color: var(--cat-card-fg);
+}
+.catalog .product-card .card-tag-ready {
+  background: var(--cat-tag-ready-bg);
+  color: var(--cat-tag-ready-fg);
+}
+.catalog .product-card .card-tag-order {
+  background: var(--cat-tag-order-bg);
+  color: var(--cat-tag-order-fg);
+  border-color: var(--cat-tag-order-line);
 }
 .catalog .product-card .card-plus {
   background: var(--cat-plus-bg);
@@ -1325,7 +1333,7 @@ dialog.sheet--cart .cart-hit::after {
   height: 44px;
   width: 44px;
   border-radius: 999px;
-  border: 1px solid var(--cat-sort-line);
+  border: var(--cat-sort-bw) solid var(--cat-sort-line);
   background: var(--cat-sort-bg);
   color: transparent;
   font-size: 13px;
@@ -1352,6 +1360,75 @@ dialog.sheet--cart .cart-hit::after {
   .sort-ico {
     left: 14px;
   }
+}
+
+/* Escritorio (≥1024px): diseño del Figma «Catálogo — Hombre / Mujer / Niños» (28:208, 29:307, 30:406).
+   El móvil conserva su propio diseño; aquí solo se redefinen los colores que cambian. */
+@media (min-width: 1024px) {
+  .catalog { --cat-car-radius: 32px; }
+  .cat-head { background: var(--cat-head-lg, var(--cat-head)); }
+  .cat-body { background: var(--cat-body-lg, var(--cat-body-glow)); }
+  .cat-hl-wrap { margin-inline: auto; margin-top: var(--cat-hl-gap, 0px); }
+  .cat-hl { border-radius: 6px; padding-bottom: 4px; }
+  .cat-cta { color: var(--cat-cta-fg); }
+  .catalog[data-theme='dark'] {
+    --cat-head-lg: linear-gradient(to bottom, #141414, #0b0b0b);
+    --cat-chip-bg: #1e1e1e;
+    --cat-chip-fg: #e5e5e5;
+    --cat-chip-line: #262626;
+    --cat-sort-bg: transparent;
+    --cat-sort-fg: #fff;
+    --cat-sort-line: #262626;
+    --cat-panel-bg: #141414;
+    --cat-panel-line: #262626;
+    --cat-cta-bg: transparent;
+    --cat-cta-fg: var(--color-lime);
+    --cat-cta-line: var(--color-lime);
+  }
+  .catalog[data-theme='light'] {
+    --cat-head-lg: linear-gradient(to bottom, #fff, #f2f2ef);
+    --cat-body-lg: linear-gradient(to bottom, #f7f7f3, #f2f2ef);
+    --cat-hl-bg: transparent;
+    --cat-hl-px: 0px;
+    --cat-hl-rot: 0deg;
+    --cat-chip-line: #e4e4de;
+    --cat-sort-line: #e4e4de;
+    --cat-panel-line: #e4e4de;
+    --cat-card-line: #e4e4de;
+    --cat-card-media-from: #f2f2ee;
+    --cat-card-media-to: #e4e4de;
+    --cat-cta-bg: transparent;
+    --cat-cta-fg: var(--color-ink);
+    --cat-cta-line: var(--color-ink);
+    --cat-tag-ready-bg: var(--color-ink);
+    --cat-tag-ready-fg: var(--color-lime);
+    --cat-tag-order-bg: #fff;
+    --cat-tag-order-fg: var(--color-ink);
+    --cat-tag-order-line: var(--color-ink);
+  }
+  .catalog[data-theme='yellow'] {
+    --cat-head-lg: linear-gradient(to bottom, #f7fc56, #eef33c);
+    --cat-body-lg: none;
+    --cat-hl-px: 14px;
+    --cat-hl-rot: -1.2deg;
+    --cat-hl-gap: 18px;
+    --cat-chip-bg: var(--color-ink);
+    --cat-chip-fg: #fff;
+    --cat-chip-line: var(--color-ink);
+    --cat-chip-x: var(--color-lime);
+    --cat-sort-bg: transparent;
+    --cat-sort-bw: 1.5px;
+    --cat-panel-bg: var(--color-ink);
+    --cat-panel-line: #2a2a2a;
+    --cat-panel-fg: #fff;
+  }
+  .sort-select {
+    height: 42px;
+    width: 236px;
+    padding: 0 38px 0 78px;
+    font-weight: 600;
+  }
+  .sort-ico { display: none; }
 }
 .filter-group > summary::-webkit-details-marker {
   display: none;

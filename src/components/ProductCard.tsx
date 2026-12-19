@@ -43,11 +43,18 @@ export default function ProductCard({ product: p }: { product: Product }) {
       <div className="card-media relative aspect-square overflow-hidden rounded-2xl bg-gradient-to-b from-[#2c2c2c] to-[#151515]">
         <img src={p.image} alt={photoAlt(p)} width={800} height={800} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
         <span
-          className={`absolute left-2.5 top-2.5 rounded-full px-2.5 py-1.5 text-[10px] font-extrabold uppercase leading-none tracking-[0.06em] sm:left-3 sm:top-3 sm:text-[11px] ${
-            ready ? 'bg-lime text-ink' : 'border border-lime bg-ink/70 text-white'
+          className={`absolute left-2.5 top-2.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[10px] font-extrabold uppercase leading-none tracking-[0.06em] sm:left-3 sm:top-3 sm:text-[11px] ${
+            ready ? 'card-tag-ready bg-lime text-ink' : 'card-tag-order border border-lime bg-ink/70 text-white'
           }`}
         >
-          {ready ? 'Entrega inmediata' : 'Bajo pedido'}
+          {ready ? (
+            <>
+              <span className="sm:hidden">Inmediata</span>
+              <span className="hidden sm:inline">Entrega inmediata</span>
+            </>
+          ) : (
+            'Bajo pedido'
+          )}
         </span>
       </div>
       <div className="flex flex-1 items-end justify-between gap-2 px-1 pb-1">
