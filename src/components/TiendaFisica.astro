@@ -54,7 +54,22 @@ const cta =
       <!-- Mapa -->
       <figure class="flex flex-col overflow-hidden rounded-[20px] bg-[#151515] lg:h-[506px] lg:flex-[632.75] lg:rounded-3xl lg:min-w-0">
         <div class="relative h-[230px] md:h-[340px] lg:h-[463px]">
-          <iframe src={embed} title={mapTitle} class="block size-full border-0 bg-[#e5e3df]" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          <button
+            type="button"
+            data-mapa={embed}
+            data-title={mapTitle}
+            aria-label="Ver mapa de Google de la tienda"
+            class="mapa-btn grid size-full place-items-center bg-[#e5e3df] bg-[radial-gradient(#cfccc4_1px,transparent_1px)] [background-size:18px_18px] focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-[3px] focus-visible:outline-ink"
+          >
+            <span class="inline-flex min-h-12 items-center gap-2 rounded-full bg-lime px-6 text-[13px] font-extrabold uppercase tracking-[0.04em] text-ink">
+              <img src="/tienda/icono-pin.svg" alt="" width="20" height="20" class="size-5" />
+              Ver mapa
+            </span>
+          </button>
+          <noscript>
+            <style>.mapa-btn{display:none}</style>
+            <iframe src={embed} title={mapTitle} class="block size-full border-0 bg-[#e5e3df]" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+          </noscript>
           <a
             href={directions}
             target="_blank"
@@ -128,3 +143,17 @@ const cta =
     </div>
   </div>
 </section>
+
+<script>
+  document.querySelector<HTMLButtonElement>('[data-mapa]')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const f = document.createElement('iframe');
+    f.src = btn.dataset.mapa!;
+    f.title = btn.dataset.title!;
+    f.className = 'block size-full border-0 bg-[#e5e3df]';
+    f.referrerPolicy = 'no-referrer-when-downgrade';
+    f.allowFullscreen = true;
+    btn.replaceWith(f);
+    f.focus();
+  });
+</script>

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { Font } from 'astro:assets';
 import { site } from '../config/site';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -74,12 +75,8 @@ const ld = [business, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) :
     {!customImage && <meta property="og:image:height" content="630" />}
     <meta name="twitter:card" content={customImage ? 'summary' : 'summary_large_image'} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Kaushan+Script&display=swap"
-    />
+    <Font cssVariable="--font-montserrat" preload={[{ weight: '900' }, { weight: '400' }]} />
+    <Font cssVariable="--font-kaushan" />
 
     <script is:inline>
       // Sin JS el contenido queda visible. Con JS, motion.ts revela; si algo falla, se muestra igual.

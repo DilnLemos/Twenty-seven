@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 
 import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
@@ -8,7 +8,27 @@ import cloudflare from '@astrojs/cloudflare';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://twentyseven.example',
+  site: 'https://twentyseven.twentyseven27.workers.dev',
+  fonts: [
+    {
+      name: 'Montserrat',
+      cssVariable: '--font-montserrat',
+      provider: fontProviders.google(),
+      weights: [400, 500, 600, 700, 800, 900],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['sans-serif']
+    },
+    {
+      name: 'Kaushan Script',
+      cssVariable: '--font-kaushan',
+      provider: fontProviders.google(),
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['cursive']
+    }
+  ],
   devToolbar: { enabled: false },
   integrations: [react()],
 

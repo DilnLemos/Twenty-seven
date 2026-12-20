@@ -18,9 +18,9 @@
   --color-danger: #ff6b5a;
 
   /* Tipografías */
-  --font-display: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-script: "Kaushan Script", "Brush Script MT", cursive;
-  --font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-montserrat), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-script: var(--font-kaushan), "Brush Script MT", cursive;
+  --font-sans: var(--font-montserrat), system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Curvas (Emil Kowalski) */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

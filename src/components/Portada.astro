@@ -220,6 +220,8 @@ const u = (n: number) => `calc(${n} * var(--u))`;
               <img
                 class="slide-photo relative z-10 -mt-3 w-[104vw] max-w-none drop-shadow-[0_24px_28px_rgb(0_0_0/0.22)] lg:-mt-[calc(70*var(--u))] lg:w-[calc(860*var(--u))]"
                 src={s.photo.src}
+                srcset={`${s.photo.src.replace('.webp', '-750.webp')} 750w, ${s.photo.src.replace('.webp', '-1100.webp')} 1100w, ${s.photo.src} ${s.photo.w}w`}
+                sizes="(min-width: 1440px) 860px, (min-width: 1024px) 59.7vw, 104vw"
                 alt={s.photo.alt}
                 width={s.photo.w}
                 height={s.photo.h}
