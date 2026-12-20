@@ -1,51 +1,56 @@
 # Progreso
 
-_Última actualización: 26 de noviembre de 2026._
+_Última actualización: 20 de diciembre de 2026._
+
+## Dónde quedamos
+
+El sitio está **publicado en prueba** en <https://twentyseven.twentyseven27.workers.dev>, en la cuenta de Cloudflare del cliente y en el plan gratuito (sin tarjeta). Está **cerrado a buscadores** (`noindex` y `robots.txt` bloqueado) mientras viva en `workers.dev`, y el **catálogo está vacío**: falta cargar los productos reales desde el admin.
+
+Rama de trabajo: `diseno` (al día en GitHub). `main` todavía no la incluye.
 
 ## Hecho ✅
 
-**Entorno**
-- [x] `/setup-web`: MCP de proyecto, skills en `.claude/skills/` y `CLAUDE.md`.
-- [x] Astro 7 + React 19 + TypeScript + Tailwind 4 + GSAP 3. Build estático de 63 páginas.
+**Sitio público**
+- [x] Inicio con portada, «Lo nuevo», cómo comprar, encargos, Gift Cards, tienda física, contacto y comunidad (reels). Diseño migrado al Figma.
+- [x] Catálogos Hombre, Mujer y Niños con tema propio, filtros, búsqueda y orden. Ficha de producto, lista de pedido que termina en WhatsApp, encargos y página 404.
+- [x] Datos reales del negocio: WhatsApp, dirección, horario, redes, medios de pago, envíos y FAQ.
+- [x] Fuera el modo prototipo (banda, aviso del pie, página «Acerca del prototipo») y la sección de testimonios.
+- [x] SEO: títulos y descripciones, canónicos, Open Graph, JSON-LD de negocio local, `sitemap.xml` y `robots.txt` de producción.
 
-**Sistema de diseño**
-- [x] Tokens en `src/styles/global.css`: colores, tipografías, curvas y duraciones.
-- [x] Logo SVG recreado, neón "27", papel rasgado, salpicaduras, marquee, botones, chips, etiquetas y campos.
-- [x] Placeholders SVG propios: 14 siluetas × 3 variantes (estudio, póster y detalle con llamadas "Calidad · Comodidad · Diseño exclusivo") × colores.
+**Admin (Plan C)**
+- [x] Ingreso con usuario y contraseña; sin sesión, `/admin/*` responde 404. Bloqueo temporal tras varios intentos fallidos.
+- [x] Lista de productos (buscar, filtrar por sección, cambiar modalidad con un toque, eliminar con confirmación), crear y editar con vista previa, y reporte mensual de cambios y clics listo para WhatsApp.
+- [x] Tallas y colores **opcionales** por producto: la tienda no los pide si el producto no los tiene y el mensaje dice «Talla: por confirmar».
 
-**Páginas y flujos**
-- [x] **Inicio:** hero con texto cinético y punch-in, neón con flicker y glow, stickers, salpicadura con máscara, parallax, marquee en dos direcciones, tres piezas (Vitrina / Encargos / Regalos), destacados con scroll-snap horizontal, 3 reels simulados, contadores, bloque de confianza con mapa de Google Maps, testimonios y CTA final.
-- [x] **Catálogo:** filtros por categoría, marca, talla, modalidad, precio (rangos y mín./máx.) y texto. Orden por novedades o precio. Chips quitables, contador, "Limpiar filtros", estado vacío con humor que enlaza al encargo, bottom sheet en móvil, filtros en la URL y animación de entrada y reordenamiento (GSAP Flip).
-- [x] **Ficha:** galería de 3 vistas, precio o "Desde" o "A consultar", colores, tallas (agotadas tachadas), etiqueta de modalidad, botón según modalidad, agregar a la lista con animación "vuela a la lista", compartir, copiar enlace, relacionados y barra fija en móvil.
-- [x] **Lista de pedido:** panel lateral con cantidades, total estimado, nombre, ciudad y entrega. Genera un solo mensaje de WhatsApp.
-- [x] **Encargos:** formulario validado, foto con vista previa, enlace, ayuda de talla guiada (ilustración de la etiqueta, 4 pasos y tabla EUR↔CM), expectativa clara y mensaje estructurado.
-- [x] **Gift Cards:** 6 tarjetas neón que se inclinan con mouse o giroscopio, flujo de 4 pasos con vista previa en vivo, 6 ocasiones que cambian el diseño, valor libre con mínimo, bloque para empresas y condiciones "por definir".
-- [x] **Cómo comprar** (6 bloques + FAQ en acordeón), **Contacto**, **Acerca del prototipo** y **404**.
-- [x] **Admin de demostración:** subir un producto con cronómetro (aparece en el catálogo), lista de subidos con borrar, tabla de clics a WhatsApp con barras y conversión, y reinicio de la demo.
-- [x] Banda permanente "PROTOTIPO · datos de prueba".
+**Backend y despliegue**
+- [x] Cloudflare Workers + D1 (productos, clics, registro de cambios cobrables) + Workers KV (fotos). Se cambió R2 por KV porque R2 exigía tarjeta.
+- [x] Desplegado y probado en producción: ingreso, crear producto con foto, verlo en la tienda y eliminarlo. Base limpia después de la prueba (0 productos, 0 cambios).
 
 **Calidad**
-- [x] `astro check`: 0 errores, 0 advertencias. ESLint: limpio. Build sin advertencias.
-- [x] **Pruebas e2e (`scripts/verify.mjs`): 35/35.** Cubren cada filtro, URL, chips, limpiar, estado vacío, orden, talla obligatoria, lista, codificación del mensaje, encargo con y sin errores, Gift Card con validaciones, admin → catálogo → ficha, 62 rutas sin enlaces rotos y sin errores de consola.
-- [x] **Accesibilidad (axe, WCAG 2.1 AA): 0 problemas** en 9 páginas. Foco visible, navegación por teclado, etiquetas en formularios, áreas táctiles de 44 px o más.
-- [x] `prefers-reduced-motion` revisado (captura `capturas/movil-inicio-movimiento-reducido.png`).
-- [x] 32 capturas en `/capturas` (390 px y 1440 px).
-- [x] SEO básico, Open Graph (`public/og.png`) y JSON-LD.
+- [x] `astro check` y ESLint limpios. Pruebas e2e en local (`scripts/verify.mjs`): **138/138**.
+- [x] Accesibilidad (axe, WCAG 2.1 AA): **0 problemas** en las 5 páginas revisadas.
 
-## Pendiente / ideas para después de la reunión ⏳
+## Lo que sigue (en este orden) ⏭️
 
-- [ ] Reemplazar los datos de prueba por productos reales con fotos limpias (y el póster como imagen secundaria).
-- [ ] Confirmar con el dueño: número oficial, dirección, horario, medios de pago y condiciones de Gift Cards.
-- [ ] Incrustar los reels reales (Instagram/TikTok) en lugar de las maquetas.
-- [ ] V1 real: admin con autenticación y almacenamiento en servidor, y medición real de clics.
-- [ ] Quitar `noindex` y `robots.txt` restrictivo, agregar sitemap y Perfil de Empresa en Google.
-- [ ] Diseñar wireframes en Figma (no se hizo: requería autorizar el MCP manualmente).
-- [ ] Optimizar fuentes en producción (auto-hospedar y reducir los pesos de Archivo).
+1. **Cargar los productos reales** desde <https://twentyseven.twentyseven27.workers.dev/admin/ingreso/> (credenciales en `~/t27-secrets.env`, fuera del repo).
+2. **Revisión con el dueño** sobre el sitio publicado: celular y computador, textos, fotos y flujo de pedido por WhatsApp.
+3. **Comprar y conectar el dominio** elegido con el cliente: conectarlo al Worker, cambiar `site.url` en `src/config/site.ts` y volver a desplegar (la indexación se abre sola fuera de `workers.dev`).
+4. **Search Console y Perfil de Empresa de Google** con el dominio definitivo: enviar `/sitemap.xml`.
+5. **Unir `diseno` a `main`** cuando el dueño apruebe.
+
+## Pendiente en general ⏳
+
+- [ ] Reels reales de Instagram/TikTok en lugar de las maquetas (`src/data/reels.ts`).
+- [ ] Auto-hospedar las fuentes y reducir los pesos de Archivo (rendimiento).
+- [ ] Copia de seguridad periódica de la base D1 antes de cambios grandes.
+- [ ] Limpiar las fotos que quedan en KV al eliminar productos (no se borran solas).
+- [ ] Decidir qué hacer con `imgs/` y con el documento «Pantallas del Plan C» (sin versionar).
+- [ ] Preguntas abiertas del Plan C: ¿quién carga los productos (nosotros o el dueño, con capacitación)?, ¿una foto o hasta 3?
 
 ## Problemas conocidos ⚠️
 
-- **Transición entre páginas** (corte con destello lima): solo en navegadores con View Transitions entre documentos (Chrome y Edge). En Safari y Firefox la navegación es normal.
-- **Giroscopio de las Gift Cards:** en iPhone necesita un permiso que el prototipo no pide, así que allí la tarjeta no se inclina (en Android sí).
-- **Admin:** guarda en este navegador. Si se borra el historial o se usa otro equipo, los productos subidos no aparecen. Fotos muy grandes podrían llenar el espacio; el admin lo avisa.
-- **Enlaces en mensajes:** en la demo los enlaces de producto dentro del mensaje de WhatsApp apuntan al servidor local.
-- Los textos cinéticos esperan a que carguen las fuentes (máximo 1,2 s) para partir las palabras bien.
+- **Límites del plan gratis:** KV admite 1 GB de fotos, 1.000 escrituras y 100.000 lecturas al día; D1, 5 GB y 100.000 escrituras al día. Se reinician a las 00:00 UTC (7 p. m. en Colombia). Si se pasan, esas operaciones fallan hasta el reinicio.
+- **Pruebas e2e:** dependen de los productos de prueba, así que solo corren en local. En producción se probó a mano el flujo del admin.
+- **Sesión de `cf`:** el inicio de sesión de la CLI vence; para volver a desplegar hay que repetir `npx cf login`.
+- **Transición entre páginas:** solo en navegadores con View Transitions entre documentos (Chrome y Edge).
+- **Giroscopio de las Gift Cards:** en iPhone necesita un permiso que el sitio no pide; allí la tarjeta no se inclina.
