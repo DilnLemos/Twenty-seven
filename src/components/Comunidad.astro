@@ -52,36 +52,35 @@ import { site } from '../config/site';
       </div>
     </header>
 
-    <!-- Reels (maquetas): en móvil se desplazan, desde 1024 px van los tres juntos -->
+    <!-- Reels: en móvil se desplazan, desde 1024 px van los tres juntos. preload="none": no descargan nada hasta pulsar play -->
     <ul
       tabindex="0"
-      aria-label="Reels destacados (maquetas)"
-      class="snap-row -mx-5 mt-10 auto-cols-[176px] gap-3 px-5 pb-2 md:-mx-10 md:px-10 lg:mx-0 lg:mt-14 lg:grid lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-3 lg:justify-items-center lg:gap-8 lg:overflow-visible lg:px-0 lg:pb-0 xl:gap-24"
+      aria-label="Reels destacados"
+      class="snap-row -mx-5 mt-10 auto-cols-[220px] gap-4 px-5 pb-2 md:-mx-10 md:px-10 lg:mx-0 lg:mt-14 lg:grid lg:auto-cols-auto lg:grid-flow-row lg:grid-cols-3 lg:justify-items-center lg:gap-8 lg:overflow-visible lg:px-0 lg:pb-0 xl:gap-24"
     >
       {
         reels.map((r) => (
           <li class="lg:w-full lg:max-w-[300px]">
-            <figure class="relative flex h-[312px] w-[176px] flex-col rounded-3xl border border-white/15 bg-ink lg:aspect-[300/567] lg:h-auto lg:w-full lg:rounded-[34px] lg:p-[5px] lg:drop-shadow-[0_24px_24px_rgb(0_0_0/0.35)]">
-              <div class="relative flex-1 overflow-hidden rounded-[23px] bg-[linear-gradient(to_bottom,#1c1d10,#0b0b0b)] lg:rounded-[29px] lg:bg-[linear-gradient(to_bottom,#1f2012,#0b0b0b)]">
-                <img src="/comunidad/brillo-reel.svg" alt="" width="360" height="360" class="pointer-events-none absolute -left-9 top-[60px] hidden max-w-none lg:block" loading="lazy" aria-hidden="true" />
-                <span class="absolute left-[18px] right-[18px] top-4 hidden h-[3px] rounded-[3px] bg-white/30 lg:block" aria-hidden="true"><span class="block h-full w-2/5 rounded-[3px] bg-white"></span></span>
-                <p class="absolute inset-x-0 top-16 hidden text-center text-xs font-semibold text-white/45 lg:block" aria-hidden="true">Portada del reel</p>
-                <span class="absolute left-3 top-3 rounded-full bg-lime px-2.5 py-1.5 text-[10px] font-black leading-none tracking-[0.08em] text-ink lg:left-[18px] lg:top-24 lg:text-xs">{r.sticker}</span>
-                <p class="font-display absolute inset-x-3 top-1/2 -translate-y-1/2 text-center text-xl font-black leading-[0.98] text-white lg:left-6 lg:right-12 lg:text-[30px] lg:text-lime">{r.headline}</p>
-                <div class="absolute right-3 top-[48%] hidden flex-col gap-4 lg:flex" aria-hidden="true">
-                  <img src="/comunidad/reel-corazon.svg" alt="" width="22" height="22" />
-                  <img src="/comunidad/reel-comentar.svg" alt="" width="22" height="22" />
-                  <img src="/comunidad/reel-enviar.svg" alt="" width="22" height="22" />
-                </div>
-                <figcaption class="absolute inset-x-0 bottom-0 bg-gradient-to-b from-transparent to-black/75 px-[14px] pb-4 pt-10 lg:px-[18px] lg:pb-[18px]">
-                  <span class="block text-xs font-extrabold text-white lg:text-[13px]">{site.social.instagram.handle}</span>
-                  <span class="block max-w-[70%] text-[11px] leading-snug text-[#d4d4d4] lg:max-w-none lg:text-xs">{r.title}</span>
-                </figcaption>
-                <div class="absolute bottom-4 right-3 flex flex-col gap-3 lg:hidden" aria-hidden="true">
-                  <img src="/comunidad/reel-corazon.svg" alt="" width="16" height="16" class="size-4" />
-                  <img src="/comunidad/reel-comentar.svg" alt="" width="16" height="16" class="size-4" />
-                </div>
+            <figure class="flex flex-col gap-3">
+              <div class="rounded-3xl border border-white/15 bg-ink p-1 drop-shadow-[0_24px_24px_rgb(0_0_0/0.35)] lg:rounded-[34px] lg:p-[5px]">
+                <video
+                  src={r.video}
+                  poster={r.poster}
+                  preload="none"
+                  controls
+                  playsinline
+                  width="540"
+                  height="960"
+                  aria-label={r.title}
+                  class="aspect-[9/16] w-full rounded-[20px] bg-black object-cover lg:rounded-[29px]"
+                ></video>
               </div>
+              <figcaption class="flex flex-col items-start gap-1">
+                <span class="text-[13px] font-extrabold leading-snug text-white">{r.title}</span>
+                <a href={r.url} target="_blank" rel="noopener" class="text-xs font-bold text-lime underline-offset-4 hover:underline">
+                  Ver en Instagram<span class="sr-only"> (abre Instagram)</span>
+                </a>
+              </figcaption>
             </figure>
           </li>
         ))
@@ -89,3 +88,9 @@ import { site } from '../config/site';
     </ul>
   </div>
 </section>
+
+<script>
+  // Al empezar un reel se pausan los demás.
+  const vids = document.querySelectorAll<HTMLVideoElement>('ul[aria-label^="Reels destacados"] video');
+  vids.forEach((v) => v.addEventListener('play', () => vids.forEach((o) => o !== v && o.pause())));
+</script>
