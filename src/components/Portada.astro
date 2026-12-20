@@ -135,8 +135,10 @@ const u = (n: number) => `calc(${n} * var(--u))`;
     {slides.map((s, i) => {
       const t = themes[s.theme];
       return (
-        <article
+        <div
           class:list={['slide relative [grid-area:1/1]', i === 0 && 'is-active']}
+          inert={i !== 0}
+          aria-hidden={i !== 0 ? 'true' : undefined}
           role="group"
           aria-roledescription="diapositiva"
           aria-label={`${i + 1} de ${slides.length}`}
@@ -220,7 +222,7 @@ const u = (n: number) => `calc(${n} * var(--u))`;
               <img
                 class="slide-photo relative z-10 -mt-3 w-[104vw] max-w-none drop-shadow-[0_24px_28px_rgb(0_0_0/0.22)] lg:-mt-[calc(70*var(--u))] lg:w-[calc(860*var(--u))]"
                 src={s.photo.src}
-                srcset={`${s.photo.src.replace('.webp', '-750.webp')} 750w, ${s.photo.src.replace('.webp', '-1100.webp')} 1100w, ${s.photo.src} ${s.photo.w}w`}
+                srcset={`${s.photo.src.replace('.webp', '-750.webp')} 750w, ${s.photo.src.replace('.webp', '-860.webp')} 860w, ${s.photo.src.replace('.webp', '-1100.webp')} 1100w, ${s.photo.src} ${s.photo.w}w`}
                 sizes="(min-width: 1440px) 860px, (min-width: 1024px) 59.7vw, 104vw"
                 alt={s.photo.alt}
                 width={s.photo.w}
@@ -248,7 +250,7 @@ const u = (n: number) => `calc(${n} * var(--u))`;
           {/* Rasgado de papel: marca el cambio de sección; en las tres diapositivas y de borde a borde */}
           <img src="/portada/rasgado.svg" alt="" aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden w-full max-w-none lg:block" style={`height:${u(148)}`} width="1465" height="148" />
           <img src="/portada/rasgado-movil.svg" alt="" aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-auto w-full lg:hidden" width="390" height="38" />
-        </article>
+        </div>
       );
     })}
   </div>
@@ -444,7 +446,12 @@ const u = (n: number) => `calc(${n} * var(--u))`;
       const next = (to + slides.length) % slides.length;
       if (next === index) return;
       root.dataset.dir = dir;
-      slides.forEach((s, i) => s.classList.toggle('is-active', i === next));
+      slides.forEach((s, i) => {
+        s.classList.toggle('is-active', i === next);
+        s.inert = i !== next;
+        if (i === next) s.removeAttribute('aria-hidden');
+        else s.setAttribute('aria-hidden', 'true');
+      });
       dots.forEach((d, i) => (i === next ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
       root.dataset.theme = themes[next];
       index = next;
