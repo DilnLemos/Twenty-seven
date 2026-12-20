@@ -12,10 +12,11 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
     if (ctx.request.headers.get('origin') !== ctx.url.origin) return new Response('Origen no permitido', { status: 403 });
   }
 
+  // Panel invisible: sin sesión, las páginas /admin/* responden como si no existieran (404).
   const isAdmin = pathname.startsWith('/admin') || pathname.startsWith('/api/admin');
   if (isAdmin && !PUBLIC_ADMIN.has(pathname)) {
     if (!(await isValidSession(ctx.cookies.get(SESSION_COOKIE)?.value))) {
-      return isApi ? Response.json({ error: 'No autorizado' }, { status: 401 }) : ctx.redirect('/admin/ingreso/');
+      return isApi ? Response.json({ error: 'No autorizado' }, { status: 401 }) : ctx.rewrite('/404');
     }
   }
 

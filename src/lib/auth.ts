@@ -1,4 +1,4 @@
-/** Sesión del admin: cookie firmada con HMAC-SHA256. Una sola contraseña (secreto ADMIN_PASSWORD). */
+/** Sesión del admin: cookie firmada con HMAC-SHA256. Un solo usuario y contraseña (secretos ADMIN_USER y ADMIN_PASSWORD). */
 import { env } from 'cloudflare:workers';
 
 export const SESSION_COOKIE = 't27_admin';
@@ -39,7 +39,10 @@ export async function isValidSession(cookie: string | undefined): Promise<boolea
   return safeEqual(sig, await hmac(payload));
 }
 
-export const checkPassword = (candidate: string) => safeEqual(candidate, env.ADMIN_PASSWORD);
+export async function checkCredentials(user: string, password: string): Promise<boolean> {
+  const [u, p] = await Promise.all([safeEqual(user, env.ADMIN_USER), safeEqual(password, env.ADMIN_PASSWORD)]);
+  return u && p;
+}
 
 export function sessionCookie(value: string, maxAge: number, secure: boolean): string {
   return `${SESSION_COOKIE}=${value}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;

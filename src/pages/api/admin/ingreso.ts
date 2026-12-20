@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { checkPassword, clearFails, createSession, isLockedOut, recordFail, sessionCookie } from '../../../lib/auth';
+import { checkCredentials, clearFails, createSession, isLockedOut, recordFail, sessionCookie } from '../../../lib/auth';
 
 export const prerender = false;
 
@@ -8,8 +8,9 @@ export const POST: APIRoute = async ({ request, url, redirect }) => {
   if (await isLockedOut(ip)) return redirect('/admin/ingreso/?e=bloqueado', 303);
 
   const form = await request.formData();
+  const user = String(form.get('usuario') ?? '').trim().slice(0, 200);
   const password = String(form.get('clave') ?? '').slice(0, 200);
-  if (!(await checkPassword(password))) {
+  if (!(await checkCredentials(user, password))) {
     await recordFail(ip);
     return redirect('/admin/ingreso/?e=clave', 303);
   }

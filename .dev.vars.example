@@ -1,3 +1,4 @@
 # Copia este archivo a .dev.vars para desarrollo local (no se sube al repo).
+ADMIN_USER=admin
 ADMIN_PASSWORD=cambia-esta-clave-local
 SESSION_SECRET=una-cadena-aleatoria-larga

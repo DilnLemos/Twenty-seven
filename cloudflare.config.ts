@@ -14,6 +14,7 @@ export default defineConfig(({ mode }) => ({
       DB: bindings.d1(mode === 'production' ? { name: 'twentyseven' } : { name: 'twentyseven', id: LOCAL_D1_ID }),
       PHOTOS: bindings.r2({ name: 'twentyseven-photos' }),
       // Secretos: en local salen de .dev.vars; en producción se cargan con `cf deploy --secrets-file`.
+      ADMIN_USER: bindings.secret(),
       ADMIN_PASSWORD: bindings.secret(),
       SESSION_SECRET: bindings.secret(),
     },
