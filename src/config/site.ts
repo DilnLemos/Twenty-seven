@@ -12,8 +12,8 @@ export const site = {
   description:
     'Calzado, gorras, ropa y accesorios urbanos en Roldanillo, Valle del Cauca. Precio y talla a la vista, originales bajo pedido, Gift Cards y envíos a todo el país.',
 
-  /** URL pública futura (ejemplo). Se usa para enlaces canónicos y Open Graph. */
-  url: 'https://twentyseven.example',
+  /** URL pública (temporal en workers.dev hasta comprar el dominio). Se usa para enlaces canónicos y Open Graph. */
+  url: 'https://twentyseven.twentyseven27.workers.dev',
 
   /** Número de WhatsApp de la tienda en formato internacional, sin "+" ni espacios. */
   whatsapp: '573113799559',

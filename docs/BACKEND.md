@@ -27,7 +27,7 @@ node scripts/verify.mjs http://localhost:4321   # pruebas de flujos (con la base
 - `/admin/` lista, `/admin/producto/` crear y editar, `/admin/reporte/` resumen del mes con el texto listo para WhatsApp.
 - Toda escritura valida en el servidor (`src/lib/validate.ts`) y exige que la petición venga del mismo sitio.
 
-## Despliegue (pendiente: nada se ha publicado)
+## Despliegue (publicado el 20-12-2026 en https://twentyseven.twentyseven27.workers.dev, sin dominio propio)
 
 Estado: `npx cf deploy --dry-run --mode production` compila y revisa sin subir nada. El Worker queda con solo
 `ASSETS`, `DB` (D1), `PHOTOS` (KV) y los secretos `ADMIN_USER`, `ADMIN_PASSWORD` y `SESSION_SECRET`. En `astro.config.mjs`
