@@ -29,7 +29,6 @@ Para detenerlo: `Ctrl + C` en la terminal.
 | --- | --- |
 | Número de WhatsApp, dirección, horario, redes, valores de Gift Card | `src/config/site.ts` |
 | Productos (nombre, marca, precio, tallas, colores, modalidad) | `src/data/products.ts` |
-| Testimonios | `src/data/testimonials.ts` |
 | Reels destacados (maquetas) | `src/data/reels.ts` |
 | Cómo comprar y preguntas frecuentes | `src/data/help.ts` |
 | Ocasiones y condiciones de Gift Cards | `src/data/giftcards.ts` |
