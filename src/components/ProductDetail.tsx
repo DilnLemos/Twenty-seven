@@ -40,7 +40,7 @@ export default function ProductDetail({ product: p, related }: { product: Produc
 
   /** La talla y el color son obligatorios antes de agregar o pedir. */
   const requireChoice = (): boolean => {
-    const missing = !size ? 'size' : !color ? 'color' : null;
+    const missing = p.sizes.length && !size ? 'size' : p.colors.length && !color ? 'color' : null;
     setError(missing);
     if (missing) picker.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return !missing;
@@ -54,7 +54,7 @@ export default function ProductDetail({ product: p, related }: { product: Produc
       image: p.image,
       group: `${section?.label} · ${category?.label}`,
       size,
-      color: colorLabel(color),
+      color: color ? colorLabel(color) : '',
       qty: 1,
       price: p.price,
       priceFrom: p.priceFrom,
@@ -86,7 +86,7 @@ export default function ProductDetail({ product: p, related }: { product: Produc
     }
   };
 
-  const waHref = waLink(productMessage(p, size || '(por definir)', color ? colorLabel(color) : '(por definir)', origin));
+  const waHref = waLink(productMessage(p, size || (p.sizes.length ? '(por definir)' : ''), color ? colorLabel(color) : p.colors.length ? '(por definir)' : '', origin));
   const mainLabel = pedido ? 'Solicitar encargo' : 'Pedir ahora';
 
   return (
@@ -128,6 +128,7 @@ export default function ProductDetail({ product: p, related }: { product: Produc
               </p>
             )}
             <div ref={picker}>
+              {p.colors.length > 0 && (
               <fieldset className="mt-6">
                 <legend className="label">
                   Color: <span className="font-semibold text-mute">{color ? colorLabel(color) : ''}</span>
@@ -159,7 +160,9 @@ export default function ProductDetail({ product: p, related }: { product: Produc
                   </p>
                 )}
               </fieldset>
+              )}
 
+              {p.sizes.length > 0 ? (
               <fieldset className="mt-5">
                 <legend className="label flex w-full items-center justify-between">
                   <span>Talla {size && <span className="font-semibold text-mute">: {size}</span>}</span>
@@ -192,6 +195,9 @@ export default function ProductDetail({ product: p, related }: { product: Produc
                   </p>
                 )}
               </fieldset>
+              ) : (
+                <p className="mt-5 text-sm text-mute">Talla: la confirmas por WhatsApp</p>
+              )}
             </div>
 
             <div ref={cta} className="mt-6 grid gap-3 sm:grid-cols-2">

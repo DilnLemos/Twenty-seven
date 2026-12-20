@@ -38,11 +38,11 @@ export function parseProductInput(raw: unknown): { ok: true; value: ProductInput
 
   const scale = sizeScale(b.category, b.section);
   const sizes = Array.isArray(b.sizes) ? [...new Set(b.sizes.filter((x): x is string => typeof x === 'string'))] : [];
-  if (!sizes.length || sizes.some((s) => !scale.includes(s))) return { ok: false, error: 'Elige al menos una talla válida para este tipo de producto' };
+  if (sizes.some((s) => !scale.includes(s))) return { ok: false, error: 'Hay una talla que no es válida para este tipo de producto' };
 
   const palette = COLORS.map((c) => c.id);
   const colors = Array.isArray(b.colors) ? [...new Set(b.colors.filter((x): x is string => typeof x === 'string'))] : [];
-  if (!colors.length || colors.some((c) => !palette.includes(c))) return { ok: false, error: 'Elige al menos un color' };
+  if (colors.some((c) => !palette.includes(c))) return { ok: false, error: 'Hay un color que no es válido' };
 
   const image = typeof b.image === 'string' ? canonicalPhoto(b.image) : null;
   if (!image) return { ok: false, error: 'Falta la foto del producto' };

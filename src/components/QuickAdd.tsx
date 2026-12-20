@@ -19,7 +19,7 @@ export default function QuickAdd({ product: p, onClose }: { product: Product; on
   }, []);
 
   const add = () => {
-    const missing = !color ? 'color' : !size ? 'size' : null;
+    const missing = p.colors.length && !color ? 'color' : p.sizes.length && !size ? 'size' : null;
     setError(missing);
     if (missing) return;
     const section = SECTIONS.find((s) => s.id === p.section);
@@ -30,7 +30,7 @@ export default function QuickAdd({ product: p, onClose }: { product: Product; on
       image: p.image,
       group: `${section?.label} · ${category?.label}`,
       size,
-      color: colorLabel(color),
+      color: color ? colorLabel(color) : '',
       qty: 1,
       price: p.price,
       priceFrom: p.priceFrom,
@@ -38,7 +38,7 @@ export default function QuickAdd({ product: p, onClose }: { product: Product; on
     });
     flyToList(thumb.current);
     const status = document.getElementById('t27-status');
-    if (status) status.textContent = `${p.name}, talla ${size}, agregado a tu lista`;
+    if (status) status.textContent = `${p.name}${size ? `, talla ${size}` : ''}, agregado a tu lista`;
     dialog.current?.close();
   };
 
@@ -64,6 +64,7 @@ export default function QuickAdd({ product: p, onClose }: { product: Product; on
           </button>
         </div>
 
+        {p.colors.length > 0 && (
         <fieldset className="mt-5">
           <legend className="label">
             Color: <span className="font-semibold text-mute">{color ? colorLabel(color) : ''}</span>
@@ -95,7 +96,9 @@ export default function QuickAdd({ product: p, onClose }: { product: Product; on
             </p>
           )}
         </fieldset>
+        )}
 
+        {p.sizes.length > 0 ? (
         <fieldset className="mt-4">
           <legend className="label">
             Talla {size && <span className="font-semibold text-mute">: {size}</span>}
@@ -123,6 +126,9 @@ export default function QuickAdd({ product: p, onClose }: { product: Product; on
             </p>
           )}
         </fieldset>
+        ) : (
+          <p className="mt-4 text-sm text-mute">Talla: la confirmas por WhatsApp</p>
+        )}
 
         <button type="button" onClick={add} className="btn btn-lime mt-6 w-full">
           <Icon name="plus" size={18} strokeWidth={2.6} /> Agregar a la lista

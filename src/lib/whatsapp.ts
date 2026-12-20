@@ -48,7 +48,7 @@ export function orderMessage(lines: OrderLine[], contact: OrderContact = {}, ori
   const out: string[] = ['¡Hola TwentySeven! 👋 Quiero hacer este pedido:', ''];
   lines.forEach((l, i) => {
     out.push(`${i + 1}. *${l.name}*`);
-    out.push(`   Talla: ${l.size} · Color: ${l.color} · Cant: ${l.qty}`);
+    out.push(`   ${[`Talla: ${l.size || 'por confirmar'}`, l.color && `Color: ${l.color}`, `Cant: ${l.qty}`].filter(Boolean).join(' · ')}`);
     out.push(
       `   ${priceLabel({ price: l.price, priceFrom: l.priceFrom, mode: l.mode })} · ${
         l.mode === 'disponible' ? 'Entrega inmediata' : 'Bajo pedido'
@@ -78,7 +78,7 @@ export function productMessage(p: Product, size: string, color: string, origin: 
     encargo ? '¡Hola TwentySeven! Quiero *solicitar este encargo*:' : '¡Hola TwentySeven! Quiero *pedir este producto*:',
     '',
     `*${p.name}*`,
-    `Talla: ${size} · Color: ${color}`,
+    [`Talla: ${size || 'por confirmar'}`, color && `Color: ${color}`].filter(Boolean).join(' · '),
     `Precio: ${priceLabel(p)}`,
     `Modalidad: ${encargo ? 'Bajo pedido (~3 días hábiles)' : 'Entrega inmediata'}`,
     `${origin}${productPath(p)}`,

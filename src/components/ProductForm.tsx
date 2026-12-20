@@ -169,7 +169,7 @@ export default function ProductForm({ initial }: { initial?: Product }) {
         </fieldset>
 
         <fieldset>
-          <legend className="label">Tallas disponibles *</legend>
+          <legend className="label">Tallas (opcional)</legend>
           {scale.length === 0 ? (
             <p className="hint">Elige primero la sección y la categoría.</p>
           ) : (
@@ -189,7 +189,7 @@ export default function ProductForm({ initial }: { initial?: Product }) {
         </fieldset>
 
         <fieldset>
-          <legend className="label">Colores *</legend>
+          <legend className="label">Colores (opcional)</legend>
           <div className="flex flex-wrap gap-2">
             {COLORS.map((c) => (
               <button key={c.id} type="button" className="chip" aria-pressed={colors.includes(c.id)} onClick={() => setColors(toggle(colors, c.id))}>

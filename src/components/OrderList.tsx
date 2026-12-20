@@ -142,7 +142,7 @@ export default function OrderList() {
                         </button>
                       </div>
                       <p className="text-xs text-[#6b6b6b]">
-                        Talla {l.size} · {l.color}
+                        {[`Talla ${l.size || 'por confirmar'}`, l.color].filter(Boolean).join(' · ')}
                       </p>
                       <p
                         className={`mt-0.5 inline-flex w-fit items-center gap-[5px] rounded-full px-2 py-1 text-[9px] font-black uppercase tracking-[0.08em] ${

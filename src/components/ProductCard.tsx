@@ -70,7 +70,7 @@ export default function ProductCard({ product: p }: { product: Product }) {
         <button
           type="button"
           onClick={() => setPicking(true)}
-          aria-label={`Agregar ${p.name} a la lista: elegir talla y color`}
+          aria-label={`Agregar ${p.name} a la lista`}
           aria-haspopup="dialog"
           className="card-plus relative z-10 grid h-8 w-8 shrink-0 before:absolute before:-inset-1.5 before:content-[''] sm:before:hidden place-items-center rounded-[10px] bg-lime text-ink sm:h-11 sm:w-11 sm:rounded-[14px]"
         >
