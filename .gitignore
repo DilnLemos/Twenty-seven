@@ -39,5 +39,8 @@ test-results/
 # secretos locales de Cloudflare
 .dev.vars
 
+# copias de seguridad (D1 + fotos): se guardan en Drive, nunca en el repo público
+backups/
+
 # generado por `npm run db:local` (datos de prueba con fecha de hoy)
 seed/

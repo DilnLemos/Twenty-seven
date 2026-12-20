@@ -15,7 +15,9 @@
     "verify": "cf workers types && astro check && eslint . && astro build",
     "generate-types": "cf workers types",
     "db:local": "node scripts/seed-dev.mjs && cf d1 migrations apply 00000000000000000000000000000027 --local && cf d1 migrations apply 00000000000000000000000000000027 --local --dir seed --table seed_applied",
-    "db:reset": "rm -rf .cloudflare/state && npm run db:local"
+    "db:reset": "rm -rf .cloudflare/state && npm run db:local",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",

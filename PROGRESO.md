@@ -25,6 +25,7 @@ Rama de trabajo: `diseno` (al día en GitHub). `main` todavía no la incluye.
 **Backend y despliegue**
 - [x] Cloudflare Workers + D1 (productos, clics, registro de cambios cobrables) + Workers KV (fotos). Se cambió R2 por KV porque R2 exigía tarjeta.
 - [x] Desplegado y probado en producción: ingreso, crear producto con foto, verlo en la tienda y eliminarlo. Base limpia después de la prueba (0 productos, 0 cambios).
+- [x] Copias de seguridad: `npm run backup` (D1 + fotos, incremental, a `backups/` para subir a Drive) y `npm run restore`; Time Travel de D1 documentado en `docs/BACKEND.md`.
 
 **Calidad**
 - [x] `astro check` y ESLint limpios. Pruebas e2e en local (`scripts/verify.mjs`): **138/138**.
@@ -42,7 +43,6 @@ Rama de trabajo: `diseno` (al día en GitHub). `main` todavía no la incluye.
 
 - [ ] Reels reales de Instagram/TikTok en lugar de las maquetas (`src/data/reels.ts`).
 - [ ] Auto-hospedar las fuentes y reducir los pesos de Archivo (rendimiento).
-- [ ] Copia de seguridad periódica de la base D1 antes de cambios grandes.
 - [ ] Limpiar las fotos que quedan en KV al eliminar productos (no se borran solas).
 - [ ] Decidir qué hacer con `imgs/` y con el documento «Pantallas del Plan C» (sin versionar).
 - [ ] Preguntas abiertas del Plan C: ¿quién carga los productos (nosotros o el dueño, con capacitación)?, ¿una foto o hasta 3?

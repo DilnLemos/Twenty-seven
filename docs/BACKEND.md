@@ -51,5 +51,32 @@ binding de Cloudflare Images y una KV `SESSION` que este sitio no usa.
 ### Pendiente de confirmar
 - KV gratis: 1 GB, 1.000 escrituras y 100.000 lecturas al día (se reinician 00:00 UTC).
 - Que el Worker en plan gratis alcance (100.000 peticiones al día; cada página pública lee la base).
-- Copia de seguridad de la base: exportar con `cf d1` antes de cambios grandes.
 - Fotos huérfanas en KV al borrar productos: no se limpian solas.
+
+## Copias de seguridad
+Dos capas. El repositorio es **público**: ninguna copia va al repo ni a GitHub Actions.
+
+### Cuándo y dónde
+- Corre `npm run backup` **cada mes al cerrar el cobro** y **antes de cambios grandes** (migraciones, carga masiva, cambiar el Worker).
+- Crea `backups/AAAA-MM-DD/` (`products.json`, `changes.json`, `clicks.json`, `esquema.sql`, `resumen.json`) y `backups/fotos/` (todas las fotos de KV; solo baja las nuevas, así que cada corrida es rápida).
+- Revisa `resumen.json`: los conteos deben coincidir con lo que ves en el admin.
+- Copia a Google Drive la carpeta con fecha **y** `backups/fotos/`. `backups/` está en `.gitignore`.
+- Solo lee (SELECT y lecturas de KV); `login_fails` no se respalda (es temporal).
+
+### Errores recientes (≤ 7 días): Time Travel
+D1 guarda 7 días de historial (plan gratis), sin configurar nada. **No cubre las fotos.**
+1. Ver el marcador actual (solo lectura): `npx cf d1 time-travel get-bookmark <id-base>`.
+2. Marcador de un minuto concreto: `npx cf d1 time-travel get-bookmark <id-base> --timestamp 2026-12-20T15:30:00Z`.
+3. Restaurar: `npx cf d1 time-travel restore <id-base> --timestamp 2026-12-20T15:30:00Z` (o `--bookmark <marcador>`). Pide confirmación; `--dry-run` solo valida.
+4. **Cuidado:** reemplaza toda la base; se pierde lo hecho después de ese momento. Anota antes el marcador actual (paso 1) para poder volver.
+
+El id de la base sale de `npx cf d1 list` (nombre `twentyseven`).
+
+### Desastre (base perdida o daño de más de 7 días)
+1. Baja de Drive la carpeta con fecha y `fotos/` y déjalas juntas en `backups/` (`backups/AAAA-MM-DD/` y `backups/fotos/`).
+2. Si hace falta, recrea la base y el namespace con el despliegue (paso 4 de «Pasos, en este orden»).
+3. Aplica el esquema a la base vacía: `npx cf d1 migrations apply <id-base>`.
+4. `npm run restore -- backups/AAAA-MM-DD`. Se niega si `products` tiene filas; reinserta las tres tablas y sube a KV las fotos que usan los productos y faltan.
+5. Revisa el resultado impreso (`fotos_sin_archivo` debe quedar vacío) y abre la tienda y el admin.
+
+Para probar sin tocar producción: añade `--local` (y `--persist-to <carpeta>` para usar otro estado local) a `backup` y `restore`.
