@@ -22,5 +22,7 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
 
   const res = await next();
   if (isAdmin) res.headers.set('Cache-Control', 'private, no-store');
+  // El despliegue temporal en *.workers.dev no debe indexarse; en el dominio real no se añade.
+  if (ctx.url.hostname.endsWith('.workers.dev')) res.headers.set('X-Robots-Tag', 'noindex, nofollow');
   return res;
 });
