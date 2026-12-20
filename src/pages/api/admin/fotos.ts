@@ -24,6 +24,6 @@ export const POST: APIRoute = async ({ request }) => {
   if (!kind) return Response.json({ error: 'Formato no válido: usa JPG, PNG o WebP' }, { status: 415 });
 
   const key = `p/${crypto.randomUUID()}.${kind.ext}`;
-  await env.PHOTOS.put(key, bytes, { httpMetadata: { contentType: kind.type } });
+  await env.PHOTOS.put(key, bytes);
   return Response.json({ path: `/fotos/${key}` }, { status: 201 });
 };

@@ -33,7 +33,7 @@ test-results/
 # imágenes de ejemplo del skill taste (38 MB, se reinstalan desde el repo oficial)
 .claude/skills/design-taste-frontend/assets/
 
-# estado local de Cloudflare (D1/R2 simulados)
+# estado local de Cloudflare (D1/KV simulados)
 .cloudflare/
 
 # secretos locales de Cloudflare

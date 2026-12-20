@@ -12,7 +12,8 @@ export default defineConfig(({ mode }) => ({
       ASSETS: bindings.assets(),
       // En producción (--mode production) Cloudflare crea la base; en local usa el ID fijo.
       DB: bindings.d1(mode === 'production' ? { name: 'twentyseven' } : { name: 'twentyseven', id: LOCAL_D1_ID }),
-      PHOTOS: bindings.r2({ name: 'twentyseven-photos' }),
+      // Fotos en KV (gratis, sin tarjeta). Sin id: Cloudflare crea el namespace al desplegar; en local se simula.
+      PHOTOS: bindings.kv(),
       // Secretos: en local salen de .dev.vars; en producción se cargan con `cf deploy --secrets-file`.
       ADMIN_USER: bindings.secret(),
       ADMIN_PASSWORD: bindings.secret(),

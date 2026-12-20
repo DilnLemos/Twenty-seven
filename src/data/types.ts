@@ -64,7 +64,7 @@ export interface Product {
   sizes: string[];
   /** Identificadores de `COLORS`. */
   colors: string[];
-  /** Ruta pública de la foto (R2 vía /fotos/…, o un archivo estático en desarrollo). */
+  /** Ruta pública de la foto (KV vía /fotos/…, o un archivo estático en desarrollo). */
   image: string;
   /** Fecha ISO de carga: ordena por novedades. */
   addedAt: string;

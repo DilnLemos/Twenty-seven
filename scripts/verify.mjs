@@ -462,13 +462,13 @@ await page.waitForURL(/\/admin\/$/);
 ok('Producto nuevo aparece en la lista', await page.getByText('Producto E2E').first().isVisible());
 ok('El alta suma un cambio', (await changesNow()) === before + 1, `${before} → ${await changesNow()}`);
 
-// Público: catálogo, foto en R2 y clic a WhatsApp
+// Público: catálogo, foto en KV y clic a WhatsApp
 await page.goto(`${BASE}/catalogo/hombre/?q=e2e`, { waitUntil: 'networkidle' });
 ok('El producto nuevo aparece en el catálogo público', (await page.locator('ul.grid > li').count()) === 1);
 const photo = await page.locator('ul.grid img').first().getAttribute('src');
 const photoRes = await page.request.get(`${BASE}${photo}`);
 ok('La foto lleva el nombre del producto en la URL', /\/fotos\/p\/[0-9a-f-]{36}\/producto-e2e[a-z0-9-]*\.webp$/.test(photo ?? ''), photo ?? '');
-ok('La foto se sirve desde R2', photoRes.status() === 200 && (photoRes.headers()['content-type'] ?? '').startsWith('image/'), `${photo} ${photoRes.status()}`);
+ok('La foto se sirve desde KV', photoRes.status() === 200 && (photoRes.headers()['content-type'] ?? '').startsWith('image/'), `${photo} ${photoRes.status()}`);
 await page.locator('ul.grid a').first().click();
 await page.waitForLoadState('networkidle');
 const [beacon] = await Promise.all([
