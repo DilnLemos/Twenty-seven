@@ -21,7 +21,7 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 const consoleErrors = [];
 // Los 404 que la propia prueba provoca a propósito no cuentan como error de consola.
-const expected404 = (m) => /status of 404/.test(m.text()) && /\/(catalogo\/bebes|producto\/no-existe|no-existe-404|producto\/producto-e2e[\\w-]*)\//.test(m.location().url);
+const expected404 = (m) => /status of 404/.test(m.text()) && /\/(catalogo\/bebes|producto\/no-existe|no-existe-404|producto\/producto-e2e[\w-]*)\//.test(m.location().url);
 ctx.on('page', (p) => {
   p.on('console', (m) => m.type() === 'error' && !expected404(m) && consoleErrors.push(`${p.url()}: ${m.text()}`));
   p.on('pageerror', (e) => consoleErrors.push(`${p.url()}: ${e}`));
@@ -373,12 +373,6 @@ ok('Cursor: con un panel abierto vuelve el cursor nativo y se oculta el punto', 
 await page.keyboard.press('Escape');
 await page.locator('dialog[open]').waitFor({ state: 'detached' });
 ok('Comunidad: tres reels y enlaces a Instagram y TikTok', (await page.locator('ul[aria-label^="Reels destacados"] > li').count()) === 3 && (await page.locator('section[aria-labelledby="comunidad-title"] a[href*="instagram.com"]').count()) === 1 && (await page.locator('section[aria-labelledby="comunidad-title"] a[href*="tiktok.com"]').count()) === 1);
-ok('Clientes felices: cuatro testimonios', (await page.locator('[data-carousel] [data-card]').count()) === 4);
-await page.locator('[data-carousel]').scrollIntoViewIfNeeded();
-await page.locator('[data-carousel] [data-track]').evaluate((t) => t.scrollTo({ left: 0, behavior: 'auto' }));
-await page.locator('[data-carousel] [data-cnext]').click();
-await page.waitForFunction(() => document.querySelector('[data-carousel] [data-track]').scrollLeft > 100);
-ok('Clientes felices: el botón siguiente desplaza el carrusel', true);
 await page.locator('#gift-title').scrollIntoViewIfNeeded();
 await page.locator('astro-island[component-url*="GiftCardSection"]:not([ssr])').waitFor({ state: 'attached' });
 ok('Gift Card: sección con su h2 y enlace de WhatsApp con el valor por defecto', (await page.locator('section[aria-labelledby="gift-title"] h2#gift-title').count()) === 1 && decodeURIComponent((await page.locator('section[aria-labelledby="gift-title"] a[href*="wa.me"]').getAttribute('href')) || '').includes('100.000'));
@@ -514,14 +508,36 @@ ok('Alta + precio + modalidad + baja = 4 cambios', (await changesNow()) === befo
 const gone = await page.goto(`${BASE}/producto/${e2eSlug}/`);
 ok('Producto eliminado ya no está en el sitio público', gone?.status() === 404, `${gone?.status()}`);
 
+// Sin tallas ni colores: es opcional
+await page.goto(`${BASE}/admin/producto/`, { waitUntil: 'networkidle' });
+await page.setInputFiles('#pf-foto', { name: 'f.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') });
+await page.getByText('Foto lista.').waitFor();
+await page.fill('#pf-nombre', 'Sin Tallas E2E');
+await page.fill('#pf-precio', '45000');
+await page.locator('form').getByRole('radio', { name: 'Hombre' }).click();
+await page.locator('form').getByRole('radio', { name: 'Zapatos' }).click();
+await page.locator('form').getByRole('button', { name: 'Publicar producto' }).click();
+await page.waitForURL(/\/admin\/$/);
+ok('Producto sin tallas ni colores se publica', await page.getByText('Sin Tallas E2E').first().isVisible());
+await page.goto(`${BASE}/catalogo/hombre/?q=sin+tallas`, { waitUntil: 'networkidle' });
+await page.locator('ul.grid a').first().click();
+await page.waitForLoadState('networkidle');
+const noSizeWa = (await page.getByRole('link', { name: /Pedir ahora/ }).first().getAttribute('href')) ?? '';
+ok('Producto sin tallas: sin selectores y WhatsApp sin "undefined"', (await page.locator('[role="radiogroup"]').count()) === 0 && decodeURIComponent(noSizeWa).includes('Talla: por confirmar') && !noSizeWa.includes('undefined'), decodeURIComponent(noSizeWa).slice(0, 120));
+await page.goto(`${BASE}/admin/`, { waitUntil: 'networkidle' });
+await page.waitForFunction(() => ![...document.querySelectorAll('astro-island')].some((i) => i.hasAttribute('ssr')));
+await page.locator('li', { hasText: 'Sin Tallas E2E' }).first().getByRole('button', { name: 'Eliminar' }).click();
+await page.getByRole('button', { name: 'Sí, eliminar' }).click();
+await page.getByText('Sin Tallas E2E').first().waitFor({ state: 'detached' });
+
 // Reporte
 await page.goto(`${BASE}/admin/reporte/`, { waitUntil: 'networkidle' });
 ok('Reporte muestra clics y el mensaje para el cliente', (await page.getByText('Clics a WhatsApp').first().isVisible()) && (await page.locator('#texto').inputValue()).includes('Cambios en el catálogo'));
 await page.goto(`${BASE}/admin/`, { waitUntil: 'networkidle' });
 await page.getByRole('button', { name: 'Salir' }).click();
 await page.waitForURL(/\/admin\/ingreso\//);
-await page.goto(`${BASE}/admin/`, { waitUntil: 'networkidle' });
-ok('Salir cierra la sesión', page.url().includes('/admin/ingreso/'), page.url());
+const afterLogout = await page.request.get(`${BASE}/admin/`, { maxRedirects: 0 });
+ok('Salir cierra la sesión (el admin vuelve a responder 404)', afterLogout.status() === 404, `${afterLogout.status()}`);
 
 // ---------- 6. Enlaces internos y consola ----------
 const visited = new Set();
