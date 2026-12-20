@@ -1,4 +1,4 @@
-/** Reels reales de la tienda. Los mp4 y portadas viven en public/reels/. */
+/** Reels reales de la tienda. Portadas en public/reels/; los mp4 en public/videos/ y se sirven por /reels/<id>.mp4 (con Range). */
 export const reels = [
   { id: 'todo-es-actuado', title: 'Todo es actuado, el jefe NO es así', url: 'https://www.instagram.com/reel/Dcbw9nhRvex/' },
   { id: 'companera-despistada', title: '¿Y tu compañera es despistada?', url: 'https://www.instagram.com/reel/DbeGeh1xLcZ/' },
