@@ -19,7 +19,8 @@ Usa siempre el MCP de **context7** para consultar la documentación vigente de A
    - `impeccable`: ajustes finos y vocabulario de diseño.
 4. **Animaciones (skills de Emil Kowalski):** para toda animación de la web usa `animate`, `animation-performance` y `emil-design-eng`; revisa el resultado con `review-animations`. Respeta `prefers-reduced-motion`.
 5. **Skill `seo` (claude-seo):** al escribir código, aplícala para la mejor puntuación y posicionamiento en búsquedas.
-6. **Ronda de revisiones obligatoria** antes de entregar el código final: errores de compilación y consola, vista en Playwright a varios tamaños, accesibilidad, rendimiento de la animación y SEO. Corrige lo que salga antes de entregar.
+6. **Skill `ponytail`:** al escribir o refactorizar código, aplícala: el cambio mínimo y completo, sin abstracciones, opciones ni dependencias que nadie pidió. Termina cada entrega con 1–2 líneas sobre lo omitido o los riesgos. Nunca recortes accesibilidad, SEO ni `prefers-reduced-motion`. En la revisión final usa `ponytail-review`.
+7. **Ronda de revisiones obligatoria** antes de entregar el código final: errores de compilación y consola, vista en Playwright a varios tamaños, accesibilidad, rendimiento de la animación y SEO. Corrige lo que salga antes de entregar.
 
 ## Modo Opus: planificar y delegar
 
@@ -32,7 +33,7 @@ Si la sesión corre en un modelo **Opus**, Claude actúa como orquestador. Anali
 Reglas:
 - Cada subagente recibe un encargo autocontenido: rutas, restricciones del diseño, skills a usar y criterio de aceptación.
 - Para tareas mecánicas los subagentes usan `sonnet` o `haiku`.
-- Opus integra los cambios y ejecuta la ronda de revisión final (paso 6 del flujo).
+- Opus integra los cambios y ejecuta la ronda de revisión final (paso 7 del flujo).
 - Si la tarea es trivial (una línea, una pregunta), Opus responde directamente sin desplegar agentes.
 
 ## Memoria
