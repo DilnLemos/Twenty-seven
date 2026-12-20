@@ -38,7 +38,7 @@ export const howToBuy = [
 export const faq = [
   {
     q: '¿Los precios de la página son finales?',
-    a: 'En productos "Entrega inmediata" sí, salvo error. En "Bajo pedido" el precio es "desde" y lo confirmamos con el proveedor antes de que pagues.',
+    a: 'Sí, todos los precios de la página son finales.',
   },
   {
     q: '¿Cuánto se demora un encargo?',
@@ -49,15 +49,11 @@ export const faq = [
     a: 'No. Primero te confirmamos disponibilidad, precio y tiempo de entrega por WhatsApp, y recién ahí decides.',
   },
   {
-    q: '¿Puedo cambiar la talla?',
-    a: 'Sí, dentro de los primeros días y con el producto sin uso y con etiquetas. Los costos de envío del cambio corren por cuenta del cliente (condición de ejemplo).',
-  },
-  {
     q: '¿Cómo sé que es la tienda oficial?',
     a: 'El único número oficial es el que aparece en esta página. Nunca pedimos pagos a cuentas personales por otros números.',
   },
   {
     q: '¿Hacen envíos fuera del Valle?',
-    a: 'Sí, a todo el país. El costo depende de la ciudad y de si eliges contra entrega.',
+    a: 'Sí, a todo el país. El costo depende de la ciudad del encargo.',
   },
 ] as const;
