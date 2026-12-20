@@ -3,7 +3,6 @@
  * ------------------------------------------------------------
  * Este es el ÚNICO archivo que hay que tocar para cambiar el número
  * de WhatsApp, la dirección, el horario o las redes.
- * Lo marcado como "por confirmar" debe validarse con el dueño antes de publicar.
  */
 export const site = {
   name: 'TwentySeven',
@@ -20,7 +19,7 @@ export const site = {
   whatsappDisplay: '+57 311 379 9559',
 
   address: {
-    street: 'Calle 9A',
+    street: 'Calle 9A #4-11',
     city: 'Roldanillo',
     region: 'Valle del Cauca',
     country: 'CO',
@@ -32,17 +31,16 @@ export const site = {
   areaServed: ['Roldanillo', 'Tuluá', 'Cartago', 'Zarzal', 'Norte del Valle', 'Colombia'],
 
   hours: [
-    { days: 'Lunes a sábado', time: '9:00 a. m. – 8:00 p. m.' },
-    { days: 'Domingos y festivos', time: '10:00 a. m. – 2:00 p. m.' },
+    { days: 'Lunes a sábado', time: '10:00 a. m. – 7:30 p. m.' },
+    { days: 'Domingos y festivos', time: '10:00 a. m. – 1:00 p. m.' },
   ],
-  hoursNote: 'Horario de ejemplo — por confirmar',
 
   social: {
     instagram: { handle: '@_store_twenty27', url: 'https://www.instagram.com/_store_twenty27/' },
     tiktok: { handle: '@twentyseven27r', url: 'https://www.tiktok.com/@twentyseven27r' },
   },
 
-  /** Datos públicos aproximados de redes (nov. 2026) usados en contadores. */
+  /** Datos públicos de redes usados en contadores (actualizar de vez en cuando). */
   community: { followers: 1400, topReelViews: 7000 },
 
   /** Encargos: tiempo de entrega según el tipo (guía del Figma). */

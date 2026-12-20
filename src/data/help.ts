@@ -1,6 +1,5 @@
 /**
  * Contenido de "Cómo comprar" y preguntas frecuentes.
- * TODO lo de aquí es de EJEMPLO y está por confirmar con el dueño.
  */
 export const howToBuy = [
   {

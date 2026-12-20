@@ -58,7 +58,6 @@ const social =
           <ul class="mt-2.5 flex flex-col text-xs leading-normal text-[#8c8c8c] lg:mt-3 lg:text-sm lg:leading-5 lg:text-[#8a8a8a]">
             {site.hours.map((h, i) => <li>{[`Lun. a sáb.`, `Dom. y fest.`][i] && <span class="lg:hidden">{[`Lun. a sáb.`, `Dom. y fest.`][i]}</span>}<span class={[`Lun. a sáb.`, `Dom. y fest.`][i] ? 'hidden lg:inline' : ''}>{h.days}</span>: <span class="whitespace-nowrap">{h.time}</span></li>)}
           </ul>
-          <p class="mt-1 text-xs text-[#8a8a8a]">{site.hoursNote}</p>
           <ul aria-label="Redes sociales" class="mt-3 flex gap-2 lg:mt-4">
             <li>
               <a href={site.social.instagram.url} target="_blank" rel="noopener" class={social} aria-label={`Instagram ${site.social.instagram.handle} (abre una pestaña nueva)`}>

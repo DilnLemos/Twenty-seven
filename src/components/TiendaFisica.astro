@@ -11,7 +11,6 @@ const q = encodeURIComponent(site.address.mapsQuery);
 const embed = `https://www.google.com/maps?q=${q}&z=17&hl=es&output=embed`;
 const directions = `https://www.google.com/maps/dir/?api=1&destination=${q}`;
 const mapTitle = `Mapa de Google: ${site.name}, ${site.address.street}, ${site.address.city}, ${site.address.region}`;
-const note = `${site.hoursNote}.`;
 // Abreviaturas del horario para móvil (el Figma las acorta)
 const shortDays = ['Lun. a sáb.', 'Dom. y festivos'];
 
@@ -81,7 +80,7 @@ const cta =
             <span class="sr-only"> (abre Google Maps en una pestaña nueva)</span>
           </a>
         </div>
-        <figcaption class="hidden flex-1 items-center px-5 text-xs text-[#8a8a8a] lg:flex">{note}</figcaption>
+        <figcaption class="hidden flex-1 items-center px-5 text-xs text-[#8a8a8a] lg:flex">{site.address.street}, {site.address.city}, {site.address.region}</figcaption>
       </figure>
 
       <!-- Información -->
@@ -131,8 +130,6 @@ const cta =
             </div>
           </li>
         </ul>
-
-        <p class="-mt-2 text-xs text-[#8a8a8a] lg:hidden">{note}</p>
 
         <a href={waLink(generalMessage())} target="_blank" rel="noopener" class={cta}>
           <img src="/tienda/m-whatsapp.svg" alt="" width="18" height="18" class="lg:hidden" />
