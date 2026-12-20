@@ -37,7 +37,6 @@
 
 :root {
   color-scheme: dark;
-  --banner-h: 28px;
   --header-h: 66px;
 }
 @media (min-width: 1024px) {
@@ -52,7 +51,7 @@ html {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  scroll-padding-top: calc(var(--banner-h) + var(--header-h) + 12px);
+  scroll-padding-top: calc(var(--header-h) + 12px);
 }
 
 body {

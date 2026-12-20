@@ -2,7 +2,7 @@
 import { chromium } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
 const BASE = process.argv[2] ?? 'http://localhost:4322';
-const pages = ['/', '/catalogo/', '/producto/tenis-cauca-retro/', '/encargos/', '/admin/', '/acerca-del-prototipo/'];
+const pages = ['/', '/catalogo/', '/producto/tenis-cauca-retro/', '/encargos/', '/admin/ingreso/'];
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 const page = await ctx.newPage();

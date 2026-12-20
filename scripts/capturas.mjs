@@ -22,8 +22,7 @@ const shots = [
   ['ficha', '/producto/tenis-cauca-retro/'],
   ['ficha-bajo-pedido', '/producto/running-pulso-x/'],
   ['encargos', '/encargos/'],
-  ['admin', '/admin/'],
-  ['acerca-del-prototipo', '/acerca-del-prototipo/'],
+  ['admin-ingreso', '/admin/ingreso/'],
 ];
 
 for (const [w, tag, mobile] of [[390, 'movil', true], [1440, 'escritorio', false]]) {

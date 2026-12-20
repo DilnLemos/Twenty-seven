@@ -3,20 +3,17 @@
  * ------------------------------------------------------------
  * Este es el ÚNICO archivo que hay que tocar para cambiar el número
  * de WhatsApp, la dirección, el horario o las redes.
- * Lo marcado como "ejemplo" es ficticio y se debe confirmar con el dueño.
+ * Lo marcado como "por confirmar" debe validarse con el dueño antes de publicar.
  */
 export const site = {
   name: 'TwentySeven',
   shortName: 'Twenty27',
-  tagline: 'La tienda urbana más chimba del Norte del Valle',
+  tagline: 'La tienda urbana más chimba del Valle',
   description:
     'Calzado, gorras, ropa y accesorios urbanos en Roldanillo, Valle del Cauca. Precio y talla a la vista, originales bajo pedido, Gift Cards y envíos a todo el país.',
 
   /** URL pública futura (ejemplo). Se usa para enlaces canónicos y Open Graph. */
   url: 'https://twentyseven.example',
-
-  /** Es un prototipo: muestra la banda "PROTOTIPO" y pide a buscadores no indexar. */
-  isPrototype: true,
 
   /** Número de WhatsApp de la tienda en formato internacional, sin "+" ni espacios. */
   whatsapp: '573113799559',
@@ -28,7 +25,7 @@ export const site = {
     region: 'Valle del Cauca',
     country: 'CO',
     /** Lo que se busca en Google Maps (mapa embebido y botón "Cómo llegar"). */
-    mapsQuery: 'Calle 9A, Roldanillo, Valle del Cauca, Colombia',
+    mapsQuery: 'Calle 9A #4-11, Roldanillo, Valle del Cauca, Colombia',
   },
 
   /** Ciudades a las que se envía (señal de cercanía para Google). */

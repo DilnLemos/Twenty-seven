@@ -1,13 +1,11 @@
-# TwentySeven — prototipo web
+# TwentySeven — sitio web
 
-Prototipo navegable (con datos de prueba) de la tienda urbana **TwentySeven** de Roldanillo, Valle del Cauca.
-Vitrina con filtros, ficha de producto, lista de pedido que termina en WhatsApp, encargos de originales, Gift Cards y un admin de demostración.
-
-> Es una **demo para la reunión con el dueño**: productos, marcas, precios, testimonios, dirección y teléfono son ficticios.
+Tienda urbana **TwentySeven** de Roldanillo, Valle del Cauca.
+Vitrina con filtros, ficha de producto, lista de pedido que termina en WhatsApp, encargos de originales, Gift Cards y un admin privado para cargar productos.
 
 ---
 
-## Cómo abrir el prototipo en 3 pasos
+## Cómo abrir el sitio en 3 pasos
 
 1. **Instala Node.js** (versión 22 o más nueva) desde <https://nodejs.org> si no lo tienes.
 2. Abre una terminal en esta carpeta y escribe:
@@ -35,7 +33,6 @@ Para detenerlo: `Ctrl + C` en la terminal.
 | Reels destacados (maquetas) | `src/data/reels.ts` |
 | Cómo comprar y preguntas frecuentes | `src/data/help.ts` |
 | Ocasiones y condiciones de Gift Cards | `src/data/giftcards.ts` |
-| Datos de prueba de clics del admin | `src/data/admin-demo.ts` |
 | Colores, tipografías y curvas de animación | `src/styles/global.css` (bloque `@theme`) |
 
 Para agregar un producto, copia una línea dentro de `raw` en `src/data/products.ts` y cambia los datos.

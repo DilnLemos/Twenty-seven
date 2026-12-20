@@ -1,5 +1,5 @@
 /**
- * Verificación end-to-end del prototipo (Playwright).
+ * Verificación end-to-end del sitio (Playwright).
  * Uso: npm run db:reset && npx astro dev --port 4322  (en otra terminal)
  *      node scripts/verify.mjs [baseURL]
  * Prueba flujos, errores de consola y enlaces internos rotos.
@@ -7,7 +7,8 @@
 import { chromium, request } from 'playwright';
 
 const BASE = process.argv[2] ?? 'http://localhost:4322';
-// Misma clave que .dev.vars (solo local).
+// Mismas credenciales que .dev.vars (solo local).
+const ADMIN_USER = process.env.ADMIN_USER ?? 'admin';
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? 'cambia-esta-clave-local';
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 const results = [];
@@ -398,9 +399,9 @@ ok('Portada: tres diapositivas con la foto de cada sección y su alt', (await pa
 await page.locator('[data-dot="1"]').click();
 ok('Portada: el punto cambia a la diapositiva de Mujer', await page.locator('[data-slide].is-active').getAttribute('aria-label').then((l) => l === '2 de 3'));
 ok('Portada: el botón de Mujer lleva al catálogo de mujer', (await page.locator('[data-slide].is-active a[href="/catalogo/mujer/"]').count()) === 1);
-ok('Prototipo: noindex en las páginas', (await page.locator('meta[name="robots"]').getAttribute('content'))?.includes('noindex'));
+ok('Páginas públicas indexables (sin noindex)', (await page.locator('meta[name="robots"]').count()) === 0);
 const robots = await (await page.request.get(`${BASE}/robots.txt`)).text();
-ok('robots.txt bloquea todo mientras sea prototipo', /Disallow: \/\s/.test(robots));
+ok('robots.txt permite el sitio y bloquea admin y API', /Allow: \/\s/.test(robots) && robots.includes('Disallow: /admin/') && robots.includes('Disallow: /api/') && robots.includes('Sitemap:'));
 const sm = await page.request.get(`${BASE}/sitemap.xml`);
 const smText = await sm.text();
 ok(
@@ -424,12 +425,12 @@ ok('Catálogo: título con la palabra clave y el público', (await page.title())
   ok('Pie: navegación y sección con nombre', (await foot.count()) === 1 && (await foot.locator('nav[aria-labelledby="pie-tienda"]').count()) === 1 && (await foot.locator('section[aria-labelledby="pie-visitanos"]').count()) === 1);
   ok('Pie: enlaces de Tienda', (await foot.locator('nav[aria-labelledby="pie-tienda"] a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).join() === '/catalogo/,/encargos/,/#gift-card,/#como-comprar,/#tienda');
   ok('Pie: WhatsApp, Instagram y TikTok', (await foot.locator('a[href*="wa.me"]').count()) === 1 && (await foot.locator('a[href*="instagram.com"]').count()) === 1 && (await foot.locator('a[href*="tiktok.com"]').count()) === 1);
-  ok('Pie: dirección real y aviso de prototipo', (await foot.locator('address').innerText()).includes('Roldanillo') && (await foot.innerText()).includes('Prototipo con datos de prueba') && (await foot.locator('a[href="/acerca-del-prototipo/"]').count()) === 1);
+  ok('Pie: dirección real, sin aviso de prototipo ni enlace al admin', (await foot.locator('address').innerText()).includes('Roldanillo') && !(await foot.innerText()).includes('Prototipo') && (await foot.locator('a[href^="/admin"]').count()) === 0);
   await fc.close();
 }
 const anon = await request.newContext({ baseURL: BASE });
 const r1 = await anon.get('/admin/', { maxRedirects: 0 });
-ok('Admin sin sesión redirige al ingreso', r1.status() === 302 && (r1.headers().location ?? '').includes('/admin/ingreso/'), `${r1.status()}`);
+ok('Admin sin sesión responde 404 (no se revela)', r1.status() === 404, `${r1.status()}`);
 const r2 = await anon.post('/api/admin/productos', { data: {}, headers: { origin: BASE } });
 ok('API del admin sin sesión responde 401', r2.status() === 401, `${r2.status()}`);
 const r3 = await anon.post('/api/clics', { data: { slugs: ['tenis-urbano-blanco'] }, headers: { origin: 'https://otro.example' } });
@@ -437,10 +438,12 @@ ok('Escritura desde otro origen se rechaza', r3.status() === 403, `${r3.status()
 await anon.dispose();
 
 await page.goto(`${BASE}/admin/ingreso/`, { waitUntil: 'networkidle' });
+await page.fill('#usuario', ADMIN_USER);
 await page.fill('#clave', 'clave-incorrecta');
 await page.getByRole('button', { name: 'Entrar' }).click();
 await page.waitForURL(/e=clave/);
-ok('Clave incorrecta muestra el error', await page.getByText('Contraseña incorrecta.').isVisible());
+ok('Clave incorrecta muestra el error', await page.getByText('Usuario o contraseña incorrectos.').isVisible());
+await page.fill('#usuario', ADMIN_USER);
 await page.fill('#clave', ADMIN_PASSWORD);
 await page.getByRole('button', { name: 'Entrar' }).click();
 await page.waitForURL(/\/admin\/$/);

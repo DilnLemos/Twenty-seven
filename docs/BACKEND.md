@@ -23,14 +23,14 @@ node scripts/verify.mjs http://localhost:4321   # pruebas de flujos (con la base
 
 ## Admin
 
-- `/admin/ingreso/` → una sola contraseña (`ADMIN_PASSWORD`). Sesión de 7 días en cookie firmada (`SESSION_SECRET`).
+- `/admin/ingreso/` → usuario y contraseña (`ADMIN_USER` y `ADMIN_PASSWORD`); sin sesión, `/admin/*` responde 404. Sesión de 7 días en cookie firmada (`SESSION_SECRET`).
 - `/admin/` lista, `/admin/producto/` crear y editar, `/admin/reporte/` resumen del mes con el texto listo para WhatsApp.
 - Toda escritura valida en el servidor (`src/lib/validate.ts`) y exige que la petición venga del mismo sitio.
 
 ## Despliegue (pendiente: nada se ha publicado)
 
 Estado: `npx cf deploy --dry-run --mode production` compila y revisa sin subir nada. El Worker queda con solo
-`ASSETS`, `DB` (D1), `PHOTOS` (R2) y los secretos `ADMIN_PASSWORD` y `SESSION_SECRET`. En `astro.config.mjs`
+`ASSETS`, `DB` (D1), `PHOTOS` (R2) y los secretos `ADMIN_USER`, `ADMIN_PASSWORD` y `SESSION_SECRET`. En `astro.config.mjs`
 se desactivaron `imageService` (`passthrough`) y `session` (`false`): el adaptador crearía por su cuenta un
 binding de Cloudflare Images y una KV `SESSION` que este sitio no usa.
 
@@ -40,12 +40,12 @@ binding de Cloudflare Images y una KV `SESSION` que este sitio no usa.
 
 ### Pasos, en este orden
 1. `npx cf login` con la cuenta del cliente.
-2. Generar dos secretos largos y guardarlos en un archivo `.env` fuera del repo (por ejemplo `~/t27-secrets.env`) con `ADMIN_PASSWORD=` y `SESSION_SECRET=`.
+2. Definir el usuario y generar dos secretos largos y guardarlos en un archivo `.env` fuera del repo (por ejemplo `~/t27-secrets.env`) con `ADMIN_USER=`, `ADMIN_PASSWORD=` y `SESSION_SECRET=`.
 3. `site.url` en `src/config/site.ts` → dominio real. Lo usan el sitemap, los canónicos y Open Graph.
 4. `npx cf deploy --mode production --secrets-file ~/t27-secrets.env`: crea la base `twentyseven` y el bucket `twentyseven-photos` y sube el Worker.
 5. Aplicar `migrations/0001_init.sql` a la base remota (nunca el seed: son productos de prueba).
 6. Probar en la URL `*.workers.dev`: ingreso al admin, crear un producto con foto, abrirlo en la tienda.
-7. Conectar el dominio al Worker. Después poner `site.isPrototype` en `false` y volver a desplegar (quita el `noindex` y abre `robots.txt`).
+7. Conectar el dominio al Worker y volver a desplegar si cambió `site.url`.
 8. Enviar `/sitemap.xml` en Search Console y crear el perfil de Empresa de Google.
 
 ### Pendiente de confirmar

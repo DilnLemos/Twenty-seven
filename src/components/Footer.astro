@@ -14,8 +14,6 @@ const link =
 const heading = 'font-display text-sm font-extrabold uppercase tracking-[0.02em] text-lime lg:text-2xl lg:font-bold lg:leading-8';
 const social =
   'grid size-11 place-items-center rounded-full bg-[#222] text-white transition-[color,transform] duration-150 hover:text-lime active:scale-95 motion-reduce:transition-none lg:bg-[#1f1f1f]';
-const legal =
-  'inline-flex min-h-11 items-center text-xs text-[#8a8a8a] underline underline-offset-2 transition-colors duration-150 hover:text-lime motion-reduce:transition-none lg:min-h-6';
 ---
 <footer class="relative z-10 overflow-x-clip bg-graphite text-[#e0e0e0]">
   <div class="mx-auto w-full max-w-[1440px] px-5 md:px-10 xl:px-[120px]">
@@ -80,21 +78,8 @@ const legal =
 
   <!-- Barra legal -->
   <div class="mt-7 border-t border-[#2a2a2a] lg:mt-0 lg:border-[#2c2c2c]">
-    <div class="mx-auto flex w-full max-w-[1440px] flex-col gap-1 px-5 pb-24 pt-4 xl:pb-5 lg:flex-row lg:items-center lg:justify-between lg:gap-4 md:px-10 lg:pt-5 xl:px-[120px]">
-      <p class="text-[11px] leading-4 text-[#8a8a8a] lg:text-xs">
-        © 2026 {site.name}.{' '}
-        {site.isPrototype && <>Prototipo con datos de prueba<span class="hidden lg:inline">: productos, marcas y precios son ficticios</span>.</>}
-      </p>
-      {
-        site.isPrototype && (
-          <nav aria-label="Prototipo">
-            <ul class="flex flex-wrap gap-x-4">
-              <li><a href="/acerca-del-prototipo/" class={legal}>Acerca del prototipo</a></li>
-              <li><a href="/admin/" class={legal}>Admin (demo)</a></li>
-            </ul>
-          </nav>
-        )
-      }
+    <div class="mx-auto flex w-full max-w-[1440px] px-5 pb-24 pt-4 md:px-10 lg:pt-5 xl:px-[120px] xl:pb-5">
+      <p class="text-[11px] leading-4 text-[#8a8a8a] lg:text-xs">© 2026 {site.name}.</p>
     </div>
   </div>
 </footer>
